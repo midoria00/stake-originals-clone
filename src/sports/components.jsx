@@ -88,7 +88,6 @@ export function MatchRow({ match }) {
                         </span>
                     ))}
                 </span>
-                {match.simulated && <span className="sp-tag">{t('sports.simulated')}</span>}
             </Link>
             <div className="sp-row__odds">
                 {main

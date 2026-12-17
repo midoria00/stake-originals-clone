@@ -1,24 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronLeft, ChevronRight, Crown, Dices, Flame, Sparkles, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Crown, Dices, Flame, Radio, Sparkles, Zap } from 'lucide-react'
 import { getProvider } from '../../server/casino/providers.js'
 import { useGameList, useProviderStatuses } from '../casino/api'
 import { CatalogGrid, GameArt, GameCarouselRow, gameHref, ProviderGrid, TotalsLine } from '../casino/components'
 import SiteFooter from '../components/SiteFooter'
 import { FootballIcon } from '../components/icons'
 import { t } from '../i18n'
-import { formatNumber } from '../i18n/format'
 import { useFavoriteGames, useRecentGames } from '../lib/storage'
-import { fetchMatches } from '../sports/api'
-import { MatchRow } from '../sports/components'
-import { brtDate } from '../sports/format'
-import { usePolling } from '../sports/usePolling'
-import '../sports/sports.css'
 import '../styles/home.css'
 
-const MAX_MATCHES = 6
 const TOP_PROVIDERS = 12
-const byKickoff = (a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)
+const SPORTS_LEAGUES = ['Brasileirão', 'Libertadores', 'Champions League', 'Premier League', 'La Liga', 'NBA', 'Tênis', 'Vôlei']
 
 const CURATED_TOP_IDS = [
     'pg-soft:gc:fortune-tiger',
@@ -334,44 +327,35 @@ function Section({ id, title, hint, link, children }) {
     )
 }
 
-const Hint = ({ children }) => <p className="home-empty">{children}</p>
-
-function MatchList({ matches, empty, query }) {
-    if (query.error && !query.data) return <Hint>{t('home.sportsUnavailable')}</Hint>
-    if (!query.data) return <div className="home-matches home-matches--loading" aria-busy="true"><span className="skeleton skeleton--line" /><span className="skeleton skeleton--line" /></div>
-    if (!matches.length) return <Hint>{empty}</Hint>
+function SportsShowcase() {
     return (
-        <div className="home-matches">
-            {matches.slice(0, MAX_MATCHES).map((match) => <MatchRow key={match.id} match={match} />)}
-        </div>
+        <section className="home-section" aria-labelledby="home-sportsbook">
+            <div className="sports-showcase">
+                <img className="sports-showcase__bg" src="/images/banners/banner-sports.jpg" alt="" loading="lazy" decoding="async" />
+                <div className="sports-showcase__body">
+                    <span className="sports-showcase__badge">
+                        <Radio size={13} aria-hidden="true" />
+                        {t('home.sportsShowcase.tag')}
+                    </span>
+                    <h2 id="home-sportsbook">{t('home.sportsShowcase.title')}</h2>
+                    <p>{t('home.sportsShowcase.body')}</p>
+                    <ul className="sports-showcase__chips" aria-label={t('home.leagues')}>
+                        {SPORTS_LEAGUES.map((name) => <li key={name}>{name}</li>)}
+                    </ul>
+                    <Link to="/sports" className="button button--primary">
+                        <FootballIcon size={16} />
+                        {t('home.sportsShowcase.cta')}
+                        <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                </div>
+            </div>
+        </section>
     )
-}
-
-function useHomeSports() {
-    const today = brtDate()
-    const live = usePolling((signal) => fetchMatches({ view: 'live' }, signal), 60_000, [])
-    const day = usePolling((signal) => fetchMatches({ view: 'date', date: today }, signal), 120_000, [today])
-    const matches = day.data?.matches ?? []
-    const leagues = new Map()
-    for (const match of matches) {
-        const entry = leagues.get(match.league.id) ?? { league: match.league, count: 0 }
-        entry.count += 1
-        leagues.set(match.league.id, entry)
-    }
-    return {
-        live,
-        day,
-        liveMatches: live.data?.matches ?? [],
-        upcoming: matches.filter((m) => m.status.phase === 'scheduled').sort(byKickoff),
-        results: matches.filter((m) => m.status.phase === 'finished').sort(byKickoff).reverse(),
-        leagues: [...leagues.values()].sort((a, b) => (a.league.order ?? 1000) - (b.league.order ?? 1000) || b.count - a.count).slice(0, 10),
-    }
 }
 
 export default function HomePage() {
     const favorites = useFavoriteGames()
     const recent = useRecentGames()
-    const sports = useHomeSports()
 
     const topRaw = useGameList({ ids: CURATED_TOP_IDS.join(',') })
     const topOrdered = useMemo(() => {
@@ -461,31 +445,7 @@ export default function HomePage() {
 
                 <TopProviders />
 
-                <Section id="home-live" title={t('home.liveFootball')} link={{ to: '/sports?tab=live', label: t('common.seeAll') }}>
-                    <MatchList query={sports.live} matches={sports.liveMatches} empty={t('home.liveEmpty')} />
-                </Section>
-
-                <Section id="home-upcoming" title={t('home.upcoming')} link={{ to: '/sports', label: t('common.seeAll') }}>
-                    <MatchList query={sports.day} matches={sports.upcoming} empty={t('home.upcomingEmpty')} />
-                </Section>
-
-                <Section id="home-leagues" title={t('home.leagues')}>
-                    {sports.day.error && !sports.day.data ? <Hint>{t('home.sportsUnavailable')}</Hint>
-                        : !sports.day.data ? <Hint>{t('common.loading')}</Hint>
-                            : sports.leagues.length === 0 ? <Hint>{t('home.leaguesEmpty')}</Hint> : (
-                                <ul className="home-leagues">
-                                    {sports.leagues.map(({ league, count }) => (
-                                        <li key={league.id}>
-                                            <Link to={`/sports?league=${encodeURIComponent(league.id)}`}>
-                                                {league.logo ? <img src={league.logo} alt="" width="20" height="20" loading="lazy" /> : <Trophy size={18} aria-hidden="true" />}
-                                                <span>{league.name}</span>
-                                                <small>{formatNumber(count)}</small>
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                </Section>
+                <SportsShowcase />
 
                 {favoriteIds.length > 0 && (
                     <Section id="home-favorites" title={t('home.favorites')} link={{ to: '/favoritos', label: t('common.seeAll') }}>
@@ -498,10 +458,6 @@ export default function HomePage() {
                         <CatalogGrid list={{ ...recentCatalog, hasMore: false }} emptyText={t('home.recentEmpty')} />
                     </Section>
                 )}
-
-                <Section id="home-results" title={t('home.results')} link={{ to: '/sports?tab=results', label: t('common.seeAll') }}>
-                    <MatchList query={sports.day} matches={sports.results} empty={t('home.resultsEmpty')} />
-                </Section>
             </div>
             <SiteFooter />
         </div>

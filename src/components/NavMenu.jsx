@@ -17,18 +17,15 @@ import {
     Sparkles,
     Star,
     Ticket,
-    Trophy,
     Wallet,
     Zap,
 } from 'lucide-react'
-import { FEATURED_LEAGUES } from '../../server/sports/leagues.js'
 import { t } from '../i18n'
-import { FootballIcon } from './icons'
 
 const PROMO_CARDS = [
     { to: '/conta/cashback', titleKey: 'nav.promoCards.cashbackTitle', subKey: 'nav.promoCards.cashbackSub', Icon: Percent, tone: 'emerald' },
     { to: '/conta/cupons', titleKey: 'nav.promoCards.couponsTitle', subKey: 'nav.promoCards.couponsSub', Icon: Gift, tone: 'gold' },
-    { to: '/sports?tab=live', titleKey: 'nav.promoCards.sportsTitle', subKey: 'nav.promoCards.sportsSub', Icon: Radio, tone: 'cyan' },
+    { to: '/sports', titleKey: 'nav.promoCards.sportsTitle', subKey: 'nav.promoCards.sportsSub', Icon: Radio, tone: 'cyan' },
     { to: '/ajuda', titleKey: 'nav.promoCards.supportTitle', subKey: 'nav.promoCards.supportSub', Icon: Headphones, tone: 'slate' },
 ]
 
@@ -72,8 +69,7 @@ const SECTIONS = [
         id: 'sports',
         titleKey: 'nav.sports',
         items: [
-            { to: '/sports', key: 'nav.football', Icon: FootballIcon, sportsRoot: true },
-            ...FEATURED_LEAGUES.slice(0, 5).map((league) => ({ to: `/sports?league=${league.id}`, label: league.name, Icon: Trophy, leagueId: String(league.id) })),
+            { to: '/sports', key: 'nav.sportsLive', Icon: Radio },
         ],
     },
     {
@@ -97,8 +93,7 @@ const SECTIONS = [
 ]
 
 export default function NavMenu({ collapsed = false, onNavigate }) {
-    const { pathname, search } = useLocation()
-    const league = new URLSearchParams(search).get('league')
+    const { pathname } = useLocation()
 
     return (
         <nav className={`nav-menu${collapsed ? ' is-collapsed' : ''}`} aria-label={t('nav.menu')}>
@@ -190,14 +185,6 @@ export default function NavMenu({ collapsed = false, onNavigate }) {
                     {section.items.map((item) => {
                         const label = item.label ?? t(item.key)
                         const icon = <item.Icon size={18} aria-hidden="true" />
-                        if (item.leagueId || item.sportsRoot) {
-                            const active = pathname.startsWith('/sports') && (item.leagueId ? league === item.leagueId : !league)
-                            return (
-                                <Link key={item.to} to={item.to} className={`nav-menu__item${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined} title={collapsed ? label : undefined} onClick={onNavigate}>
-                                    {icon}<span>{label}</span>
-                                </Link>
-                            )
-                        }
                         return (
                             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `nav-menu__item${isActive ? ' is-active' : ''}`} title={collapsed ? label : undefined} onClick={onNavigate}>
                                 {icon}<span>{label}</span>

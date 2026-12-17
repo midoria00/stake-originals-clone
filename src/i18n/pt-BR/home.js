@@ -108,6 +108,12 @@ export default {
         slots: 'Slots em Destaque',
         slotsHint: 'Explore centenas de slots de 18 provedores integrados.',
     },
+    sportsShowcase: {
+        tag: 'Sportsbook ao Vivo',
+        title: 'Aposte ao vivo nos principais campeonatos do mundo',
+        body: 'Odds em tempo real para futebol, basquete, tênis, vôlei e muito mais com integração direta via API.',
+        cta: 'Abrir Sportsbook ao Vivo',
+    },
     trust: {
         label: 'Diferenciais da plataforma',
         apiTitle: 'API Oficial Ao Vivo',
@@ -129,7 +135,7 @@ export default {
         liveHelp: 'Central de ajuda',
         providersBar: 'Provedores integrados',
         legalTitle: 'Informações e transparência',
-        legalBody: '123 Coins são créditos fictícios utilizados na plataforma. Jogue com responsabilidade e moderação. Proibido para menores de 18 anos.',
+        legalBody: 'Jogue com responsabilidade e moderação. Proibido para menores de 18 anos. Catálogo de jogos e Sportsbook conectados ao vivo via API oficial.',
         ageBadge: '+18',
         responsibleTag: 'Jogue com responsabilidade',
         backToTop: 'Voltar ao topo',

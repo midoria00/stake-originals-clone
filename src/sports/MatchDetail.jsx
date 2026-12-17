@@ -137,7 +137,6 @@ export default function MatchDetail() {
                 <div className="sp-match__league">
                     {match.league.logo && <img src={match.league.logo} alt="" width="18" height="18" />}
                     <span>{match.league.name}{match.league.round ? ` · ${match.league.round}` : ''}</span>
-                    {match.simulated && <span className="sp-tag">{t('sports.simulated')}</span>}
                     <LeagueStar league={match.league} />
                 </div>
                 <div className="sp-match__board">

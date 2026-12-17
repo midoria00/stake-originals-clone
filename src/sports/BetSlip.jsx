@@ -80,7 +80,6 @@ function Slip() {
                         <div className="sp-pick__meta">
                             {s.marketLabel} · {s.home} x {s.away}
                             {s.live && <span className="sp-tag sp-tag--live">{t('sports.slip.live')}</span>}
-                            {s.simulated && <span className="sp-tag">{t('sports.simulated')}</span>}
                         </div>
                         {mode === 'single' && (
                             <StakeInput id={`stake-${s.key}`} label={t('sports.slip.stake')} value={stakes[s.key]} onChange={(value) => setStake(s.key, value)} />
@@ -130,7 +129,6 @@ export function BetCards({ bets }) {
                     <div className="sp-bet__head">
                         <span>
                             {bet.type === 'multiple' ? t('sports.slip.multipleCount', { count: bet.legs.length }) : t('sports.slip.single')}
-                            {bet.server && bet.simulated && <span className="sp-tag">{t('sports.simulated')}</span>}
                         </span>
                         <span className={`sp-status sp-status--${bet.status}`}>{resultLabel(bet.status)}</span>
                     </div>

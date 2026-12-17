@@ -453,6 +453,94 @@
     text-align: center;
 }
 
+/* ----- live sportsbook showcase on home ----- */
+.sports-showcase {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(24px, 3.5vw, 40px);
+    border: 1px solid color-mix(in oklab, var(--primary) 28%, var(--border-subtle));
+    border-radius: var(--radius-xl);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sports-showcase__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    pointer-events: none;
+}
+
+.sports-showcase::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: '';
+    background: linear-gradient(95deg, rgba(8, 11, 15, 0.96) 0%, rgba(8, 11, 15, 0.86) 52%, rgba(8, 11, 15, 0.25) 100%);
+    pointer-events: none;
+}
+
+.sports-showcase__body {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    max-width: 600px;
+}
+
+.sports-showcase__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.sports-showcase__body h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.8vw, 30px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.sports-showcase__body p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.sports-showcase__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 0 4px;
+    padding: 0;
+    list-style: none;
+}
+
+.sports-showcase__chips li {
+    padding: 5px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-full);
+    background: rgba(12, 16, 21, 0.72);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
 @media (max-width: 1100px) {
     .hero-carousel__slide {
         flex: 0 0 94%;

@@ -386,7 +386,7 @@ function PaymentSandbox() {
     }
     return (
         <section className="panel account-sandbox" aria-labelledby={`${id}-title`}>
-            <span className="account-sandbox__tag">Sandbox</span>
+            <span className="account-sandbox__tag">Homologação</span>
             <h2 id={`${id}-title`}>{t('account.addCredits.sandboxTitle')}</h2>
             <p>{t('account.addCredits.sandboxBody')}</p>
             <form className="account-inline-form" onSubmit={create}>

@@ -117,6 +117,83 @@
     line-height: 1.45;
 }
 
+.sports-shell--live {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.sp-live-inner {
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 14px var(--space-5) var(--space-8);
+}
+
+.sp-live-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+}
+
+.sp-live-bar__left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.sp-live-bar__icon {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.sp-live-bar__left h1 {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.sp-live-bar__left p {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.sp-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.sp-live-bar__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
 .sp-api-stage {
     margin-bottom: 18px;
     overflow: hidden;
@@ -131,6 +208,30 @@
     width: 100%;
     height: min(78vh, 760px);
     border: 0;
+}
+
+.sp-api-stage--full {
+    margin-bottom: 0;
+}
+
+.sp-api-stage--full iframe {
+    height: clamp(640px, calc(100dvh - 186px), 940px);
+}
+
+.sp-api-stage--full:fullscreen {
+    border: 0;
+    border-radius: 0;
+}
+
+.sp-api-stage--full:fullscreen iframe {
+    height: 100vh;
+}
+
+.sp-api-stage__state {
+    display: grid;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
 }
 
 .sp-notice {

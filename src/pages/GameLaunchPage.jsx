@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Maximize, Minimize, Star, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Expand, Maximize, Minimize, RefreshCw, Shrink, Star, TriangleAlert } from 'lucide-react'
 import { getProvider } from '../../server/casino/providers.js'
 import { fetchGames, fetchLaunch } from '../casino/api'
 import { favoriteId, GameArt } from '../casino/components'
-import Page from '../components/Page'
+import SiteFooter from '../components/SiteFooter'
 import { t } from '../i18n'
 import { formatDate, formatNumber } from '../i18n/format'
 import { recordRecentGame, useFavoriteGames } from '../lib/storage'
 
 const percent = (value) => `${formatNumber(value, 2)}%`
+
+// Spribe turbo games (Mines, Dice, Plinko, Goal, Hi-Lo, Keno, Hotline, Mini Roulette) render a
+// fixed-size playfield centered in black bars when given a giant viewport. Rendering them at their
+// native desktop playfield size and scaling smoothly to fit removes the black letterbox margins.
+const SPRIBE_TURBO_VIEWPORT = { width: 960, height: 540 }
+const isSpribeTurbo = (game) => game?.provider === 'spribe' && !String(game.externalId ?? '').toLowerCase().startsWith('aviator')
 
 function rtpText(rtp) {
     if (!rtp) return t('casino.game.unknown')
@@ -32,28 +38,13 @@ function Details({ game }) {
     )
 }
 
-// The source is named and linked (slot.report terms: "Do not misrepresent the data source"; its
-// API page asks for a plain link to slot.report).
-const SOURCES = { 'slot-report': { name: 'slot.report', url: 'https://slot.report/', note: 'casino.game.sourceSlotReport' } }
-
-function SourceNote({ game }) {
-    const source = SOURCES[game.source]
-    return (
-        <>
-            {source && (
-                <p className="muted">
-                    {t('casino.game.sourceLabel')} <a href={source.url} target="_blank" rel="noopener">{source.name}</a>. {t(source.note)}
-                </p>
-            )}
-            {game.image?.credit && <p className="muted">{t('casino.game.imageCredit', { credit: game.image.credit })}</p>}
-        </>
-    )
-}
-
 export default function GameLaunchPage() {
     const { id } = useParams()
     const [state, setState] = useState({ status: 'loading', game: null, launch: null })
     const [fullscreen, setFullscreen] = useState(false)
+    const [theater, setTheater] = useState(false)
+    const [reloadKey, setReloadKey] = useState(0)
+    const [fitScale, setFitScale] = useState(null)
     const stageRef = useRef(null)
     const favorites = useFavoriteGames()
 
@@ -74,7 +65,7 @@ export default function GameLaunchPage() {
             }
         })()
         return () => controller.abort()
-    }, [id])
+    }, [id, reloadKey])
 
     useEffect(() => {
         const onChange = () => setFullscreen(document.fullscreenElement === stageRef.current)
@@ -84,10 +75,32 @@ export default function GameLaunchPage() {
 
     const { status, game, launch } = state
     const recordedId = game && !game.internalPath ? game.id : null
-    // Catalog games join Recentes once their page opens (Originals are recorded by the layout).
     useEffect(() => {
         if (recordedId) recordRecentGame(recordedId)
     }, [recordedId])
+
+    const turboFit = Boolean(game && launch?.available && isSpribeTurbo(game))
+    useEffect(() => {
+        if (!turboFit || !stageRef.current || typeof ResizeObserver === 'undefined') {
+            setFitScale(null)
+            return undefined
+        }
+        const stage = stageRef.current
+        const update = () => {
+            const { width, height } = stage.getBoundingClientRect()
+            // On compact phones let Spribe use its native mobile responsive layout instead of scaling.
+            if (width < 720 || height < 360) {
+                setFitScale(null)
+                return
+            }
+            const scale = Math.min(width / SPRIBE_TURBO_VIEWPORT.width, height / SPRIBE_TURBO_VIEWPORT.height)
+            setFitScale(Number(scale.toFixed(4)))
+        }
+        update()
+        const observer = new ResizeObserver(update)
+        observer.observe(stage)
+        return () => observer.disconnect()
+    }, [turboFit, theater, fullscreen])
 
     if (status === 'internal') return <Navigate to={game.internalPath} replace />
     if (status === 'missing' || status === 'error') {
@@ -107,62 +120,110 @@ export default function GameLaunchPage() {
     const toggleFullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : stageRef.current?.requestFullscreen?.())
 
     return (
-        <Page title={game.name} subtitle={`${t('casino.game.provider')}: ${provider?.name ?? game.provider}`}>
-            <div className="game-toolbar">
-                <Link className="button button--ghost button--small" to="/cassino/jogos"><ArrowLeft size={16} aria-hidden="true" />{t('casino.game.back')}</Link>
-                <Link className="button button--ghost button--small" to={`/cassino/provedores/${game.provider}`}>{provider?.name ?? game.provider}</Link>
-                <button
-                    type="button"
-                    className={`icon-button${isFavorite ? ' is-on' : ''}`}
-                    aria-pressed={isFavorite}
-                    aria-label={`${isFavorite ? t('common.unfavorite') : t('common.favorite')}: ${game.name}`}
-                    onClick={() => favorites.toggle(favoriteId(game))}
-                >
-                    <Star size={18} aria-hidden="true" fill={isFavorite ? 'currentColor' : 'none'} />
-                </button>
-                {canPlay && (
-                    <button type="button" className="button button--ghost button--small" onClick={toggleFullscreen}>
-                        {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
-                        {fullscreen ? t('casino.game.exitFullscreen') : t('casino.game.fullscreen')}
-                    </button>
-                )}
-            </div>
+        <div className={`page game-player-page${theater ? ' is-theater' : ''}`}>
+            <div className="game-player__inner">
+                <header className="game-player__bar">
+                    <div className="game-player__left">
+                        <Link className="button button--ghost button--small" to="/cassino/jogos">
+                            <ArrowLeft size={15} aria-hidden="true" />
+                            <span>{t('casino.game.back')}</span>
+                        </Link>
+                        <div className="game-player__title">
+                            <h1>{game.name}</h1>
+                            <Link className="game-player__provider" to={`/cassino/provedores/${game.provider}`}>
+                                {provider?.name ?? game.provider}
+                            </Link>
+                            {canPlay && (
+                                <span className="game-player__live">
+                                    <span className="game-player__dot" aria-hidden="true" />
+                                    {t('casino.game.liveBadge')}
+                                </span>
+                            )}
+                        </div>
+                    </div>
 
-            {canPlay ? (
-                <div className="game-stage" ref={stageRef}>
-                    {/* Only official demo URLs from an authorized catalog, on origins the owner allowed (server-checked). */}
-                    <iframe
-                        src={launch.url}
-                        title={t('casino.game.frameTitle', { name: game.name, provider: provider?.name ?? game.provider })}
-                        allow="fullscreen; autoplay"
-                        sandbox={game.source === 'luelon' || game.source === 'gamescentral' ? 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts allow-same-origin allow-popups allow-forms'}
-                        referrerPolicy="no-referrer"
-                    />
-                </div>
-            ) : (
-                <div className="game-hero">
-                    <span className="game-hero__art catalog-card__art"><GameArt game={game} eager /></span>
-                    <div className="game-hero__info" role="status">
-                        {status === 'checking' ? <p>{t('casino.game.loading')}</p> : (
+                    <div className="game-player__actions">
+                        <button
+                            type="button"
+                            className={`icon-button${isFavorite ? ' is-on' : ''}`}
+                            aria-pressed={isFavorite}
+                            aria-label={`${isFavorite ? t('common.unfavorite') : t('common.favorite')}: ${game.name}`}
+                            title={isFavorite ? t('common.unfavorite') : t('common.favorite')}
+                            onClick={() => favorites.toggle(favoriteId(game))}
+                        >
+                            <Star size={17} aria-hidden="true" fill={isFavorite ? 'currentColor' : 'none'} />
+                        </button>
+                        {canPlay && (
                             <>
-                                <TriangleAlert size={28} aria-hidden="true" />
-                                <h2>{t('casino.game.unavailableTitle')}</h2>
-                                <p>{t(`casino.game.reasons.${launch?.reason ?? 'error'}`)}</p>
-                                {!game.image?.src && <p className="muted">{t('casino.game.noCover')}</p>}
+                                <button
+                                    type="button"
+                                    className="icon-button"
+                                    aria-label={t('casino.game.reload')}
+                                    title={t('casino.game.reload')}
+                                    onClick={() => setReloadKey((k) => k + 1)}
+                                >
+                                    <RefreshCw size={16} aria-hidden="true" />
+                                </button>
+                                <button
+                                    type="button"
+                                    className="button button--ghost button--small game-player__theater-btn"
+                                    aria-pressed={theater}
+                                    onClick={() => setTheater((v) => !v)}
+                                >
+                                    {theater ? <Shrink size={15} aria-hidden="true" /> : <Expand size={15} aria-hidden="true" />}
+                                    <span>{theater ? t('casino.game.exitTheater') : t('casino.game.theater')}</span>
+                                </button>
+                                <button type="button" className="button button--primary button--small" onClick={toggleFullscreen}>
+                                    {fullscreen ? <Minimize size={15} aria-hidden="true" /> : <Maximize size={15} aria-hidden="true" />}
+                                    <span>{fullscreen ? t('casino.game.exitFullscreen') : t('casino.game.fullscreen')}</span>
+                                </button>
                             </>
                         )}
                     </div>
-                </div>
-            )}
-            {canPlay && <p className="muted">{t(game.source === 'gamescentral' ? 'casino.game.apiNotice' : 'casino.game.demoInfo')}</p>}
-            {canPlay && game.source === 'luelon' && <p className="muted">{t('casino.game.luelonNotice')}</p>}
+                </header>
 
-            <section className="page-section" aria-labelledby="game-details">
-                <div className="page-section__head"><h2 id="game-details">{t('casino.game.details')}</h2></div>
-                {game.description && <p>{game.description}</p>}
-                <Details game={game} />
-                <SourceNote game={game} />
-            </section>
-        </Page>
+                {canPlay ? (
+                    <div
+                        className={`game-stage${fitScale ? ' game-stage--scaled' : ''}${theater ? ' game-stage--theater' : ''}`}
+                        ref={stageRef}
+                    >
+                        <iframe
+                            key={reloadKey}
+                            src={launch.url}
+                            title={t('casino.game.frameTitle', { name: game.name, provider: provider?.name ?? game.provider })}
+                            allow="fullscreen; autoplay"
+                            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                            referrerPolicy="no-referrer"
+                            style={fitScale ? {
+                                width: `${SPRIBE_TURBO_VIEWPORT.width}px`,
+                                height: `${SPRIBE_TURBO_VIEWPORT.height}px`,
+                                transform: `translate(-50%, -50%) scale(${fitScale})`,
+                            } : undefined}
+                        />
+                    </div>
+                ) : (
+                    <div className="game-hero">
+                        <span className="game-hero__art catalog-card__art"><GameArt game={game} eager /></span>
+                        <div className="game-hero__info" role="status">
+                            {status === 'checking' ? <p>{t('casino.game.loading')}</p> : (
+                                <>
+                                    <TriangleAlert size={28} aria-hidden="true" />
+                                    <h2>{t('casino.game.unavailableTitle')}</h2>
+                                    <p>{t(`casino.game.reasons.${launch?.reason ?? 'error'}`)}</p>
+                                    {!game.image?.src && <p className="muted">{t('casino.game.noCover')}</p>}
+                                </>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                <section className="page-section game-player__details" aria-labelledby="game-details">
+                    <div className="page-section__head"><h2 id="game-details">{t('casino.game.details')}</h2></div>
+                    {game.description && <p>{game.description}</p>}
+                    <Details game={game} />
+                </section>
+            </div>
+            <SiteFooter />
+        </div>
     )
 }

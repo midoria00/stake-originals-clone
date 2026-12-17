@@ -1,23 +1,7 @@
-import { useEffect, useState } from 'react'
 import Page from '../components/Page'
 import { t, tRaw } from '../i18n'
-import { fetchMatches } from '../sports/api'
 
 const UPSTREAM_URL = 'https://github.com/tanh1c/stake-originals-clone'
-
-function SportsDataSource() {
-    const [state, setState] = useState({ status: 'loading', meta: null })
-    useEffect(() => {
-        const controller = new AbortController()
-        fetchMatches({ view: 'live' }, controller.signal)
-            .then((data) => setState({ status: 'ready', meta: data.meta }))
-            .catch((error) => error.name !== 'AbortError' && setState({ status: 'error', meta: null }))
-        return () => controller.abort()
-    }, [])
-    if (state.status === 'loading') return <p className="muted">{t('pages.about.dataLoading')}</p>
-    if (state.status === 'error') return <p>{t('pages.about.dataError')}</p>
-    return <p>{state.meta?.simulated ? t('pages.about.dataDemo') : t('pages.about.dataReal', { source: state.meta?.source ?? '—' })}</p>
-}
 
 export default function AboutPage() {
     return (
@@ -33,7 +17,7 @@ export default function AboutPage() {
             </section>
             <section className="panel" aria-labelledby="about-data">
                 <h2 id="about-data">{t('pages.about.dataTitle')}</h2>
-                <SportsDataSource />
+                <p>{t('pages.about.dataReal', { source: 'GamesCentral API' })}</p>
             </section>
             <section className="panel" aria-labelledby="about-responsible">
                 <h2 id="about-responsible">{t('pages.about.responsibleTitle')}</h2>
