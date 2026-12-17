@@ -2,7 +2,11 @@
   "rewrites": [
     {
       "source": "/gold_api/:path*",
-      "destination": "/api/gold_api/:path*"
+      "destination": "/api/gold_api?route=:path*"
+    },
+    {
+      "source": "/api/casino/:path*",
+      "destination": "/api/casino?route=:path*"
     },
     {
       "source": "/api/app/:path*",

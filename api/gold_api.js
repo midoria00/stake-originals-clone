@@ -1,4 +1,4 @@
-import { handleGamesCentralGameCallback, handleGamesCentralUserBalance } from '../../server/casino/gamescentral.js'
+import { handleGamesCentralGameCallback, handleGamesCentralUserBalance } from '../server/casino/gamescentral.js'
 
 function resolveRoute(request) {
     const url = new URL(request.url)

@@ -12,7 +12,8 @@ test('Vercel serves browser routes through the SPA entry point', () => {
     const config = JSON.parse(readFileSync(configUrl, 'utf8'))
     // API and callback rewrites must come before the SPA fallback, which stays last.
     assert.deepEqual(config.rewrites, [
-        { source: '/gold_api/:path*', destination: '/api/gold_api/:path*' },
+        { source: '/gold_api/:path*', destination: '/api/gold_api?route=:path*' },
+        { source: '/api/casino/:path*', destination: '/api/casino?route=:path*' },
         { source: '/api/app/:path*', destination: '/api/app?route=:path*' },
         { source: '/(.*)', destination: '/index.html' },
     ])
