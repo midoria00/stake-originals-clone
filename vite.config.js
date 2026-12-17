@@ -10,7 +10,7 @@ import { createCasinoService, loadCatalog } from './server/casino/service.js'
 const localApi = {
     name: 'local-api',
     configResolved(config) {
-        Object.assign(process.env, loadEnv(config.mode, config.root, ['API_FOOTBALL_', 'CASINO_', 'ADMIN_', 'SUPABASE_', 'ACCOUNT_', 'PAYMENT_', 'CRON_']))
+        Object.assign(process.env, loadEnv(config.mode, config.root, ['API_FOOTBALL_', 'SPORTMONKS_', 'SPORTS_', 'CASINO_', 'ADMIN_', 'SUPABASE_', 'ACCOUNT_', 'PAYMENT_', 'CRON_']))
     },
     configureServer(server) {
         mountApi(server.middlewares)

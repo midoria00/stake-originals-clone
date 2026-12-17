@@ -19,7 +19,8 @@ const VARIABLES = new Set(['.SiteURL', '.TokenHash', '.Token', '.Email', '.NewEm
 test('the eight template files match the generator', () => {
     assert.equal(Object.keys(TEMPLATES).length, 8)
     for (const [name, { html, subject }] of Object.entries(TEMPLATES)) {
-        assert.equal(readFileSync(new URL(`./supabase/templates/${name}.html`, import.meta.url), 'utf8'), html, name)
+        const savedHtml = readFileSync(new URL(`./supabase/templates/${name}.html`, import.meta.url), 'utf8')
+        assert.equal(savedHtml.replace(/\r\n/g, '\n'), html, name)
         assert.ok(subject.length > 10 && subject.includes('123bet'), name)
     }
 })

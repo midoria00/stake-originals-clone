@@ -38,7 +38,7 @@ export async function handle(request, kind, service = (defaultService ??= create
     try {
         const { maxAge, ...body } = kind === 'match' ? await service.match(params) : await service.matches(params)
         // Browsers always revalidate; the CDN shares one answer per URL across all visitors.
-        return json(body, 200, { 'Cache-Control': `public, max-age=0, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}` })
+        return json(body, 200, { 'Cache-Control': `public, max-age=0, s-maxage=${maxAge}, must-revalidate` })
     } catch (error) {
         const status = error.status ?? 500
         if (status >= 500) console.error('[sports]', error.message)

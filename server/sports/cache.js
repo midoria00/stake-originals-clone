@@ -5,7 +5,7 @@ const STALE_MS = 10 * 60 * 1000
 
 const store = new Map()
 
-export async function memo(key, ttlMs, load) {
+export async function memo(key, ttlMs, load, { allowStale = true } = {}) {
     const hit = store.get(key)
     if (hit?.pending) return hit.pending
     if (hit && 'value' in hit && hit.expires > Date.now()) return hit.value
@@ -18,7 +18,7 @@ export async function memo(key, ttlMs, load) {
         },
         (error) => {
             // Provider down or quota exhausted: keep serving the last good answer for a while.
-            if (hit && 'value' in hit && Date.now() - hit.expires < STALE_MS) {
+            if (allowStale && hit && 'value' in hit && Date.now() - hit.expires < STALE_MS) {
                 store.set(key, { value: hit.value, expires: hit.expires })
                 return hit.value
             }

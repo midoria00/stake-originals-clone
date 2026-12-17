@@ -24,7 +24,7 @@ export function usePolling(load, intervalMs, deps) {
                 const data = await loadRef.current(controller.signal)
                 if (!cancelled) setState({ data, error: null, loading: false })
             } catch (error) {
-                if (!cancelled && error.name !== 'AbortError') setState((previous) => ({ ...previous, error, loading: false }))
+                if (!cancelled && error.name !== 'AbortError') setState({ data: null, error, loading: false })
             }
             if (!cancelled && intervalRef.current) timer = setTimeout(() => !document.hidden && run(), intervalRef.current)
         }

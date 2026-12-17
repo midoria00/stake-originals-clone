@@ -22,6 +22,7 @@ const LIST = [
     { id: 'catalog-import', name: 'Catálogo autorizado importado', kind: 'import' },
     // Slot metadata whose API terms allow caching and redistribution (docs/casino-sources-review.md). No demos.
     { id: 'slot-report', name: 'slot.report (metadados)', kind: 'import' },
+    { id: 'luelon', name: 'Luelon Play (demonstração)', kind: 'import' },
 ]
 
 export const SOURCES = LIST.map((source) => ({ providers: null, ...source, envKey: `CASINO_SOURCE_${source.id.toUpperCase().replace(/-/g, '_')}` }))
@@ -61,6 +62,11 @@ export function launchDemo(game, env = process.env) {
     if (game.demo?.url) {
         const url = httpsUrl(game.demo.url)
         if (!url) throw new IntegrationError('INVALID_DEMO_URL')
+        if (game.source === 'luelon') {
+            const parsed = new URL(url)
+            if (parsed.origin !== 'https://luelonplay.com' || parsed.pathname !== `/embed/${game.externalId}/` || parsed.username || parsed.password) throw new IntegrationError('INVALID_DEMO_URL')
+            return { kind: 'iframe', url }
+        }
         if (!demoOrigins(env).has(new URL(url).origin)) throw new IntegrationError('DEMO_ORIGIN_NOT_ALLOWED')
         return { kind: 'iframe', url }
     }

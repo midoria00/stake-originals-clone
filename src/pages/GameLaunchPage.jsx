@@ -135,7 +135,7 @@ export default function GameLaunchPage() {
                         src={launch.url}
                         title={t('casino.game.frameTitle', { name: game.name, provider: provider?.name ?? game.provider })}
                         allow="fullscreen; autoplay"
-                        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                        sandbox={game.source === 'luelon' ? 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts allow-same-origin allow-popups allow-forms'}
                         referrerPolicy="no-referrer"
                     />
                 </div>
@@ -155,6 +155,7 @@ export default function GameLaunchPage() {
                 </div>
             )}
             {canPlay && <p className="muted">{t('casino.game.demoInfo')}</p>}
+            {canPlay && game.source === 'luelon' && <p className="muted">Demonstração da Luelon Play em inglês, com créditos próprios e independentes da carteira 123bet.</p>}
 
             <section className="page-section" aria-labelledby="game-details">
                 <div className="page-section__head"><h2 id="game-details">{t('casino.game.details')}</h2></div>

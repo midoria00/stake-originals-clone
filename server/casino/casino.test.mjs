@@ -24,9 +24,9 @@ const fixtureCatalog = () => {
     return { generatedAt: '2026-11-04T00:00:00Z', imports: [], ...dedupeGames(games), rejected: [] }
 }
 
-test('registry: 19 unique providers, priority order, no declared integration status', () => {
-    assert.equal(PROVIDERS.length, 19)
-    assert.equal(new Set(PROVIDERS.map((p) => p.id)).size, 19)
+test('registry: 20 unique providers, priority order, no declared integration status', () => {
+    assert.equal(PROVIDERS.length, 20)
+    assert.equal(new Set(PROVIDERS.map((p) => p.id)).size, 20)
     assert.deepEqual(PROVIDERS.slice(0, 4).map((p) => p.id), ['pg-soft', 'pragmatic-play', 'hacksaw-gaming', 'evolution'])
     for (const provider of PROVIDERS) {
         assert.match(provider.id, /^[a-z0-9-]+$/)
@@ -88,7 +88,7 @@ test('service with the shipped catalog: imported metadata only, nothing third-pa
     const service = createCasinoService({ env: {}, catalog })
     const { totals, inHouse, sources } = service.providers()
     const { games } = catalog
-    assert.deepEqual(totals, { registered: 19, integrated: new Set(games.map((g) => g.provider)).size, executable: 0, externalGames: games.length, executableGames: 0 })
+    assert.deepEqual(totals, { registered: 20, integrated: new Set(games.map((g) => g.provider)).size, executable: 0, externalGames: games.length, executableGames: 0 })
     assert.ok(games.every((g) => g.integrationStatus === 'catalog_only' && !g.demo.available && g.image === null), 'no demos or images in the shipped catalog')
     assert.ok(games.every((g) => catalog.imports.some((i) => i.source === g.source)), 'every game has an import record')
     assert.equal(inHouse.games, 6)

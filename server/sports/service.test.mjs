@@ -3,6 +3,7 @@ import test from 'node:test'
 import { clearCache } from './cache.js'
 import { handle } from './http.js'
 import { createSportsService } from './service.js'
+import { normalizeFixture } from './apiFootball.js'
 
 const NOW = Date.parse('2026-11-04T19:30:00Z')
 const TODAY = '2026-11-04'
@@ -19,6 +20,28 @@ test('demo mode is deterministic and labelled as simulated', async () => {
     assert.ok(first.matches.length >= 20)
     assert.ok(first.matches.every((m) => m.simulated === true))
     assert.ok(first.matches.some((m) => m.league.id === '71') && first.matches.some((m) => m.league.id === '2'))
+})
+
+test('Sportmonks selection keeps existing demo match IDs routed to demo', async () => {
+    const env = { SPORTS_PROVIDER: 'sportmonks', SPORTMONKS_TOKEN: 'test-token' }
+    const fetchImpl = async () => Response.json({ data: [], pagination: { has_more: false } })
+    const service = createSportsService({ env, fetchImpl, now: () => NOW })
+    assert.equal((await service.matches(query({ view: 'live' }))).meta.mode, 'sportmonks')
+    const demo = createSportsService({ env: {}, now: () => NOW })
+    const fixture = (await demo.matches(query({ view: 'date', date: TODAY }))).matches[0]
+    const previous = await service.match(query({ id: fixture.id }))
+    assert.equal(previous.match.simulated, true)
+    assert.equal(previous.meta.simulated, true)
+})
+
+test('Sportmonks fixture reaches the public match API without invented markets', async () => {
+    const fixture = { id: 101, league_id: 501, starting_at_timestamp: 1793833200, state_id: 2,
+        participants: [{ id: 1, name: 'Home', meta: { location: 'home' } }, { id: 2, name: 'Away', meta: { location: 'away' } }], scores: [] }
+    const service = createSportsService({ env: { SPORTS_PROVIDER: 'sportmonks', SPORTMONKS_TOKEN: 'fake-token' }, fetchImpl: async () => Response.json({ data: fixture }), now: () => NOW })
+    const result = await service.match(query({ id: 'sm-101' }))
+    assert.equal(result.meta.mode, 'sportmonks')
+    assert.equal(result.match.status.phase, 'live')
+    assert.deepEqual(result.match.markets, [])
 })
 
 test('with a server secret, simulated results cannot be computed from the public match id', async () => {
@@ -91,13 +114,20 @@ const fixture = (id, short, goals, extra = {}) => ({
     ...extra,
 })
 
+test('extra time and penalties never substitute the final score for missing regular time', () => {
+    for (const status of ['AET', 'PEN']) {
+        assert.equal(normalizeFixture(fixture(1, status, { home: 2, away: 1 })).score.ft, null)
+    }
+    assert.deepEqual(normalizeFixture(fixture(1, 'FT', { home: 2, away: 1 })).score.ft, { home: 2, away: 1 })
+})
+
 test('live view: normalised fixtures plus in-play match odds, key only in the request header', async () => {
     clearCache()
     const { calls, fetchImpl } = fakeApi([
         ['/fixtures?live=all', { errors: [], response: [fixture(1001, '2H', { home: 1, away: 0 })] }],
         ['/odds/live', { errors: [], response: [{ fixture: { id: 1001 }, status: { stopped: false, blocked: false }, odds: [{ id: 59, name: 'Fulltime Result', values: [{ value: 'Home', odd: '1.40' }, { value: 'Draw', odd: '4.20' }, { value: 'Away', odd: '8.50' }] }] }] }],
     ])
-    const response = await handle(request('matches?view=live'), 'matches', createSportsService({ env: { API_FOOTBALL_KEY: KEY }, fetchImpl, now: () => NOW }))
+    const response = await handle(request('matches?view=live'), 'matches', createSportsService({ env: { API_FOOTBALL_KEY: KEY }, quotaGate: async () => true, fetchImpl, now: () => NOW }))
     const text = await response.text()
     const body = JSON.parse(text)
 
@@ -126,7 +156,7 @@ test('match detail after extra time settles on the 90-minute score and reads sta
         events: [{ time: { elapsed: 23, extra: null }, team: { id: 121 }, player: { name: 'Jogador B' }, assist: { name: null }, type: 'Goal', detail: 'Normal Goal' }],
     })
     const { calls, fetchImpl } = fakeApi([['/fixtures?id=2002', { errors: [], response: [item] }]])
-    const { match, maxAge } = await createSportsService({ env: { API_FOOTBALL_KEY: KEY }, fetchImpl, now: () => NOW }).match(query({ id: '2002' }))
+    const { match, maxAge } = await createSportsService({ env: { API_FOOTBALL_KEY: KEY }, quotaGate: async () => true, fetchImpl, now: () => NOW }).match(query({ id: '2002' }))
 
     assert.equal(match.status.phase, 'finished')
     assert.deepEqual(match.score.ft, { home: 1, away: 1 })
@@ -141,7 +171,7 @@ test('match detail after extra time settles on the 90-minute score and reads sta
 test('provider quota errors become a 503 without leaking provider details', async () => {
     clearCache()
     const { fetchImpl } = fakeApi([['/fixtures', { errors: { requests: 'You have reached the request limit for the day' }, response: [] }]])
-    const response = await handle(request('matches?view=live'), 'matches', createSportsService({ env: { API_FOOTBALL_KEY: KEY }, fetchImpl, now: () => NOW }))
+    const response = await handle(request('matches?view=live'), 'matches', createSportsService({ env: { API_FOOTBALL_KEY: KEY }, quotaGate: async () => true, fetchImpl, now: () => NOW }))
     const body = await response.json()
     assert.equal(response.status, 503)
     assert.equal(response.headers.get('retry-after'), '60')
@@ -152,7 +182,7 @@ test('provider quota errors become a 503 without leaking provider details', asyn
 test('lookups by id cannot drain the provider quota', async () => {
     clearCache()
     const { calls, fetchImpl } = fakeApi([['/fixtures', { errors: [], response: [fixture(4004, 'FT', { home: 1, away: 0 })] }]])
-    const service = createSportsService({ env: { API_FOOTBALL_KEY: KEY }, fetchImpl, now: () => NOW })
+    const service = createSportsService({ env: { API_FOOTBALL_KEY: KEY }, quotaGate: async () => true, fetchImpl, now: () => NOW })
     const results = await Promise.allSettled(Array.from({ length: 125 }, (_, i) => service.match(query({ id: String(5000 + i) }))))
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 80, 'id lookups stop at 120/min minus the list reserve')
     assert.match(results.at(-1).reason.message, /limitadas/)
@@ -160,8 +190,8 @@ test('lookups by id cannot drain the provider quota', async () => {
     assert.equal((await service.matches(query({ view: 'date', date: TODAY }))).view, 'date', 'lists still get through after an id flood')
 
     clearCache()
-    const low = fakeApi([['/fixtures', { errors: [], response: [fixture(4005, 'FT', { home: 1, away: 0 })] }, 200, { 'x-ratelimit-requests-remaining': '50' }]])
-    const lowService = createSportsService({ env: { API_FOOTBALL_KEY: KEY }, fetchImpl: low.fetchImpl, now: () => NOW })
+    const low = fakeApi([['/fixtures', { errors: [], response: [fixture(4005, 'FT', { home: 1, away: 0 })] }, 200, { 'x-ratelimit-requests-remaining': '5' }]])
+    const lowService = createSportsService({ env: { API_FOOTBALL_KEY: KEY }, quotaGate: async () => true, fetchImpl: low.fetchImpl, now: () => NOW })
     await lowService.match(query({ id: '6001' }))
     await assert.rejects(lowService.match(query({ id: '6002' })), /limitadas/)
     assert.equal((await lowService.matches(query({ view: 'live' }))).view, 'live', 'shared lists keep the reserved quota')
@@ -181,7 +211,7 @@ test('each visitor is rate limited per minute', async () => {
 test('a burst of identical requests reaches the provider once', async () => {
     clearCache()
     const { calls, fetchImpl } = fakeApi([['/fixtures?date=', { errors: [], response: [fixture(3003, 'FT', { home: 0, away: 0 })] }]])
-    const service = createSportsService({ env: { API_FOOTBALL_KEY: KEY }, fetchImpl, now: () => NOW })
+    const service = createSportsService({ env: { API_FOOTBALL_KEY: KEY }, quotaGate: async () => true, fetchImpl, now: () => NOW })
     await Promise.all(Array.from({ length: 5 }, () => service.matches(query({ view: 'date', date: TODAY }))))
     assert.equal(calls.filter((c) => c.url.includes('/fixtures?date=')).length, 1)
 })

@@ -26,6 +26,7 @@ const LIST = [
     { id: 'onlyplay', name: 'Onlyplay', website: 'https://onlyplay.net' },
     { id: 'smartsoft-gaming', name: 'SmartSoft Gaming', aliases: ['SmartSoft'], website: 'https://www.smartsoftgaming.com' },
     { id: 'tada-gaming', name: 'TaDa Gaming', aliases: ['TaDa'], website: 'https://tadagaming.com' },
+    { id: 'luelon-play', name: 'Luelon Play', website: 'https://luelonplay.com' },
 ]
 
 // No logo is listed: no provider publishes a brand-asset licence for third parties (docs/casino-providers-research.md).

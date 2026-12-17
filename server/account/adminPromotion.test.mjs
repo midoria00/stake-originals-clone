@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createAuthUser, createTestDatabase } from './testing/pg.js'
 
-const docs = readFileSync(new URL('../../docs/accounts.md', import.meta.url), 'utf8')
+const docs = readFileSync(new URL('../../docs/accounts.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const blocks = [...docs.matchAll(/```sql\n([\s\S]*?)```/g)].map((m) => m[1].replace(/^ {6}/gm, ''))
 const LOOKUP = blocks.find((sql) => sql.includes('from auth.users u join public.profiles p'))
 const PROMOTE = blocks.find((sql) => sql.includes('with promoted as'))

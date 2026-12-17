@@ -13,13 +13,11 @@ const BOOKMAKER_PRIORITY = [8, 4, 11, 6, 16]
 const MATCH_WINNER_BET = 1
 const IDS_PER_CALL = 20
 const LOW_QUOTA = 150
-const RESERVED_FOR_LISTS = 100
+const RESERVED_FOR_LISTS = 10
 // API-Football Pro allows 300 requests/minute (docs/sports-data-providers.md).
 const UPSTREAM_PER_MINUTE = 120
 // Part of each minute that lookups by id can never use, so the shared live/date lists keep working.
 const LIST_RESERVE_PER_MINUTE = 40
-// Live every 20 s (2 calls, ~8,600/day) + today's list and league odds + match pages.
-const DAILY_CALLS_AT_DEFAULT_TTL = 12_000
 
 export class ProviderError extends Error {
     constructor(message, { status = 502, quota = false } = {}) {
@@ -121,7 +119,7 @@ export function normalizeFixture(item) {
             away: goals?.away ?? null,
             ht: pair(score?.halftime),
             // Bets settle on regular time: `score.fulltime` is the 90-minute score even after extra time.
-            ft: status.phase === 'finished' ? pair(score?.fulltime) ?? pair(goals) : null,
+            ft: status.phase === 'finished' ? pair(score?.fulltime) ?? (fixture.status?.short === 'FT' ? pair(goals) : null) : null,
         },
         totals: stats?.totals ?? null,
         odds: { main: null, live: status.phase === 'live', source: null },
@@ -139,13 +137,9 @@ function liveMarkets(item) {
     return normalizeBets(bets, 'API-Football (ao vivo)')
 }
 
-export function createApiFootballProvider({ key, fetchImpl = fetch, upstreamPerMinute = UPSTREAM_PER_MINUTE }) {
+export function createApiFootballProvider({ key, fetchImpl = fetch, quotaGate, upstreamPerMinute = UPSTREAM_PER_MINUTE }) {
     const quota = { day: null, minute: null, limit: null }
     const quotaLow = () => quota.day !== null && quota.day < LOW_QUOTA
-    // Fit the cache to the plan: the default TTLs need ~DAILY_CALLS_AT_DEFAULT_TTL calls a day with
-    // visitors around the clock, so smaller plans refresh proportionally less often (Pro ~1.6x),
-    // and every TTL stretches 4x more once the day's quota is nearly gone.
-    const ttlFactor = () => Math.max(1, quota.limit ? DAILY_CALLS_AT_DEFAULT_TTL / quota.limit : 1) * (quotaLow() ? 4 : 1)
     let window = { start: 0, count: 0 }
 
     // Ids come from visitors, so lookups by id can always miss the cache. Cap upstream calls per
@@ -167,11 +161,11 @@ export function createApiFootballProvider({ key, fetchImpl = fetch, upstreamPerM
         for (const [name, value] of Object.entries(params)) {
             if (value !== undefined && value !== null) url.searchParams.set(name, String(value))
         }
-        return memo(`af:${url.pathname}${url.search}`, ttlMs * ttlFactor(), async () => {
-            if (!admit(params)) throw new ProviderError('Consultas ao fornecedor temporariamente limitadas', { status: 503, quota: true })
+        return memo(`af:${url.pathname}${url.search}`, ttlMs, async () => {
+            if (!admit(params) || !quotaGate || !(await quotaGate())) throw new ProviderError('Consultas ao fornecedor temporariamente limitadas', { status: 503, quota: true })
             let response
             try {
-                response = await fetchImpl(url, { headers: { 'x-apisports-key': key, accept: 'application/json' } })
+                response = await fetchImpl(url, { headers: { 'x-apisports-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(10_000) })
             } catch {
                 throw new ProviderError('Fornecedor de dados indisponível no momento')
             }
@@ -192,7 +186,7 @@ export function createApiFootballProvider({ key, fetchImpl = fetch, upstreamPerM
                 throw new ProviderError('Erro do fornecedor de dados')
             }
             return body
-        })
+        }, { allowStale: false })
     }
 
     async function pages(path, params, ttlMs, maxPages = 3) {
@@ -240,7 +234,7 @@ export function createApiFootballProvider({ key, fetchImpl = fetch, upstreamPerM
                 if (matches[index].league.featured && matches[index].status.phase === 'scheduled') leagues.set(item.league.id, item.league.season)
             })
             const oddsItems = (await Promise.all([...leagues].map(([league, season]) =>
-                pages('/odds', { league, season, date, bet: MATCH_WINNER_BET, timezone: TIMEZONE }, 900_000).catch(() => [])))).flat()
+                pages('/odds', { league, season, date, bet: MATCH_WINNER_BET, timezone: TIMEZONE }, 10_800_000).catch(() => [])))).flat()
             const mainOdds = new Map(oddsItems.map((item) => {
                 const main = marketsFromBookmakers(item.bookmakers, BOOKMAKER_PRIORITY).find((m) => m.key === 'match_winner') ?? null
                 return [String(item.fixture?.id), main]
@@ -270,7 +264,7 @@ export function createApiFootballProvider({ key, fetchImpl = fetch, upstreamPerM
                 phase === 'live'
                     ? call('/odds/live', { fixture: id }, 20_000).then((b) => liveMarkets(b.response?.[0])).catch(() => [])
                     : phase === 'scheduled'
-                        ? call('/odds', { fixture: id, timezone: TIMEZONE }, 300_000).then((b) => marketsFromBookmakers(b.response?.[0]?.bookmakers, BOOKMAKER_PRIORITY)).catch(() => [])
+                        ? call('/odds', { fixture: id, timezone: TIMEZONE }, 10_800_000).then((b) => marketsFromBookmakers(b.response?.[0]?.bookmakers, BOOKMAKER_PRIORITY)).catch(() => [])
                         : [],
             ])
             const stats = normalizeStatistics(statistics, item.teams)
