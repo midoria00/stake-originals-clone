@@ -22,3 +22,9 @@ visual-check
 
 # Cover image checks (scripts/casino/importImages.mjs)
 .cache
+
+# Vercel local link state
+.vercel
+
+.vercel
+.env*

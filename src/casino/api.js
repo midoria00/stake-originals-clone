@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 
 // Browser side of the casino catalog: only our own /api/casino endpoints; no provider is called directly.
-async function getJson(url, signal) {
-    const response = await fetch(url, { signal, headers: { accept: 'application/json' } })
+async function requestJson(url, signal, method = 'GET') {
+    const response = await fetch(url, { method, signal, headers: { accept: 'application/json' } })
     const body = await response.json().catch(() => null)
     if (!response.ok || !body) {
         const error = new Error(body?.error ?? t('casino.loadError'))
@@ -15,9 +15,13 @@ async function getJson(url, signal) {
 
 const query = (params) => new URLSearchParams(Object.entries(params).filter(([, value]) => value !== null && value !== undefined && value !== ''))
 
-export const fetchProviders = (signal) => getJson('/api/casino/providers', signal)
-export const fetchGames = (params, signal) => getJson(`/api/casino/games?${query(params)}`, signal)
-export const fetchLaunch = (id, signal) => getJson(`/api/casino/launch?${query({ game: id })}`, signal)
+export const fetchProviders = (signal) => requestJson('/api/casino/providers', signal)
+export const fetchGames = (params, signal) => requestJson(`/api/casino/games?${query(params)}`, signal)
+export const fetchLaunch = (id, signal) => requestJson(`/api/casino/launch?${query({ game: id })}`, signal)
+export const fetchSportsbookLaunch = (signal) => requestJson('/api/casino/sportsbook', signal)
+export const fetchDemos = (signal) => requestJson('/api/casino/demos', signal)
+export const openProviderDemoSession = (provider, game, signal) => requestJson(`/api/casino/demo-session?${query({ provider, game })}`, signal, 'POST')
+export const playDemoRound = (id, signal) => requestJson(`/api/casino/round?${query({ game: id })}`, signal, 'POST')
 
 // Provider statuses: one request per page load (the CDN shares it); callers render the static registry meanwhile.
 let providersCache = null

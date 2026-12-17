@@ -2,33 +2,70 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from "path"
 import { handle as handleSportsApi } from './server/sports/http.js'
-import { handle as handleCasinoApi } from './server/casino/http.js'
+import { handle as handleCasinoApi, defaultCasinoRuntime } from './server/casino/http.js'
+import { handleGamesCentralGameCallback, handleGamesCentralUserBalance } from './server/casino/gamescentral.js'
 import { handleAdmin } from './server/casino/admin.js'
-import { createCasinoService, loadCatalog } from './server/casino/service.js'
 
 // Serves /api/* in `vite` and `vite preview` the same way the Vercel Functions in /api do.
 const localApi = {
     name: 'local-api',
+    config(config, { mode, command }) {
+        if (command !== 'serve' || mode !== 'development') return
+        const { ONEHAZEL_DEMO_EMBED_KEY, ONEHAZEL_DEMO_ORIGIN } = loadEnv(mode, config.root ?? process.cwd(), 'ONEHAZEL_DEMO_')
+        if (!ONEHAZEL_DEMO_EMBED_KEY) return
+        const originMatch = /^http:\/\/localhost:(\d{1,5})$/.exec(ONEHAZEL_DEMO_ORIGIN ?? '')
+        return {
+            cacheDir: 'node_modules/.vite-onehazel-local',
+            ...(originMatch ? { server: { port: Number(originMatch[1]), strictPort: true } } : {}),
+        }
+    },
     configResolved(config) {
-        Object.assign(process.env, loadEnv(config.mode, config.root, ['API_FOOTBALL_', 'SPORTMONKS_', 'SPORTS_', 'CASINO_', 'ADMIN_', 'SUPABASE_', 'ACCOUNT_', 'PAYMENT_', 'CRON_']))
+        Object.assign(process.env, loadEnv(config.mode, config.root, ['API_FOOTBALL_', 'SPORTMONKS_', 'SPORTS_', 'CASINO_', 'ADMIN_', 'SUPABASE_', 'ACCOUNT_', 'PAYMENT_', 'CRON_', 'ONEHAZEL_DEMO_', 'APEXBET_']))
     },
     configureServer(server) {
-        mountApi(server.middlewares)
+        mountApi(server.middlewares, true)
     },
     configurePreviewServer(server) {
         mountApi(server.middlewares)
     },
 }
 
-function mountApi(middlewares) {
+function mountApi(middlewares, localDev = false) {
     middlewares.use('/api/sports', route({ '/matches': 'matches', '/match': 'match' }, handleSportsApi))
-    middlewares.use('/api/casino', route({ '/providers': 'providers', '/games': 'games', '/launch': 'launch' }, handleCasinoApi))
-    middlewares.use('/api/admin', route({ '/status': 'status' }, (request) => {
-        const catalog = loadCatalog()
-        return handleAdmin(request, { service: createCasinoService({ catalog }), catalog })
+    const casinoRoutes = { '/providers': 'providers', '/games': 'games', '/launch': 'launch', '/sportsbook': 'sportsbook', '/demos': 'demos', '/round': 'round', '/apexbet-webhook': 'apexbet-webhook' }
+    middlewares.use('/api/casino', route(casinoRoutes, async (request, kind) => {
+        let launchOptions = {}
+        if ((kind === 'launch' || kind === 'sportsbook') && request.headers.get('cookie')) {
+            try {
+                const app = await accountApp(localDev)
+                const meRes = await app.handle(new Request(new URL('/api/app/me', request.url), { method: 'GET', headers: { cookie: request.headers.get('cookie') } }))
+                if (meRes.ok) {
+                    const me = await meRes.json().catch(() => null)
+                    if (me?.user) {
+                        const totalCents = (me.wallet?.balance ?? 0) + (me.wallet?.promoBalance ?? 0)
+                        launchOptions = { playerId: me.profile?.username || me.user.id, balance: totalCents / 100 }
+                    }
+                }
+            } catch { /* fall back to anonymous launch session */ }
+        }
+        return handleCasinoApi(request, kind, undefined, launchOptions)
+    }))
+    middlewares.use('/gold_api', async (req, res, next) => {
+        const pathOnly = req.url.split('?')[0]
+        if (pathOnly !== '/game_callback' && pathOnly !== '/user_balance') return next()
+        const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req)
+        const request = new Request(new URL(req.originalUrl, `http://${req.headers.host || 'localhost'}`), { method: req.method, headers: req.headers, body })
+        const response = pathOnly === '/game_callback'
+            ? await handleGamesCentralGameCallback(request)
+            : await handleGamesCentralUserBalance(request)
+        await send(res, response)
+    })
+    middlewares.use('/api/admin', route({ '/status': 'status' }, async (request) => {
+        const { catalog, service } = await defaultCasinoRuntime()
+        return handleAdmin(request, { service, catalog })
     }))
     middlewares.use('/api/app', async (req, res) => {
-        const app = await accountApp()
+        const app = await accountApp(localDev)
         const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req)
         send(res, await app.handle(new Request(new URL(req.originalUrl, `http://${req.headers.host}`), { method: req.method, headers: req.headers, body })))
     })
@@ -36,11 +73,16 @@ function mountApi(middlewares) {
 
 // ACCOUNTS_EMULATOR=1 (local only): accounts run on an in-memory Postgres with a Supabase Auth
 // stand-in, seeded with jogador@123bet.local and admin@123bet.local (password Senha-local-123).
+// In local `vite` dev without Supabase credentials, the emulator starts automatically unless ACCOUNTS_EMULATOR=0.
 let accountAppPromise
-function accountApp() {
+function accountApp(localDev = false) {
     accountAppPromise ??= (async () => {
         const { createAccountApp } = await import('./server/account/app.js')
-        if (process.env.ACCOUNTS_EMULATOR !== '1' || process.env.VERCEL) return createAccountApp()
+        const emulatorEnabled = !process.env.VERCEL && (
+            process.env.ACCOUNTS_EMULATOR === '1'
+            || (localDev && process.env.ACCOUNTS_EMULATOR !== '0' && !process.env.SUPABASE_URL)
+        )
+        if (!emulatorEnabled) return createAccountApp()
         const { createTestDatabase } = await import('./server/account/testing/pg.js')
         const { createEmulator } = await import('./server/account/testing/emulator.js')
         const keys = { serviceKey: 'sb_secret_local_emulator_key_0000000', anonKey: 'sb_publishable_local_emulator_0000000' }

@@ -1,6 +1,5 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import {
-    SettingOutlined,
     SafetyCertificateOutlined,
     SoundOutlined,
     TrophyOutlined,
@@ -80,12 +79,16 @@ function MinesGame() {
             document.documentElement.requestFullscreen().catch((err) => {
                 console.error(`Error attempting to enable fullscreen: ${err.message}`);
             });
-            setIsFullscreen(true);
         } else {
             document.exitFullscreen();
-            setIsFullscreen(false);
         }
     };
+
+    useEffect(() => {
+        const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+        document.addEventListener('fullscreenchange', onChange);
+        return () => document.removeEventListener('fullscreenchange', onChange);
+    }, []);
 
     // Stats states
     const [statsDrawerOpen, setStatsDrawerOpen] = useState(false);
@@ -860,9 +863,6 @@ function MinesGame() {
                     {/* Bottom Controls */}
                     <div className="game-controls">
                         <Space>
-                            <Tooltip title={t('mines.controls.settings')}>
-                                <Button type="text" icon={<SettingOutlined />} className="control-btn" aria-label={t('mines.controls.settings')} />
-                            </Tooltip>
                             <Tooltip title={isFullscreen ? t('mines.controls.exitFullscreen') : t('mines.controls.fullscreen')}>
                                 <Button type="text" icon={isFullscreen ? <FullscreenExitOutlined /> : <ExpandOutlined />} className="control-btn" aria-label={isFullscreen ? t('mines.controls.exitFullscreen') : t('mines.controls.fullscreen')} onClick={toggleFullscreen} />
                             </Tooltip>

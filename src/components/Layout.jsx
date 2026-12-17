@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Drawer } from 'antd'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Gift, X } from 'lucide-react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
 import { recordRecentGame, useStoredState } from '../lib/storage'
@@ -18,6 +19,8 @@ const BetSlip = lazy(() => import('../sports/BetSlip'))
 const PAGE_TITLES = {
     '/cassino/jogos': 'nav.allGames',
     '/cassino/provedores': 'nav.providers',
+    '/cassino/demos': 'casino.demos.title',
+    '/cassino/demo': 'casino.demos.title',
     '/cassino/jogo': 'nav.casino',
     '/cassino': 'nav.casino',
     '/admin': 'account.admin.title',
@@ -54,8 +57,37 @@ function useRouteEffects(pathname) {
         if (game) recordRecentGame(game.id)
         const key = Object.keys(PAGE_TITLES).find((path) => pathname.startsWith(path))
         const label = game?.navLabel ?? (key ? t(PAGE_TITLES[key]) : null)
-        document.title = label ? `${label} | 123bet` : '123bet | Cassino e esportes em modo simulação'
+        document.title = label ? `${label} | 123bet` : '123bet | Cassino & Esportes'
     }, [pathname])
+}
+
+const PROMO_BAR_KEY = '123bet_promo_bar_dismissed_v1'
+
+function PromoTopBar() {
+    const [dismissed, setDismissed] = useState(() => {
+        try { return sessionStorage.getItem(PROMO_BAR_KEY) === '1' } catch { return false }
+    })
+    if (dismissed) return null
+    return (
+        <div className="promo-topbar" role="region" aria-label={t('nav.promoBarText')}>
+            <div className="promo-topbar__inner">
+                <Gift size={15} aria-hidden="true" className="promo-topbar__icon" />
+                <span className="promo-topbar__text">{t('nav.promoBarText')}</span>
+                <Link to="/conta/cupons" className="promo-topbar__cta">{t('nav.promoBarCta')}</Link>
+            </div>
+            <button
+                type="button"
+                className="promo-topbar__close"
+                aria-label={t('nav.promoBarDismiss')}
+                onClick={() => {
+                    setDismissed(true)
+                    try { sessionStorage.setItem(PROMO_BAR_KEY, '1') } catch {}
+                }}
+            >
+                <X size={15} aria-hidden="true" />
+            </button>
+        </div>
+    )
 }
 
 function Layout() {
@@ -74,6 +106,7 @@ function Layout() {
             <div className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}`}>
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
                 <div className="app-main-wrapper">
+                    <PromoTopBar />
                     <Header menuOpen={menuOpen} menuButtonRef={menuButtonRef} onMenuClick={() => setMenuOpen(true)} />
                     <MigrationNotice />
                     <SessionExpiredNotice />
@@ -89,11 +122,11 @@ function Layout() {
                 <Drawer
                     title={t('nav.betSlip')}
                     placement="bottom"
-                    height="85dvh"
+                    size="85dvh"
                     open={slipOpen}
                     onClose={() => setSlipOpen(false)}
                     rootClassName="slip-drawer"
-                    destroyOnClose
+                    destroyOnHidden
                 >
                     <Suspense fallback={<p className="route-loading" role="status">{t('common.loading')}</p>}>
                         <BetSlip />

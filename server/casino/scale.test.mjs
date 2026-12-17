@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { CATEGORIES } from './categories.js'
-import { buildIndex, normalizeGame, queryGames } from './catalog.js'
+import { buildIndex, inHouseGames, normalizeGame, queryGames } from './catalog.js'
 import { PROVIDERS } from './providers.js'
 import { createCasinoService } from './service.js'
 
@@ -20,7 +20,7 @@ test(`index of ${SIZE} games builds quickly and pages through every game exactly
     const index = buildIndex(games)
     const buildMs = performance.now() - started
     assert.ok(buildMs < 3000, `build took ${buildMs.toFixed(0)} ms`)
-    assert.equal(index.all.length, SIZE + 6)
+    assert.equal(index.all.length, SIZE + inHouseGames().length)
 
     const seen = new Set()
     for (let cursor = 0; cursor !== null;) {
@@ -28,7 +28,7 @@ test(`index of ${SIZE} games builds quickly and pages through every game exactly
         page.items.forEach((game) => seen.add(game.id))
         cursor = page.nextCursor
     }
-    assert.equal(seen.size, SIZE + 6)
+    assert.equal(seen.size, SIZE + inHouseGames().length)
 })
 
 test('search, provider and category filters stay fast on the large index', () => {

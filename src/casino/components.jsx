@@ -1,8 +1,9 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Flame, Play, Plus, Star } from 'lucide-react'
 import { getProvider } from '../../server/casino/providers.js'
 import { t } from '../i18n'
+import { formatNumber } from '../i18n/format'
 import { useFavoriteGames } from '../lib/storage'
 import { PAGE } from './api'
 import '../components/GameCard.css'
@@ -83,56 +84,174 @@ export function gameHref(game) {
 }
 
 // In-house favourites keep their short ids ("crash") so existing favourites still work.
-export const favoriteId = (game) => (game.provider === '123bet' ? game.externalId : game.id)
+export const favoriteId = (game) => (game.provider === '123bet' && game.demo.mode !== 'free-play' ? game.externalId : game.id)
 
-function badge(game) {
-    if (game.provider === '123bet') return { text: t('casino.inHouseBadge'), tone: 'brand' }
-    if (game.availability === 'unavailable') return { text: t('casino.unavailableBadge'), tone: 'muted' }
-    if (game.launchable) return { text: t('casino.demoBadge'), tone: 'ok' }
-    return { text: t('casino.catalogOnlyBadge'), tone: 'muted' }
-}
-
-// Memoized: the grid owns the favourites subscription, so toggling one star re-renders one card
-// instead of every card on the page (up to the whole catalog after scrolling).
-export const CatalogGameCard = memo(function CatalogGameCard({ game, favorite, onToggleFavorite, meta }) {
-    const tag = badge(game)
+// Memoized poster 3:4 full-bleed card: artwork fills the frame cleanly, with a subtle bottom
+// gradient for title/provider and a hover play CTA so nothing clutters the game cover.
+export const CatalogGameCard = memo(function CatalogGameCard({ game, favorite, onToggleFavorite, meta, hot = false }) {
     const providerName = getProvider(game.provider)?.name ?? game.provider
+    const unavailable = game.availability === 'unavailable'
     return (
-        <article className="catalog-card">
+        <article className={`catalog-card${unavailable ? ' is-unavailable' : ''}`}>
             <Link to={gameHref(game)} className="catalog-card__link">
-                <span className="catalog-card__art"><GameArt game={game} /></span>
-                <span className="catalog-card__body">
-                    <span className="catalog-card__name" title={game.name}>{game.name}</span>
-                    <span className="catalog-card__meta">{meta ?? `${providerName} · ${t(`casino.categories.${game.category}`)}`}</span>
+                <span className="catalog-card__art">
+                    <GameArt game={game} />
+                    <span className="catalog-card__hover" aria-hidden="true">
+                        <span className="catalog-card__play">
+                            <Play size={14} fill="currentColor" />
+                            <span>{t('casino.demoBadge')}</span>
+                        </span>
+                    </span>
+                    <span className="catalog-card__footer">
+                        <span className="catalog-card__name" title={game.name}>{game.name}</span>
+                        <span className="catalog-card__meta">{meta ?? providerName}</span>
+                    </span>
                 </span>
             </Link>
-            <span className={`catalog-card__badge is-${tag.tone}`}>{tag.text}</span>
+            {hot && !unavailable && (
+                <span className="catalog-card__hot" aria-hidden="true">
+                    <Flame size={11} fill="currentColor" />
+                    <span>{t('home.hotBadge')}</span>
+                </span>
+            )}
+            {unavailable && <span className="catalog-card__badge is-muted">{t('casino.unavailableBadge')}</span>}
             <button
                 type="button"
-                className={`game-card__fav${favorite ? ' is-on' : ''}`}
+                className={`game-card__fav catalog-card__fav${favorite ? ' is-on' : ''}`}
                 aria-pressed={favorite}
                 aria-label={`${favorite ? t('common.unfavorite') : t('common.favorite')}: ${game.name}`}
                 title={favorite ? t('common.unfavorite') : t('common.favorite')}
                 onClick={() => onToggleFavorite(favoriteId(game))}
             >
-                <Star size={16} aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
+                <Star size={14} aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
             </button>
         </article>
     )
 })
 
-// Same structure and box as a card, so swapping skeletons for cards moves nothing.
+// Same structure and box as a poster card, so swapping skeletons for cards causes zero shift.
 function CardSkeleton() {
     return (
         <span className="catalog-card catalog-card--skeleton" aria-hidden="true">
             <span className="catalog-card__link">
                 <span className="catalog-card__art skeleton" />
-                <span className="catalog-card__body">
-                    <span className="catalog-card__name"><span className="skeleton catalog-card__bar">&nbsp;</span></span>
-                    <span className="catalog-card__meta"><span className="skeleton catalog-card__bar catalog-card__bar--short">&nbsp;</span></span>
-                </span>
             </span>
         </span>
+    )
+}
+
+// Horizontal poster carousel row with native scroll-snap, prev/next arrows, count, and "see all".
+export function GameCarouselRow({ id, icon: Icon, iconTone = 'emerald', title, hint, list, seeAllTo, totalOverride, hot = false }) {
+    const favorites = useFavoriteGames()
+    const favoriteIds = useMemo(() => new Set(favorites.ids), [favorites.ids])
+    const trackRef = useRef(null)
+    const prevRef = useRef(null)
+    const nextRef = useRef(null)
+    const [canPrev, setCanPrev] = useState(false)
+    const [canNext, setCanNext] = useState(true)
+
+    const syncButtons = useCallback(() => {
+        const track = trackRef.current
+        if (!track) return
+        const prev = track.scrollLeft > 8
+        const next = track.scrollLeft + track.clientWidth < track.scrollWidth - 8
+        setCanPrev(prev)
+        setCanNext(next)
+        // Redirect focus to the opposite button if the currently focused arrow becomes disabled.
+        if (!prev && document.activeElement === prevRef.current && next) nextRef.current?.focus()
+        if (!next && document.activeElement === nextRef.current && prev) prevRef.current?.focus()
+    }, [])
+
+    useEffect(() => {
+        const track = trackRef.current
+        if (!track) return undefined
+        syncButtons()
+        let raf = 0
+        const onScroll = () => {
+            if (raf) return
+            raf = requestAnimationFrame(() => {
+                raf = 0
+                syncButtons()
+            })
+        }
+        track.addEventListener('scroll', onScroll, { passive: true })
+        window.addEventListener('resize', syncButtons, { passive: true })
+        return () => {
+            if (raf) cancelAnimationFrame(raf)
+            track.removeEventListener('scroll', onScroll)
+            window.removeEventListener('resize', syncButtons)
+        }
+    }, [syncButtons, list.items.length])
+
+    const scrollByStep = (direction) => {
+        const track = trackRef.current
+        if (!track) return
+        const step = Math.max(240, Math.round(track.clientWidth * 0.78))
+        track.scrollBy({ left: direction * step })
+    }
+
+    if (!list.loading && !list.items.length) return null
+    const count = totalOverride ?? list.total ?? (list.items.length || null)
+
+    return (
+        <section className="game-row" aria-labelledby={id}>
+            <div className="game-row__head">
+                <div className="game-row__title-wrap">
+                    {Icon && (
+                        <span className={`game-row__icon game-row__icon--${iconTone}`} aria-hidden="true">
+                            <Icon size={17} />
+                        </span>
+                    )}
+                    <div>
+                        <h2 id={id}>{title}</h2>
+                        {hint && <p>{hint}</p>}
+                    </div>
+                </div>
+                <div className="game-row__controls">
+                    {count !== null && <span className="game-row__count">{t('home.carousel.gamesCount', { count: formatNumber(count) })}</span>}
+                    <button
+                        ref={prevRef}
+                        type="button"
+                        className="game-row__arrow"
+                        aria-label={`${t('home.carousel.scrollLeft')}: ${title}`}
+                        disabled={!canPrev}
+                        onClick={() => scrollByStep(-1)}
+                    >
+                        <ChevronLeft size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                        ref={nextRef}
+                        type="button"
+                        className="game-row__arrow"
+                        aria-label={`${t('home.carousel.scrollRight')}: ${title}`}
+                        disabled={!canNext}
+                        onClick={() => scrollByStep(1)}
+                    >
+                        <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                    {seeAllTo && (
+                        <Link to={seeAllTo} className="game-row__more" aria-label={`${t('common.seeAll')}: ${title}`} title={t('common.seeAll')}>
+                            <Plus size={16} aria-hidden="true" />
+                        </Link>
+                    )}
+                </div>
+            </div>
+            <div ref={trackRef} className="game-carousel__track" aria-busy={list.loading}>
+                {list.items.map((game) => (
+                    <div key={game.id} className="game-carousel__item">
+                        <CatalogGameCard
+                            game={game}
+                            favorite={favoriteIds.has(favoriteId(game))}
+                            onToggleFavorite={favorites.toggle}
+                            hot={hot}
+                        />
+                    </div>
+                ))}
+                {list.loading && !list.items.length && Array.from({ length: 8 }, (_, index) => (
+                    <div key={`s${index}`} className="game-carousel__item"><CardSkeleton /></div>
+                ))}
+            </div>
+        </section>
     )
 }
 

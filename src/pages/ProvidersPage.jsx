@@ -11,6 +11,7 @@ const FILTERS = ['todos', 'integrados', 'demonstracao']
 export default function ProvidersPage() {
     const [params, setParams] = useSearchParams()
     const statuses = useProviderStatuses()
+    const allProviders = statuses.data?.providers ?? []
     const rows = statuses.data ? new Map(statuses.data.providers.map((row) => [row.id, row])) : null
     const filter = FILTERS.includes(params.get('situacao')) ? params.get('situacao') : 'todos'
     const query = params.get('q') ?? ''
@@ -22,8 +23,8 @@ export default function ProvidersPage() {
         }
         setParams(next, { replace: true })
     }
-    const matches = PROVIDERS.filter((provider) => {
-        if (query && !fold([provider.name, ...provider.aliases].join(' ')).includes(fold(query))) return false
+    const matches = allProviders.filter((provider) => {
+        if (query && !fold([provider.name, ...(provider.aliases ?? [])].join(' ')).includes(fold(query))) return false
         if (filter === 'todos') return true
         const status = rows?.get(provider.id)?.status
         return filter === 'integrados' ? status?.integrated : status?.executable
@@ -48,7 +49,7 @@ export default function ProvidersPage() {
                 value={filter}
                 onChange={(value) => update({ situacao: value })}
                 options={[
-                    { value: 'todos', label: t('casino.filterAll'), count: PROVIDERS.length },
+                    { value: 'todos', label: t('casino.filterAll'), count: allProviders.length },
                     { value: 'integrados', label: t('casino.filterIntegrated'), count: count('integrated') },
                     { value: 'demonstracao', label: t('casino.filterExecutable'), count: count('executable') },
                 ]}

@@ -4,6 +4,8 @@
 // reports "pending" until it is built from the official documentation received with the contract.
 // Credentials never leave the server and are never returned by any endpoint.
 import { httpsUrl } from './catalog.js'
+import { readApexBetConfig } from './apexbet.js'
+import { gamesCentralEnabled, readGamesCentralConfig } from './gamescentral.js'
 
 export class IntegrationError extends Error {
     constructor(code, message) {
@@ -23,6 +25,8 @@ const LIST = [
     // Slot metadata whose API terms allow caching and redistribution (docs/casino-sources-review.md). No demos.
     { id: 'slot-report', name: 'slot.report (metadados)', kind: 'import' },
     { id: 'luelon', name: 'Luelon Play (demonstração)', kind: 'import' },
+    { id: 'apexbet', name: 'ApexBet Aggregator', kind: 'aggregator' },
+    { id: 'gamescentral', name: 'Central iGaming', kind: 'aggregator' },
 ]
 
 export const SOURCES = LIST.map((source) => ({ providers: null, ...source, envKey: `CASINO_SOURCE_${source.id.toUpperCase().replace(/-/g, '_')}` }))
@@ -45,6 +49,11 @@ export function sourceConfig(source, env = process.env) {
 
 export function sourceStatus(source, env = process.env) {
     if (source.kind === 'import') return 'manual'
+    if (source.id === 'apexbet') return readApexBetConfig(env) ? 'configured' : 'not_configured'
+    if (source.id === 'gamescentral') {
+        if (!gamesCentralEnabled(env)) return 'not_configured'
+        return readGamesCentralConfig(env) ? 'configured' : 'catalog_only'
+    }
     // Adapters exist only as contracts until the official API documentation is available.
     return sourceConfig(source, env) ? 'pending_implementation' : 'not_configured'
 }
@@ -69,6 +78,14 @@ export function launchDemo(game, env = process.env) {
         }
         if (!demoOrigins(env).has(new URL(url).origin)) throw new IntegrationError('DEMO_ORIGIN_NOT_ALLOWED')
         return { kind: 'iframe', url }
+    }
+    if (game.source === 'apexbet') {
+        if (!readApexBetConfig(env)) throw new IntegrationError('NOT_CONFIGURED')
+        return { kind: 'apexbet', gameCode: game.externalId }
+    }
+    if (game.source === 'gamescentral') {
+        if (!readGamesCentralConfig(env)) throw new IntegrationError('NOT_CONFIGURED')
+        return { kind: 'gamescentral', gameCode: game.externalId, vendorProvider: game.vendorProvider }
     }
     const source = getSource(game.source)
     if (!source || source.kind === 'import' || !sourceConfig(source, env)) throw new IntegrationError('NOT_CONFIGURED')

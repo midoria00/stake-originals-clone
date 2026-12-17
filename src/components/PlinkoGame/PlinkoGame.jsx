@@ -459,16 +459,16 @@ function PlinkoGame() {
     // Fullscreen toggle
     const toggleFullscreen = useCallback(() => {
         if (!document.fullscreenElement) {
-            if (gameDisplayRef.current) {
-                gameDisplayRef.current.requestFullscreen().then(() => {
-                    setIsFullscreen(true);
-                });
-            }
+            gameDisplayRef.current?.requestFullscreen();
         } else {
-            document.exitFullscreen().then(() => {
-                setIsFullscreen(false);
-            });
+            document.exitFullscreen();
         }
+    }, []);
+
+    useEffect(() => {
+        const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+        document.addEventListener('fullscreenchange', onChange);
+        return () => document.removeEventListener('fullscreenchange', onChange);
     }, []);
 
     // Check for outstanding balls

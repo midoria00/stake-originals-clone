@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { getProvider, PROVIDERS } from '../../server/casino/providers.js'
+import { getProvider } from '../../server/casino/providers.js'
 import { useGameList, useProviderStatuses } from '../casino/api'
 import { CatalogGrid } from '../casino/components'
 import Page from '../components/Page'
@@ -24,7 +24,8 @@ function Situation({ row }) {
 
 export default function ProviderPage() {
     const { slug } = useParams()
-    const provider = PROVIDERS.find((item) => item.id === slug)
+    const found = getProvider(slug)
+    const provider = found && !found.inHouse ? found : null
     const statuses = useProviderStatuses()
     const list = useGameList({ provider: provider?.id, sort: 'featured', skip: !provider })
 

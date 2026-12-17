@@ -3,53 +3,56 @@
 :root {
     color-scheme: dark;
 
-    /* Surfaces */
-    --bg-app: #0a0f17;
-    --bg-header: #0c121c;
-    --bg-sidebar: #0e1520;
-    --bg-main: #111a26;
-    --surface-1: #151f2d;
-    --surface-2: #1a2738;
-    --surface-3: #223246;
-    --surface-hover: #2a3d55;
+    /* Surfaces — deep obsidian dark with crisp emerald & gold accents */
+    --bg-app: #080b0f;
+    --bg-header: #0b0f15;
+    --bg-sidebar: #0b0f15;
+    --bg-main: #0c1015;
+    --surface-1: #11161f;
+    --surface-2: #161d28;
+    --surface-3: #1d2634;
+    --surface-hover: #243042;
 
     --bg-primary: var(--bg-main);
     --bg-secondary: var(--bg-sidebar);
     --bg-tertiary: var(--surface-2);
     --bg-input: var(--surface-1);
 
-    --border-subtle: #223146;
-    --border-default: #2c3f57;
-    --border-strong: #3b5372;
+    --border-subtle: #1e2736;
+    --border-default: #293548;
+    --border-strong: #3a4a63;
     --border-color: var(--border-subtle);
 
     /* Text */
-    --text-primary: #f3f7fb;
-    --text-secondary: #a9b7c7;
-    --text-muted: #74869b;
-    --text-disabled: #4a5a6d;
+    --text-primary: #f5f8fc;
+    --text-secondary: #a8b5c6;
+    --text-muted: #76859a;
+    --text-disabled: #495668;
 
-    /* Brand and states */
-    --primary: #1fd67a;
-    --primary-hover: #47e594;
-    --primary-active: #16b866;
-    --primary-soft: rgba(31, 214, 122, 0.14);
-    --on-primary: #04140b;
-    --cyan: #3cc8ff;
-    --cyan-soft: rgba(60, 200, 255, 0.14);
-    --hero-overlay: #060a10;
-    --hero-accent: #5ef0a4;
-    --accent-warm: #ffb547;
-    --accent-warm-hover: #ffc876;
+    /* Brand and states — Emerald Green (#00e701) + Luxury Gold (#cfa551) */
+    --primary: #00e701;
+    --primary-hover: #2ff830;
+    --primary-active: #00c401;
+    --primary-soft: rgba(0, 231, 1, 0.14);
+    --on-primary: #031504;
+    --gold: #cfa551;
+    --gold-hover: #e5be6c;
+    --gold-soft: rgba(207, 165, 81, 0.16);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --hero-overlay: #06090d;
+    --hero-accent: #4dff4e;
+    --accent-warm: #cfa551;
+    --accent-warm-hover: #e5be6c;
     --accent-orange: #ff8a3d;
-    --success: #1fd67a;
-    --success-soft: rgba(31, 214, 122, 0.14);
-    --danger: #ff5468;
-    --danger-soft: rgba(255, 84, 104, 0.14);
+    --success: #00e701;
+    --success-soft: rgba(0, 231, 1, 0.14);
+    --danger: #ff4d5f;
+    --danger-soft: rgba(255, 77, 95, 0.14);
 
     --accent-blue: #3c8dff;
     --accent-green: var(--success);
-    --accent-green-hover: #16b866;
+    --accent-green-hover: #00c401;
     --accent-yellow: var(--accent-warm);
     --accent-red: var(--danger);
     --accent-purple: #8b7bff;
@@ -91,14 +94,56 @@
 
     /* Layout */
     --header-height: 64px;
-    --sidebar-width: 240px;
-    --content-max: 1240px;
+    --sidebar-width: 248px;
+    --content-max: 1380px;
     --mobile-header-height: 56px;
     --mobile-nav-height: 60px;
     --mobile-nav-space: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
     --z-header: 300;
     --z-nav: 350;
     --z-overlay: 1000;
+
+    /* Scrollbars (>= 3:1 thumb contrast against track) */
+    --scrollbar-thumb: #3a4a63;
+    --scrollbar-track: #0c1015;
+}
+
+.app-sidebar,
+.page {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+    .app-sidebar,
+    .page {
+        scrollbar-width: auto;
+    }
+
+    .app-sidebar::-webkit-scrollbar,
+    .page::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .app-sidebar::-webkit-scrollbar-thumb,
+    .page::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background: var(--scrollbar-thumb);
+    }
+
+    .app-sidebar::-webkit-scrollbar-track,
+    .page::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+    }
+}
+
+@media (forced-colors: active) {
+    :root {
+        --border-subtle: CanvasText;
+        --border-default: CanvasText;
+        --border-strong: Highlight;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

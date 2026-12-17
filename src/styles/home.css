@@ -1,41 +1,309 @@
-/* 123bet homepage */
+/* 123bet homepage: highlights ticker, hero carousel with peek, curated rows & sports */
+
+/* ----- top highlights ticker ----- */
+.highlights-ticker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: var(--space-4);
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+}
+
+.highlights-ticker__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(0, 231, 1, 0.2) 0%, rgba(207, 165, 81, 0.22) 100%);
+    border: 1px solid rgba(0, 231, 1, 0.34);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.highlights-ticker__track {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    scrollbar-width: none;
+}
+
+.highlights-ticker__track::-webkit-scrollbar {
+    display: none;
+}
+
+.highlights-ticker__card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    min-width: 174px;
+    padding: 5px 10px 5px 5px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.highlights-ticker__card:hover,
+.highlights-ticker__card:focus-visible {
+    border-color: var(--primary);
+    background: var(--surface-2);
+    transform: translateY(-1px);
+}
+
+.highlights-ticker__thumb {
+    display: block;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--surface-2);
+}
+
+.highlights-ticker__thumb picture,
+.highlights-ticker__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.highlights-ticker__info {
+    display: grid;
+    min-width: 0;
+    gap: 1px;
+}
+
+.highlights-ticker__info strong {
+    overflow: hidden;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.highlights-ticker__info small {
+    overflow: hidden;
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* ----- hero carousel ----- */
+.hero-carousel {
+    position: relative;
+}
+
+.hero-carousel::before,
+.hero-carousel::after {
+    position: absolute;
+    top: 0;
+    bottom: 34px;
+    z-index: 4;
+    width: 64px;
+    content: '';
+    pointer-events: none;
+}
+
+.hero-carousel::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--bg-main) 0%, transparent 100%);
+}
+
+.hero-carousel::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--bg-main) 0%, transparent 100%);
+}
+
+.hero-carousel__controls {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    left: 12px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    transform: translateY(-70%);
+    pointer-events: none;
+}
+
+.hero-carousel__arrow {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-full);
+    background: rgba(8, 11, 15, 0.78);
+    color: var(--text-primary);
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    backdrop-filter: blur(8px);
+    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.hero-carousel__arrow:hover {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+    transform: scale(1.05);
+}
+
+.hero-carousel__track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    border-radius: var(--radius-xl);
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    scrollbar-width: none;
+}
+
+.hero-carousel__track::-webkit-scrollbar {
+    display: none;
+}
+
+.hero-carousel__slide {
+    flex: 0 0 84%;
+    scroll-snap-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-carousel__track {
+        scroll-behavior: smooth;
+    }
+}
+
+.hero-carousel__markers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.hero-carousel__dot {
+    box-sizing: content-box;
+    width: 8px;
+    height: 8px;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--border-strong);
+    background-clip: content-box;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: width var(--transition-fast), background-color var(--transition-fast);
+}
+
+.hero-carousel__dot:hover {
+    background: var(--text-secondary);
+    background-clip: content-box;
+}
+
+.hero-carousel__dot[aria-current='true'] {
+    width: 26px;
+    background: var(--primary);
+    background-clip: content-box;
+}
+
+/* ----- hero slide card ----- */
 .home-hero {
     position: relative;
     display: grid;
     gap: var(--space-3);
     overflow: hidden;
-    padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px);
-    border: 1px solid var(--border-subtle);
+    min-height: clamp(220px, 24vw, 310px);
+    align-content: center;
+    padding: clamp(24px, 3.6vw, 40px) clamp(24px, 4vw, 48px);
+    border: 1px solid color-mix(in oklab, var(--primary) 26%, var(--border-subtle));
     border-radius: var(--radius-xl);
     background:
-        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 26%, transparent) 0%, transparent 55%),
-        radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--cyan) 14%, transparent) 0%, transparent 60%),
+        radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, var(--primary) 22%, transparent) 0%, transparent 55%),
         linear-gradient(160deg, var(--surface-2), var(--bg-app));
+    box-shadow: var(--shadow-lg);
 }
 
-/* Rising bars motif from the brand mark. */
-.home-hero::after {
+.hero-carousel__slide--gold {
+    border-color: rgba(207, 165, 81, 0.36);
+}
+
+.hero-carousel__slide--cyan {
+    border-color: rgba(56, 189, 248, 0.32);
+}
+
+.home-hero__bg {
     position: absolute;
-    right: clamp(16px, 5vw, 64px);
-    bottom: 0;
-    width: 180px;
-    height: 150px;
-    content: '';
-    opacity: 0.18;
-    background:
-        linear-gradient(var(--primary), var(--primary)) 0 100% / 44px 45% no-repeat,
-        linear-gradient(var(--primary), var(--primary)) 68px 100% / 44px 70% no-repeat,
-        linear-gradient(var(--primary), var(--primary)) 136px 100% / 44px 100% no-repeat;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
     pointer-events: none;
+    user-select: none;
+}
+
+.home-hero--visual::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: '';
+    background: linear-gradient(
+        95deg,
+        rgba(8, 11, 15, 0.96) 0%,
+        rgba(8, 11, 15, 0.84) 46%,
+        rgba(8, 11, 15, 0.28) 76%,
+        rgba(8, 11, 15, 0.1) 100%
+    );
+    pointer-events: none;
+}
+
+.home-hero__content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 10px;
+    max-width: 560px;
 }
 
 .home-hero__eyebrow {
     margin: 0;
     color: var(--primary);
-    font-size: var(--font-size-sm);
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+.home-hero__eyebrow--gold {
+    color: var(--gold);
+}
+
+.home-hero__eyebrow--cyan {
+    color: var(--cyan);
 }
 
 .home-hero h1 {
@@ -43,18 +311,29 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: clamp(28px, 4.2vw, 46px);
+    font-size: clamp(24px, 3.3vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+}
+
+.home-hero__title {
+    max-width: 18ch;
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3.3vw, 38px);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.08;
 }
 
 .home-hero__body {
-    max-width: 52ch;
+    max-width: 48ch;
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--font-size-md);
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .home-hero__actions {
@@ -63,11 +342,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin-top: var(--space-2);
+    margin-top: 4px;
 }
 
+/* ----- home sections & sports ----- */
 .home-section {
-    margin-top: var(--space-10);
+    margin-top: var(--space-8);
 }
 
 .home-section__head {
@@ -83,7 +363,7 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: var(--font-size-xl);
+    font-size: 20px;
     font-weight: 800;
 }
 
@@ -151,6 +431,7 @@
     font-size: var(--font-size-sm);
     font-weight: 700;
     text-decoration: none;
+    transition: border-color var(--transition-fast);
 }
 
 .home-leagues a:hover {
@@ -158,7 +439,7 @@
 }
 
 .home-leagues svg {
-    color: var(--accent-warm);
+    color: var(--gold);
 }
 
 .home-leagues small {
@@ -172,48 +453,49 @@
     text-align: center;
 }
 
-.home-info {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--space-3);
-}
-
-.home-info__card {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: var(--space-4);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    background: var(--surface-1);
-    color: var(--text-secondary);
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    text-decoration: none;
-}
-
-.home-info__card:hover {
-    border-color: var(--border-strong);
-}
-
-.home-info__card svg {
-    color: var(--primary);
-}
-
-.home-info__card strong {
-    color: var(--text-primary);
-    font-size: var(--font-size-md);
+@media (max-width: 1100px) {
+    .hero-carousel__slide {
+        flex: 0 0 94%;
+    }
 }
 
 @media (max-width: 768px) {
-    .home-hero::after {
-        width: 120px;
-        height: 100px;
-        background-size: 30px 45%, 30px 70%, 30px 100%;
-        background-position: 0 100%, 45px 100%, 90px 100%;
+    .highlights-ticker {
+        padding: 6px 8px;
+    }
+
+    .highlights-ticker__badge span {
+        display: none;
+    }
+
+    .hero-carousel::before,
+    .hero-carousel::after,
+    .hero-carousel__controls {
+        display: none;
+    }
+
+    .hero-carousel__slide {
+        flex: 0 0 100%;
+    }
+
+    .home-hero--visual::before {
+        background: linear-gradient(
+            180deg,
+            rgba(8, 11, 15, 0.88) 0%,
+            rgba(8, 11, 15, 0.78) 65%,
+            rgba(8, 11, 15, 0.94) 100%
+        );
     }
 
     .home-section {
-        margin-top: var(--space-8);
+        margin-top: var(--space-6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .highlights-ticker__card,
+    .hero-carousel__arrow,
+    .hero-carousel__dot {
+        transition: none;
     }
 }

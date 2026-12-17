@@ -21,7 +21,7 @@ export default {
     yesterday: 'Ontem',
     empty: 'Nada por aqui ainda.',
     search: 'Buscar',
-    searchPlaceholder: 'Buscar jogos ou times',
+    searchPlaceholder: 'Buscar jogos, provedores ou times…',
     noResults: 'Nenhum resultado para "{query}".',
     favorite: 'Favoritar',
     unfavorite: 'Remover dos favoritos',
@@ -32,4 +32,5 @@ export default {
     notAvailable: 'Indisponível no momento',
     migrationNotice: 'Seu saldo de {amount} foi mantido e agora está em 123 Coins, créditos fictícios sem valor monetário.',
     gotIt: 'Entendi',
+    collapseBetControls: 'Recolher controles de aposta',
 }

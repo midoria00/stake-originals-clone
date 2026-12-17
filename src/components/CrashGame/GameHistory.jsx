@@ -56,7 +56,7 @@ function GameHistory({ history }) {
                 placement="right"
                 onClose={() => setDrawerOpen(false)}
                 open={drawerOpen}
-                width={320}
+                size={320}
                 rootClassName="crash-history-drawer-portal mobile-game-modal"
                 styles={{
                     header: { background: '#1a2c38', borderBottom: '1px solid #2f4553' },

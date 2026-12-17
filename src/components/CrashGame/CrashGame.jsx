@@ -93,10 +93,11 @@ function CrashGame() {
     const [layout, setLayout] = useState('default') // 'default', 'compact', 'wide'
     const [mobileDataTab, setMobileDataTab] = useState('bets')
     const [isMobileLayout, setIsMobileLayout] = useState(() =>
-        window.matchMedia(MOBILE_QUERY).matches,
+        typeof window !== 'undefined' ? window.matchMedia(MOBILE_QUERY).matches : false,
     )
 
     useEffect(() => {
+        if (typeof window === 'undefined') return undefined
         const media = window.matchMedia(MOBILE_QUERY)
         const update = () => setIsMobileLayout(media.matches)
         media.addEventListener('change', update)
@@ -161,7 +162,17 @@ function CrashGame() {
     const handleCrashRef = useRef(null)
     const startTimeRef = useRef(null)
     const animationRef = useRef(null)
+    const countdownTimerRef = useRef(null)
+    const unmountedRef = useRef(false)
     const gameDisplayRef = useRef(null)
+
+    useEffect(() => {
+        unmountedRef.current = false
+        return () => {
+            unmountedRef.current = true
+            clearTimeout(countdownTimerRef.current)
+        }
+    }, [])
     // Performance: use refs for high-frequency values, throttle React state updates
     const multiplierRef = useRef(1.00)
     const elapsedTimeRef = useRef(0)
@@ -400,7 +411,8 @@ function CrashGame() {
         }
 
         setBetPlaced(false)
-        setTimeout(startCountdown, 3000)
+        clearTimeout(countdownTimerRef.current)
+        countdownTimerRef.current = setTimeout(startCountdown, 3000)
     }, [startCountdown, userBetData, betPlaced, showToast])
     handleCrashRef.current = handleCrash
 
@@ -454,6 +466,7 @@ function CrashGame() {
             setUserBetData(null)
             // Purely visual round: no stake was taken, so nothing can be won or lost in it.
             const point = await generateCrashPoint()
+            if (unmountedRef.current) return
             setCrashPoint(point)
             setPhase(PHASE.RUNNING)
             startTimeRef.current = Date.now()
@@ -595,6 +608,7 @@ function CrashGame() {
             }
             // Generate crash point async with ProvablyFair (visitors, or a server-mode round without a bet)
             generateCrashPoint().then(point => {
+                if (unmountedRef.current) return
                 setCrashPoint(point)
                 setPhase(PHASE.RUNNING)
                 startTimeRef.current = Date.now()
@@ -743,7 +757,7 @@ function CrashGame() {
                         )}
 
                         {/* Footer */}
-                        <div className="sidebar-footer">
+                        <div className="sidebar-footer mobile-sheet-secondary">
                             <div className="footer-buttons">
                                 <button
                                     className={`footer-btn ${historyDrawerOpen ? 'active' : ''}`}

@@ -1,23 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CATEGORIES } from '../../server/casino/categories.js'
-import { IN_HOUSE_PROVIDER, PROVIDERS } from '../../server/casino/providers.js'
-import { useGameList } from '../casino/api'
+import { CENTRAL_PROVIDERS, PROVIDERS } from '../../server/casino/providers.js'
+import { useGameList, useProviderStatuses } from '../casino/api'
 import { CatalogGrid } from '../casino/components'
 import Page from '../components/Page'
 import { t } from '../i18n'
 
 const SORTS = ['featured', 'az', 'recent']
-const PROVIDER_IDS = new Set([IN_HOUSE_PROVIDER.id, ...PROVIDERS.map((p) => p.id)])
+const ALL_PROVIDERS = [...PROVIDERS, ...CENTRAL_PROVIDERS]
+const PROVIDER_IDS = new Set(ALL_PROVIDERS.map((p) => p.id))
 
 export default function AllGamesPage() {
     const [params, setParams] = useSearchParams()
+    const statuses = useProviderStatuses()
+    const providerOptions = statuses.data?.providers ?? []
     const provider = PROVIDER_IDS.has(params.get('provedor')) ? params.get('provedor') : ''
     const category = CATEGORIES.includes(params.get('categoria')) ? params.get('categoria') : ''
     const sort = SORTS.includes(params.get('ordem')) ? params.get('ordem') : 'featured'
+    const playable = params.get('jogaveis') === '1' ? '1' : ''
     const q = (params.get('q') ?? '').slice(0, 60)
     const [text, setText] = useState(q)
-    const list = useGameList({ q, provider, category, sort })
+    const list = useGameList({ q, provider, category, sort, ...(playable ? { playable } : {}) })
 
     // Functional update: a delayed search must not undo a filter chosen meanwhile.
     const update = useCallback((changes) => setParams((current) => {
@@ -52,8 +56,7 @@ export default function AllGamesPage() {
                     {t('casino.provider')}
                     <select value={provider} onChange={(event) => update({ provedor: event.target.value })}>
                         <option value="">{t('casino.allProviders')}</option>
-                        <option value={IN_HOUSE_PROVIDER.id}>{t('casino.inHouse')}</option>
-                        {PROVIDERS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                        {providerOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                     </select>
                 </label>
                 <label className="field">

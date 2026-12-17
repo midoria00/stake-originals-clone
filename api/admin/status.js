@@ -1,9 +1,7 @@
 import { handleAdmin } from '../../server/casino/admin.js'
-import { createCasinoService, loadCatalog } from '../../server/casino/service.js'
+import { defaultCasinoRuntime } from '../../server/casino/http.js'
 
-const catalog = loadCatalog()
-const service = createCasinoService({ catalog })
-
-export function GET(request) {
+export async function GET(request) {
+    const { catalog, service } = await defaultCasinoRuntime()
     return handleAdmin(request, { service, catalog })
 }

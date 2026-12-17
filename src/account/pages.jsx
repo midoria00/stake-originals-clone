@@ -77,6 +77,16 @@ function linkCredentials(location) {
     return null
 }
 
+const confirmRequests = new Map()
+
+function confirmOnce(credentials) {
+    const key = credentials.tokenHash ?? credentials.accessToken
+    if (!confirmRequests.has(key)) {
+        confirmRequests.set(key, accountApi.confirm(credentials))
+    }
+    return confirmRequests.get(key)
+}
+
 export function ConfirmPage() {
     const location = useLocation()
     const navigate = useNavigate()
@@ -88,16 +98,20 @@ export function ConfirmPage() {
         window.history.replaceState(null, '', location.pathname)
         if (!credentials) return setState({ phase: 'error', message: t('account.confirm.missingLink') })
         let cancelled = false
-        accountApi.confirm(credentials)
+        let timer
+        confirmOnce(credentials)
             .then((me) => {
                 if (cancelled) return
                 if (me.status === 'email_change_pending') return setState({ phase: 'done', message: t('account.confirm.emailChangePending') })
                 signedIn(me)
                 setState({ phase: 'done', message: t(me.status === 'email_changed' ? 'account.confirm.emailChanged' : 'account.confirm.done') })
-                setTimeout(() => navigate('/conta', { replace: true }), 1200)
+                timer = setTimeout(() => navigate('/conta', { replace: true }), 1200)
             })
             .catch(() => !cancelled && setState({ phase: 'error', message: t('account.confirm.failed') }))
-        return () => { cancelled = true }
+        return () => {
+            cancelled = true
+            clearTimeout(timer)
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     return (

@@ -4,19 +4,19 @@ export const DEFAULT_PALETTE_ID = '123bet'
 export const PALETTE_STORAGE_KEY = '123bet_theme_v1'
 export const LEGACY_PALETTE_STORAGE_KEY = 'stake_palette_preset'
 
-// Brand palette: graphite/deep-blue base with a vibrant green accent (see src/styles/tokens.css).
+// Brand palette: deep obsidian base with vibrant emerald green (#00e701) and luxury gold (#cfa551) accents.
 const brand = {
     id: '123bet',
     tokens: {
-        bgApp: '#0a0f17', bgHeader: '#0c121c', bgSidebar: '#0e1520', bgMain: '#111a26',
-        surface1: '#151f2d', surface2: '#1a2738', surface3: '#223246', surfaceHover: '#2a3d55',
-        borderSubtle: '#223146', borderDefault: '#2c3f57', borderStrong: '#3b5372',
-        textPrimary: '#f3f7fb', textSecondary: '#a9b7c7', textMuted: '#74869b', textDisabled: '#4a5a6d',
-        primary: '#1fd67a', primaryHover: '#47e594', primaryActive: '#16b866', primarySoft: 'rgba(31, 214, 122, 0.14)', onPrimary: '#04140b',
-        cyan: '#3cc8ff', cyanSoft: 'rgba(60, 200, 255, 0.14)', heroOverlay: '#060a10', heroAccent: '#5ef0a4',
-        accentWarm: '#ffb547', accentWarmHover: '#ffc876', accentOrange: '#ff8a3d',
-        success: '#1fd67a', successSoft: 'rgba(31, 214, 122, 0.14)', danger: '#ff5468', dangerSoft: 'rgba(255, 84, 104, 0.14)',
-        accentBlue: '#3c8dff', accentGreen: '#1fd67a', accentGreenHover: '#16b866', accentYellow: '#ffb547', accentRed: '#ff5468', accentPurple: '#8b7bff',
+        bgApp: '#080b0f', bgHeader: '#0b0f15', bgSidebar: '#0b0f15', bgMain: '#0c1015',
+        surface1: '#11161f', surface2: '#161d28', surface3: '#1d2634', surfaceHover: '#243042',
+        borderSubtle: '#1e2736', borderDefault: '#293548', borderStrong: '#3a4a63',
+        textPrimary: '#f5f8fc', textSecondary: '#a8b5c6', textMuted: '#76859a', textDisabled: '#495668',
+        primary: '#00e701', primaryHover: '#2ff830', primaryActive: '#00c401', primarySoft: 'rgba(0, 231, 1, 0.14)', onPrimary: '#031504',
+        cyan: '#38bdf8', cyanSoft: 'rgba(56, 189, 248, 0.14)', heroOverlay: '#06090d', heroAccent: '#4dff4e',
+        accentWarm: '#cfa551', accentWarmHover: '#e5be6c', accentOrange: '#ff8a3d',
+        success: '#00e701', successSoft: 'rgba(0, 231, 1, 0.14)', danger: '#ff4d5f', dangerSoft: 'rgba(255, 77, 95, 0.14)',
+        accentBlue: '#3c8dff', accentGreen: '#00e701', accentGreenHover: '#00c401', accentYellow: '#cfa551', accentRed: '#ff4d5f', accentPurple: '#8b7bff',
     },
 }
 

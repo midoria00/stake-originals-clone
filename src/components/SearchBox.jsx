@@ -1,9 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LayoutGrid, Search } from 'lucide-react'
-import { GAMES } from '../games'
 import { t } from '../i18n'
-import { FootballIcon, GameIcon } from './icons'
+import { FootballIcon } from './icons'
 
 const normalize = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
@@ -29,11 +28,8 @@ export default function SearchBox({ onDone, autoFocus = false }) {
     const options = useMemo(() => {
         const q = normalize(query)
         if (!q) return []
-        const games = GAMES.filter((game) => normalize(`${game.name} ${game.navLabel}`).includes(q))
-            .map((game) => ({ id: game.id, label: game.navLabel, to: game.path, kind: 'game' }))
         const term = encodeURIComponent(query.trim())
         return [
-            ...games,
             { id: 'catalog', label: t('home.searchCatalog', { query: query.trim() }), to: `/cassino/jogos?q=${term}`, kind: 'catalog' },
             { id: 'teams', label: t('home.searchTeams', { query: query.trim() }), to: `/sports?q=${term}`, kind: 'teams' },
         ]
@@ -99,7 +95,6 @@ export default function SearchBox({ onDone, autoFocus = false }) {
                             onPointerDown={(event) => event.preventDefault()}
                             onClick={() => go(option)}
                         >
-                            {option.kind === 'game' && <GameIcon id={option.id} size={16} />}
                             {option.kind === 'catalog' && <LayoutGrid size={16} aria-hidden="true" />}
                             {option.kind === 'teams' && <FootballIcon size={16} />}
                             <span>{option.label}</span>

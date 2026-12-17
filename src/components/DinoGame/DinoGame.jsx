@@ -540,11 +540,15 @@ function DinoGame() {
     const toggleFullscreen = useCallback(() => {
         if (!document.fullscreenElement) {
             gameContainerRef.current?.requestFullscreen();
-            setIsFullscreen(true);
         } else {
             document.exitFullscreen();
-            setIsFullscreen(false);
         }
+    }, []);
+
+    useEffect(() => {
+        const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+        document.addEventListener('fullscreenchange', onChange);
+        return () => document.removeEventListener('fullscreenchange', onChange);
     }, []);
 
     // Handle client seed change

@@ -111,7 +111,7 @@ export default function MyBetsPage() {
             <Chips
                 label={t('pages.myBets.title')}
                 value={tab}
-                onChange={(value) => update({ aba: value })}
+                onChange={(value) => setParams({ aba: value }, { replace: true })}
                 options={[
                     { value: 'futebol', label: t('pages.myBets.sports'), count: server ? undefined : bets.length },
                     { value: 'cassino', label: t('pages.myBets.casino'), count: history.filter(isCasinoEntry).length },

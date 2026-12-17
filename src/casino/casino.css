@@ -1,5 +1,71 @@
 /* Providers and third-party catalog. Columns follow the space available (container queries):
    6 on wide content areas, 3 on tablet widths, 2 on phones. */
+.section-banner {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: var(--space-5);
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border-subtle));
+    border-radius: var(--radius-xl);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-md);
+}
+
+.section-banner__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    pointer-events: none;
+}
+
+.section-banner::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: '';
+    background: linear-gradient(95deg, rgba(8, 13, 21, 0.96) 0%, rgba(8, 13, 21, 0.82) 52%, rgba(8, 13, 21, 0.25) 100%);
+    pointer-events: none;
+}
+
+.section-banner__content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    max-width: 520px;
+}
+
+.section-banner__tag {
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.section-banner__content h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.5vw, 26px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.section-banner__content p {
+    margin: 0 0 4px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
 .provider-grid-wrap {
     container-type: inline-size;
 }
@@ -28,13 +94,13 @@
 .provider-card {
     position: relative;
     display: grid;
-    min-height: 92px;
+    min-height: 84px;
     aspect-ratio: 16 / 9;
     place-items: center;
     padding: 12px 10px 24px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    background: linear-gradient(160deg, var(--surface-2), var(--surface-1));
+    background: linear-gradient(155deg, #161e2b 0%, #0f141c 100%);
     color: var(--text-primary);
     text-decoration: none;
     transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -42,8 +108,8 @@
 
 .provider-card:hover,
 .provider-card:focus-visible {
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(0, 231, 1, 0.14);
     transform: translateY(-2px);
 }
 
@@ -89,18 +155,19 @@
 
 .catalog-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 14px;
 }
 
+/* Poster 3:4 full-bleed game card */
 .catalog-card {
     position: relative;
     min-width: 0;
 }
 
 .catalog-card__link {
-    display: grid;
-    gap: var(--space-2);
+    display: block;
+    border-radius: 12px;
     color: inherit;
     text-decoration: none;
 }
@@ -109,12 +176,12 @@
     position: relative;
     display: grid;
     overflow: hidden;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     place-items: center;
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border-radius: 12px;
     background: var(--surface-1);
-    transition: border-color var(--transition-fast), transform var(--transition-fast);
+    transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .catalog-card__art picture,
@@ -123,12 +190,70 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.3s ease;
 }
 
 .catalog-card__link:hover .catalog-card__art,
 .catalog-card__link:focus-visible .catalog-card__art {
     border-color: var(--primary);
-    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0, 231, 1, 0.2);
+    transform: translateY(-4px);
+}
+
+.catalog-card__link:hover .catalog-card__art img,
+.catalog-card__link:focus-visible .catalog-card__art img {
+    transform: scale(1.06);
+}
+
+/* Bottom vignette strip for title & provider inside the poster */
+.catalog-card__footer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    padding: 28px 10px 9px;
+    background: linear-gradient(180deg, rgba(8, 11, 15, 0) 0%, rgba(8, 11, 15, 0.84) 52%, rgba(8, 11, 15, 0.96) 100%);
+    pointer-events: none;
+}
+
+.catalog-card__hover {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    background: rgba(6, 10, 14, 0.56);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+    pointer-events: none;
+}
+
+.catalog-card__link:hover .catalog-card__hover,
+.catalog-card__link:focus-visible .catalog-card__hover {
+    opacity: 1;
+}
+
+.catalog-card__play {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 6px 20px rgba(0, 231, 1, 0.42);
+    transform: translateY(6px) scale(0.95);
+    transition: transform var(--transition-fast);
+}
+
+.catalog-card__link:hover .catalog-card__play,
+.catalog-card__link:focus-visible .catalog-card__play {
+    transform: translateY(0) scale(1);
 }
 
 /* No authorized cover: a tinted panel with the initials, plainly a placeholder. */
@@ -153,52 +278,76 @@
     text-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
 }
 
-/* Always room for a two-line name plus the meta line, so every card (and its skeleton) has the
-   same height while short names keep the meta right below them. */
-.catalog-card__body {
-    display: grid;
-    align-content: start;
-    gap: 2px;
-    min-height: calc(2.6em + 2px + var(--font-size-sm) * 1.4);
-    padding: 0 2px;
-}
-
-/* Up to two lines: long names stay legible instead of being cut after a few words. */
 .catalog-card__name {
     display: -webkit-box;
     overflow: hidden;
-    color: var(--text-primary);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 13px;
     font-weight: 800;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
+    line-height: 1.2;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
 }
 
 .catalog-card__meta {
     overflow: hidden;
-    color: var(--text-secondary);
-    font-size: var(--font-size-sm);
-    line-height: 1.4;
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
     text-overflow: ellipsis;
+    text-transform: uppercase;
     white-space: nowrap;
+}
+
+.catalog-card__hot {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 7px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, #cfa551 0%, #f59e0b 100%);
+    color: #160e02;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+}
+
+.catalog-card__fav {
+    top: 7px;
+    right: 7px;
+    z-index: 4;
+    width: 30px;
+    height: 30px;
+    border-color: rgba(255, 255, 255, 0.16);
+    background: rgba(8, 11, 15, 0.68);
 }
 
 .catalog-card__badge {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    max-width: calc(100% - 64px);
+    top: 8px;
+    left: 8px;
+    z-index: 4;
+    max-width: calc(100% - 56px);
     overflow: hidden;
     padding: 2px 8px;
     border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--bg-app) 82%, transparent);
+    background: color-mix(in oklab, var(--bg-app) 84%, transparent);
     box-shadow: 0 1px 6px rgb(0 0 0 / 0.25);
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
     pointer-events: none;
 }
@@ -215,6 +364,132 @@
 
 .catalog-card--skeleton .catalog-card__art {
     border-color: transparent;
+}
+
+/* Horizontal game carousel row */
+.game-row {
+    margin-top: var(--space-8);
+}
+
+.game-row__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.game-row__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.game-row__icon {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.game-row__icon--gold {
+    background: var(--gold-soft);
+    color: var(--gold);
+}
+
+.game-row__icon--cyan {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+}
+
+.game-row__title-wrap h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+.game-row__title-wrap p {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.game-row__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.game-row__count {
+    margin-right: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.game-row__arrow,
+.game-row__more {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid var(--border-default);
+    border-radius: 9px;
+    background: var(--surface-1);
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.game-row__arrow:hover:not(:disabled),
+.game-row__more:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.game-row__arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.game-carousel__track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    scrollbar-width: none;
+}
+
+.game-carousel__track::-webkit-scrollbar {
+    display: none;
+}
+
+.game-carousel__item {
+    flex: 0 0 162px;
+    scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .game-carousel__track {
+        scroll-behavior: smooth;
+    }
 }
 
 .catalog-card__bar {
@@ -364,7 +639,15 @@
 
     .catalog-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-3);
+        gap: 10px;
+    }
+
+    .game-carousel__item {
+        flex: 0 0 138px;
+    }
+
+    .game-row__count {
+        display: none;
     }
 
     .game-stage {
@@ -380,12 +663,16 @@
 
 @media (prefers-reduced-motion: reduce) {
     .provider-card,
-    .catalog-card__art {
+    .catalog-card__art,
+    .catalog-card__art img,
+    .catalog-card__hover,
+    .catalog-card__play {
         transition: none;
     }
 
     .provider-card:hover,
-    .catalog-card__link:hover .catalog-card__art {
+    .catalog-card__link:hover .catalog-card__art,
+    .catalog-card__link:hover .catalog-card__art img {
         transform: none;
     }
 }

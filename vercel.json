@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/gold_api/:path*",
+      "destination": "/api/gold_api/:path*"
+    },
+    {
       "source": "/api/app/:path*",
       "destination": "/api/app?route=:path*"
     },
@@ -15,7 +19,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' https://luelonplay.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' https://luelonplay.com https://api.gamescentral.online; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         {
           "key": "X-Content-Type-Options",

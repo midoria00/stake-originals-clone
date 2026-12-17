@@ -67,19 +67,19 @@ test('duplicates by id or by name within a provider are dropped', () => {
 
 test('index: accent-insensitive search, provider and category filters, sorting and paging', () => {
     const index = buildIndex(fixtureCatalog().games)
-    assert.equal(index.all.length, 9, '6 Originals + 3 fixture games')
+    assert.equal(index.all.length, 12, '9 Originals + 3 fixture games')
     assert.deepEqual(queryGames(index, { q: 'acao' }).items.map((g) => g.id), ['pg-soft:test-1'])
     assert.deepEqual(queryGames(index, { q: 'pocket' }).items.map((g) => g.id), ['pg-soft:test-1'])
-    assert.equal(queryGames(index, { provider: '123bet' }).total, 6)
+    assert.equal(queryGames(index, { provider: '123bet' }).total, 9)
     assert.deepEqual(queryGames(index, { category: 'live' }).items.map((g) => g.id), ['pragmatic-play:test-2'])
     assert.equal(queryGames(index, { sort: 'featured' }).items[0].provider, '123bet')
-    assert.equal(queryGames(index, { sort: 'recent' }).items[0].id, '123bet:dice')
+    assert.equal(queryGames(index, { sort: 'recent' }).items[0].id, '123bet:jardim-prisma')
     const first = queryGames(index, { limit: 4 })
     const second = queryGames(index, { limit: 4, cursor: first.nextCursor })
     assert.equal(first.items.length, 4)
     assert.equal(second.items.length, 4)
     assert.equal(new Set([...first.items, ...second.items].map((g) => g.id)).size, 8)
-    assert.equal(queryGames(index, { limit: 500 }).items.length, 9)
+    assert.equal(queryGames(index, { limit: 500 }).items.length, 12)
     assert.deepEqual(queryGames(index, { ids: ['123bet:crash', 'nada'] }).items.map((g) => g.id), ['123bet:crash'])
 })
 
@@ -91,7 +91,7 @@ test('service with the shipped catalog: imported metadata only, nothing third-pa
     assert.deepEqual(totals, { registered: 20, integrated: new Set(games.map((g) => g.provider)).size, executable: 0, externalGames: games.length, executableGames: 0 })
     assert.ok(games.every((g) => g.integrationStatus === 'catalog_only' && !g.demo.available && g.image === null), 'no demos or images in the shipped catalog')
     assert.ok(games.every((g) => catalog.imports.some((i) => i.source === g.source)), 'every game has an import record')
-    assert.equal(inHouse.games, 6)
+    assert.equal(inHouse.games, 9)
     assert.ok(sources.every((s) => s.status === 'not_configured' || s.status === 'manual'))
 })
 
@@ -228,4 +228,59 @@ test('slot.report quirks: day-first dates, title variants, malformed features, g
     assert.equal(byId['teste-plus'].category, 'slots')
     assert.ok(byId['teste-cjk-1'] && byId['teste-cjk-2'], 'non-Latin titles do not collapse into one')
     assert.equal(normalizeGame({ provider: 'pg-soft', externalId: 'x', name: 'X', releasedAt: '2021-02-30' }, 'slot-report').game.releasedAt, null)
+})
+
+test('free-play catalog entries launch locally and return only symbols', async () => {
+    const service = createCasinoService({ env: {}, catalog: fixtureCatalog() })
+    const { items } = service.games(new URLSearchParams({ provider: '123bet', category: 'slots' }))
+    assert.equal(items.length, 2)
+
+    for (const game of items) {
+        assert.deepEqual(game.demo, { available: true, mode: 'free-play' })
+        assert.deepEqual(service.launch(new URLSearchParams({ game: game.id })), {
+            available: true, kind: 'internal', path: `/cassino/demo/${game.externalId}`,
+        })
+        const url = `https://example.test/api/casino/round?game=${game.externalId}`
+        const response = await handle(new Request(url, { method: 'POST' }), 'round')
+        assert.equal(response.status, 200)
+        assert.equal(response.headers.get('Cache-Control'), 'no-store')
+        const body = await response.json()
+        assert.deepEqual(Object.keys(body).sort(), ['game', 'symbols'])
+        assert.equal(body.game, game.externalId)
+        assert.equal(body.symbols.length, 3)
+        assert.ok(body.symbols.every((symbol) => typeof symbol.label === 'string' && typeof symbol.glyph === 'string'))
+    }
+
+    const endpoint = 'https://example.test/api/casino/round'
+    assert.equal((await handle(new Request(endpoint), 'round')).status, 405)
+    assert.equal((await handle(new Request(`${endpoint}?game=orbita-de-cristal&stake=50`, { method: 'POST' }), 'round')).status, 400)
+    assert.equal((await handle(new Request(`${endpoint}?game=crash`, { method: 'POST' }), 'round')).status, 404)
+})
+
+test('demo endpoint lists internal games and builds a shuffled memory deck', async () => {
+    const endpoint = 'https://example.test/api/casino/demos'
+    const response = await handle(new Request(endpoint), 'demos')
+    assert.equal(response.status, 200)
+    const { items } = await response.json()
+    assert.equal(items.length, 3)
+    assert.ok(items.every(({ id, path }) => path === `/cassino/demo/${id}`))
+    assert.equal(items.filter(({ kind }) => kind === 'symbols').length, 2)
+    assert.equal((await handle(new Request(endpoint, { method: 'POST' }), 'demos')).status, 405)
+
+    const memory = items.find(({ kind }) => kind === 'memory')
+    const catalog = createCasinoService({ env: {}, catalog: fixtureCatalog() })
+    assert.deepEqual(catalog.launch(new URLSearchParams({ game: `123bet:${memory.id}` })), {
+        available: true, kind: 'internal', path: memory.path,
+    })
+    const round = await handle(new Request(`https://example.test/api/casino/round?game=${memory.id}`, { method: 'POST' }), 'round')
+    assert.equal(round.status, 200)
+    assert.equal(round.headers.get('Cache-Control'), 'no-store')
+    const body = await round.json()
+    assert.deepEqual(Object.keys(body).sort(), ['game', 'tiles'])
+    assert.equal(body.game, memory.id)
+    assert.equal(body.tiles.length, 12)
+    const pairs = new Map()
+    for (const tile of body.tiles) pairs.set(tile.label, (pairs.get(tile.label) ?? 0) + 1)
+    assert.equal(pairs.size, 6)
+    assert.ok([...pairs.values()].every((count) => count === 2))
 })

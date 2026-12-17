@@ -6,12 +6,6 @@ import { t } from './i18n'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
 const CasinoPage = lazy(() => import('./pages/CasinoPage'))
-const CrashPage = lazy(() => import('./pages/CrashPage'))
-const PlinkoPage = lazy(() => import('./pages/PlinkoPage'))
-const DinoPage = lazy(() => import('./pages/DinoPage'))
-const MinesPage = lazy(() => import('./pages/MinesPage'))
-const DicePage = lazy(() => import('./pages/DicePage'))
-const LimboPage = lazy(() => import('./pages/LimboPage'))
 const SportsLayout = lazy(() => import('./sports/SportsLayout'))
 const SportsHome = lazy(() => import('./sports/SportsHome'))
 const MatchDetail = lazy(() => import('./sports/MatchDetail'))
@@ -57,13 +51,15 @@ function App() {
                         <Route path="cassino/provedores" element={<ProvidersPage />} />
                         <Route path="cassino/provedores/:slug" element={<ProviderPage />} />
                         <Route path="cassino/jogo/:id" element={<GameLaunchPage />} />
+                        <Route path="cassino/demos" element={<Navigate to="/cassino" replace />} />
+                        <Route path="cassino/demo/:slug" element={<Navigate to="/cassino" replace />} />
                         <Route path="admin" element={<AdminPage />} />
-                        <Route path="crash" element={<CrashPage />} />
-                        <Route path="plinko" element={<PlinkoPage />} />
-                        <Route path="dino" element={<DinoPage />} />
-                        <Route path="mines" element={<MinesPage />} />
-                        <Route path="dice" element={<DicePage />} />
-                        <Route path="limbo" element={<LimboPage />} />
+                        <Route path="crash" element={<Navigate to="/cassino/jogos?categoria=crash" replace />} />
+                        <Route path="plinko" element={<Navigate to="/cassino" replace />} />
+                        <Route path="dino" element={<Navigate to="/cassino" replace />} />
+                        <Route path="mines" element={<Navigate to="/cassino" replace />} />
+                        <Route path="dice" element={<Navigate to="/cassino" replace />} />
+                        <Route path="limbo" element={<Navigate to="/cassino" replace />} />
                         <Route path="sports" element={<SportsLayout />}>
                             <Route index element={<SportsHome />} />
                             <Route path="match/:id" element={<MatchDetail />} />

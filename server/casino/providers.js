@@ -28,11 +28,28 @@ const LIST = [
     { id: 'tada-gaming', name: 'TaDa Gaming', aliases: ['TaDa'], website: 'https://tadagaming.com' },
     { id: 'luelon-play', name: 'Luelon Play', website: 'https://luelonplay.com' },
 ]
+const CENTRAL_LIST = [
+    { id: '759-gaming', name: '759 Gaming' },
+    { id: 'ambs', name: 'AMBS' },
+    { id: 'cp-games', name: 'CP Games' },
+    { id: 'fachai', name: 'Fa Chai Gaming' },
+    { id: 'inout-games', name: 'InOut Games' },
+    { id: 'jdb', name: 'JDB' },
+    { id: 'ka-gaming', name: 'KA Gaming' },
+    { id: 'panda', name: 'Panda' },
+    { id: 'pixmove', name: 'Pixmove' },
+    { id: 'hg', name: 'HG' },
+    { id: 'popok-gaming', name: 'Popok Gaming' },
+    { id: 'red-tiger', name: 'Red Tiger' },
+    { id: 'wg', name: 'WG' },
+]
 
 // No logo is listed: no provider publishes a brand-asset licence for third parties (docs/casino-providers-research.md).
-export const PROVIDERS = LIST.map((provider, index) => ({ aliases: [], website: null, group: null, logo: null, ...provider, order: index + 1 }))
+const registeredProvider = (provider, index) => ({ aliases: [], website: null, group: null, logo: null, ...provider, order: index + 1 })
+export const PROVIDERS = LIST.map(registeredProvider)
+export const CENTRAL_PROVIDERS = CENTRAL_LIST.map((provider, index) => registeredProvider(provider, index + PROVIDERS.length))
 
-const BY_ID = new Map([IN_HOUSE_PROVIDER, ...PROVIDERS].map((provider) => [provider.id, provider]))
+const BY_ID = new Map([IN_HOUSE_PROVIDER, ...PROVIDERS, ...CENTRAL_PROVIDERS].map((provider) => [provider.id, provider]))
 
 export const getProvider = (id) => BY_ID.get(id) ?? null
 

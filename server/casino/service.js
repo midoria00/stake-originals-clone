@@ -7,8 +7,10 @@ import catalogFile from './data/catalog.json' with { type: 'json' }
 import { isCategory } from './categories.js'
 import { buildIndex, dedupeGames, normalizeGame, queryGames, SORTS } from './catalog.js'
 import { imageHosts, imageSourceList } from './images.js'
-import { IN_HOUSE_PROVIDER, isProviderId, PROVIDERS } from './providers.js'
-import { canLaunchDemo, IntegrationError, isSourceId, launchDemo, SOURCES, sourceStatus } from './sources.js'
+import { CENTRAL_PROVIDERS, IN_HOUSE_PROVIDER, isProviderId, PROVIDERS } from './providers.js'
+import { createApexBetClient, readApexBetConfig } from './apexbet.js'
+import { createGamesCentralClient, gamesCentralEnabled, readGamesCentralConfig } from './gamescentral.js'
+import { canLaunchDemo, demoOrigins, IntegrationError, isSourceId, launchDemo, SOURCES, sourceStatus } from './sources.js'
 
 export class InputError extends Error {
     constructor(message, status = 400) {
@@ -55,13 +57,18 @@ function parseIds(value) {
     return ids
 }
 
-export function createCasinoService({ env = process.env, catalog = loadCatalog() } = {}) {
-    const index = buildIndex(catalog.games)
+export function createCasinoService({ env = process.env, catalog = loadCatalog(), fetchImpl = globalThis.fetch, gamesCentralOnly = false } = {}) {
+    const index = buildIndex(catalog.games, { includeInHouse: !gamesCentralOnly })
     const isInHouse = (game) => game.provider === IN_HOUSE_PROVIDER.id
     const launchable = (game) => isInHouse(game) || (game.demo.available && game.availability === 'available' && canLaunchDemo(game, env))
 
     function providers() {
-        const rows = PROVIDERS.map((provider) => {
+        const allAvailable = gamesCentralOnly
+            ? [...PROVIDERS, ...CENTRAL_PROVIDERS].filter((provider) => (index.byProvider.featured.get(provider.id)?.length ?? 0) > 0)
+            : gamesCentralEnabled(env)
+                ? [...PROVIDERS, ...CENTRAL_PROVIDERS]
+                : PROVIDERS
+        const rows = allAvailable.map((provider) => {
             const games = index.byProvider.featured.get(provider.id) ?? []
             const executableGames = games.filter(launchable).length
             return {
@@ -97,13 +104,18 @@ export function createCasinoService({ env = process.env, catalog = loadCatalog()
         const provider = params.get('provider') || null
         const category = params.get('category') || null
         const sort = params.get('sort') || 'featured'
+        const playableOnly = params.get('playable') === '1'
+        const externalOnly = params.get('external') === '1'
         const cursor = Number(params.get('cursor') ?? 0)
         const limit = Number(params.get('limit') ?? 24)
         if (provider && !isProviderId(provider)) throw new InputError('Provedor inválido.')
         if (category && !isCategory(category)) throw new InputError('Categoria inválida.')
         if (!SORTS.includes(sort)) throw new InputError('Ordenação inválida.')
         if (!Number.isInteger(cursor) || cursor < 0 || !Number.isInteger(limit) || limit < 1) throw new InputError('Paginação inválida.')
-        const result = queryGames(index, { q: (params.get('q') ?? '').slice(0, 60), provider, category, sort, cursor, limit, ids: parseIds(params.get('ids')) })
+        const filter = (playableOnly || externalOnly)
+            ? (game) => (!playableOnly || launchable(game)) && (!externalOnly || !isInHouse(game))
+            : null
+        const result = queryGames(index, { q: (params.get('q') ?? '').slice(0, 60), provider, category, sort, cursor, limit, ids: parseIds(params.get('ids')), filter })
         return { ...result, items: result.items.map((game) => ({ ...publicGame(game), launchable: launchable(game) })) }
     }
 
@@ -122,5 +134,38 @@ export function createCasinoService({ env = process.env, catalog = loadCatalog()
         }
     }
 
-    return { providers, games, launch, index }
+    async function launchAsync(params, options = {}) {
+        const result = launch(params)
+        if (!result.available) return result
+        try {
+            if (result.kind === 'gamescentral') {
+                const config = readGamesCentralConfig(env)
+                if (!config) return { available: false, reason: 'integration_not_configured' }
+                const client = createGamesCentralClient({ ...config, fetchImpl })
+                const url = await client.launch({
+                    ...result,
+                    userCode: options.playerId,
+                    userBalance: options.balance,
+                })
+                return { available: true, kind: 'iframe', url }
+            }
+            if (result.kind !== 'apexbet') return result
+            const config = readApexBetConfig(env)
+            if (!config) return { available: false, reason: 'integration_not_configured' }
+            const client = createApexBetClient({ ...config, allowedDemoOrigins: [...demoOrigins(env)] })
+            const mode = env?.CASINO_LAUNCH_MODE === 'real' && options.playerId ? 'real' : 'demo'
+            const session = await client.launchGame({
+                gameCode: result.gameCode,
+                playerId: options.playerId ?? 'visitor-session',
+                mode,
+                ...(mode === 'real' ? { balance: options.balance ?? 0 } : {}),
+                currency: env?.CASINO_CURRENCY || 'BRL',
+            })
+            return { available: true, kind: 'iframe', url: session.url }
+        } catch {
+            return { available: false, reason: 'demo_not_authorized' }
+        }
+    }
+
+    return { providers, games, launch, launchAsync, index }
 }

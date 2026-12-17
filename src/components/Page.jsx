@@ -1,5 +1,6 @@
 import { App } from 'antd'
 import { t } from '../i18n'
+import SiteFooter from './SiteFooter'
 import '../styles/pages.css'
 
 // Confirmation dialog for destructive actions (antd modal, keyboard and screen-reader friendly).
@@ -29,6 +30,7 @@ export default function Page({ title, subtitle, actions, children, narrow = fals
                 </header>
                 {children}
             </div>
+            <SiteFooter />
         </div>
     )
 }

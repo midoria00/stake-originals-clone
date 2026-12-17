@@ -1,6 +1,13 @@
 // Football section. Team and competition names come from the data provider and are never translated here.
 export default {
     title: 'Futebol',
+    bannerTag: 'Esportes 123bet',
+    bannerTitle: 'Aposte nos principais campeonatos ao vivo',
+    bannerBody: 'Brasileirão, Libertadores, Champions League e ligas europeias com atualização contínua.',
+    openSportsbook: 'Abrir Sportsbook ao Vivo (API)',
+    closeSportsbook: 'Fechar Sportsbook ao Vivo',
+    sportsbookFrameTitle: 'Sportsbook ao Vivo 123bet',
+    sportsbookUnavailable: 'Sportsbook da API indisponível no momento.',
     back: 'Futebol',
     loadError: 'Falha ao carregar dados ({status}).',
     loadingMatches: 'Carregando partidas…',

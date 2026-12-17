@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Menu, Star } from 'lucide-react'
+import { Building2, Dices, Menu, Star } from 'lucide-react'
 import { Logo } from '../brand/Brand'
 import { HeaderAccount } from '../account/components'
 import { useWallet } from '../context/WalletContext'
@@ -8,6 +8,7 @@ import { t } from '../i18n'
 import { formatNumber } from '../i18n/format'
 import { useFavoriteGames } from '../lib/storage'
 import { FREE_CREDITS_CEILING } from '../wallet/ledger'
+import { FootballIcon } from './icons'
 import SearchBox from './SearchBox'
 
 const CASINO_PATHS = ['/cassino', '/favoritos', '/recentes']
@@ -25,7 +26,8 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
     const game = gameFromPath(pathname)
     const favorites = useFavoriteGames()
     const isFavorite = game ? favorites.has(game.id) : false
-    const casinoActive = Boolean(game) || CASINO_PATHS.some((path) => pathname.startsWith(path))
+    const providersActive = pathname.startsWith('/cassino/provedores')
+    const casinoActive = !providersActive && (Boolean(game) || CASINO_PATHS.some((path) => pathname.startsWith(path)))
 
     return (
         <header className="app-header">
@@ -44,8 +46,15 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
                 <Logo />
             </Link>
             <nav className="app-header__tabs" aria-label={t('nav.primary')}>
-                <Link to="/cassino" className={casinoActive ? 'is-active' : ''} aria-current={casinoActive ? 'page' : undefined}>{t('nav.casino')}</Link>
-                <NavLink to="/sports" className={({ isActive }) => (isActive ? 'is-active' : '')}>{t('nav.sports')}</NavLink>
+                <Link to="/cassino" className={casinoActive ? 'is-active' : ''} aria-current={casinoActive ? 'page' : undefined}>
+                    <Dices size={15} aria-hidden="true" /><span>{t('nav.casino')}</span>
+                </Link>
+                <NavLink to="/sports" className={({ isActive }) => (isActive ? 'is-active' : '')}>
+                    <FootballIcon size={15} /><span>{t('nav.sports')}</span>
+                </NavLink>
+                <Link to="/cassino/provedores" className={providersActive ? 'is-active' : ''} aria-current={providersActive ? 'page' : undefined}>
+                    <Building2 size={15} aria-hidden="true" /><span>{t('nav.providers')}</span>
+                </Link>
             </nav>
             <div className="app-header__search">
                 <SearchBox />

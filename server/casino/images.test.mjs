@@ -313,5 +313,5 @@ test('shipped catalog: every cover has a recorded authorization; Originals keep 
     assert.equal(catalog.games.filter((game) => game.image).length, (catalogFile.games ?? []).filter((game) => game.image).length, 'the loader dropped no stored cover')
     const service = createCasinoService({ env: {}, catalog })
     const originals = service.games(new URLSearchParams('provider=123bet&limit=48')).items
-    assert.deepEqual(originals.map((game) => game.image.src).sort(), ['/images/crash.avif', '/images/dice.svg', '/images/dino.avif', '/images/limbo.svg', '/images/mines.avif', '/images/plinko.avif'])
+    assert.deepEqual(originals.flatMap((game) => game.image ? [game.image.src] : []).sort(), ['/images/crash.avif', '/images/dice.svg', '/images/dino.avif', '/images/limbo.svg', '/images/mines.avif', '/images/plinko.avif'])
 })

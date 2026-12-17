@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, Star, X } from 'lucide-react'
+import { fetchSportsbookLaunch } from '../casino/api'
 import { t } from '../i18n'
 import { useFavoriteLeagues } from '../lib/storage'
 import { fetchMatches } from './api'
@@ -32,7 +34,22 @@ function groupByLeague(matches) {
 
 export default function SportsHome() {
     const [params, setParams] = useSearchParams()
+    const [sbState, setSbState] = useState({ open: false, loading: false, url: null, error: null })
     const favorites = useFavoriteLeagues()
+
+    useEffect(() => {
+        if (!sbState.open || sbState.url) return undefined
+        const controller = new AbortController()
+        setSbState((prev) => ({ ...prev, loading: true, error: null }))
+        fetchSportsbookLaunch(controller.signal).then((res) => {
+            if (controller.signal.aborted) return
+            if (res.available && res.url) setSbState({ open: true, loading: false, url: res.url, error: null })
+            else setSbState({ open: true, loading: false, url: null, error: t('sports.sportsbookUnavailable') })
+        }, (err) => {
+            if (!controller.signal.aborted) setSbState({ open: true, loading: false, url: null, error: err.message })
+        })
+        return () => controller.abort()
+    }, [sbState.open, sbState.url])
     const today = brtDate()
     const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'upcoming'
     const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : today
@@ -85,6 +102,38 @@ export default function SportsHome() {
                     {current.loading && !current.data ? t('common.loading') : current.data ? t('sports.updatedAt', { time: new Date(current.data.meta.updatedAt).toLocaleTimeString('pt-BR') }) : ''}
                 </span>
             </header>
+
+            <section className="sp-banner" aria-label={t('sports.bannerTag')}>
+                <img className="sp-banner__bg" src="/images/banners/banner-sports.jpg" alt="" decoding="async" />
+                <div className="sp-banner__content">
+                    <span className="sp-banner__tag">{t('sports.bannerTag')}</span>
+                    <h2>{t('sports.bannerTitle')}</h2>
+                    <p>{t('sports.bannerBody')}</p>
+                    <button
+                        type="button"
+                        className="button button--primary button--small"
+                        onClick={() => setSbState((prev) => ({ ...prev, open: !prev.open }))}
+                    >
+                        {t(sbState.open ? 'sports.closeSportsbook' : 'sports.openSportsbook')}
+                    </button>
+                </div>
+            </section>
+
+            {sbState.open && (
+                <section className="sp-api-stage" aria-label={t('sports.sportsbookFrameTitle')}>
+                    {sbState.loading && <p className="sp-muted" role="status">{t('common.loading')}</p>}
+                    {sbState.error && <p className="sp-notice" role="alert">{sbState.error}</p>}
+                    {sbState.url && (
+                        <iframe
+                            src={sbState.url}
+                            title={t('sports.sportsbookFrameTitle')}
+                            allow="fullscreen; autoplay"
+                            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                            referrerPolicy="no-referrer"
+                        />
+                    )}
+                </section>
+            )}
 
             <DataNotice meta={(current.data ?? live.data)?.meta} />
 

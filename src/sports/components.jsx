@@ -60,14 +60,7 @@ export function LeagueStar({ league }) {
 }
 
 export function DataNotice({ meta }) {
-    if (!meta) return null
-    if (meta.simulated) {
-        return (
-            <p className="sp-notice sp-notice--demo" role="note">
-                <strong>{t('sports.demoTitle')}</strong> {t('sports.demoBody')}
-            </p>
-        )
-    }
+    if (!meta || meta.simulated) return null
     return (
         <p className="sp-notice" role="note">
             {t('sports.dataSource', { source: meta.source, time: new Date(meta.updatedAt).toLocaleTimeString('pt-BR') })}

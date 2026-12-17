@@ -1,7 +1,6 @@
 // Game catalog: normalization of authorized feeds, de-duplication, in-memory indexes and paging.
-// Third-party entries only come from imported catalogs (scripts/casino/importCatalog.mjs); nothing
-// here invents games. The six 123bet Originals are always present as in-house games.
 import { GAMES } from '../../src/games.js'
+import { DEMOS } from '../../src/games/demos.js'
 import { isCategory, mapCategory } from './categories.js'
 import { normalizeImage } from './images.js'
 import { getProvider, IN_HOUSE_PROVIDER, isProviderId, PROVIDERS } from './providers.js'
@@ -142,12 +141,12 @@ const IN_HOUSE = {
     limbo: { category: 'instant', rtp: { min: 99, max: 99, verifiedBy: 'tests' } },
 }
 
-export const inHouseGames = () => GAMES.map((game) => ({
+export const inHouseGames = () => [...GAMES, ...DEMOS].map((game) => ({
     id: `${IN_HOUSE_PROVIDER.id}:${game.id}`,
     name: game.navLabel,
     provider: IN_HOUSE_PROVIDER.id,
-    category: IN_HOUSE[game.id]?.category ?? 'other',
-    image: { src: game.image, avif: game.image.endsWith('.avif') ? game.image : null, webp: null },
+    category: game.category ?? IN_HOUSE[game.id]?.category ?? 'other',
+    image: game.image ? { src: game.image, avif: game.image.endsWith('.avif') ? game.image : null, webp: null } : null,
     description: null, // the browser shows games.<id>.summary
     externalId: game.id,
     source: IN_HOUSE_PROVIDER.id,
@@ -159,7 +158,7 @@ export const inHouseGames = () => GAMES.map((game) => ({
     maxWin: null,
     releasedAt: null,
     availability: 'available',
-    demo: { available: true, mode: 'in-house' },
+    demo: { available: true, mode: game.demoMode ?? 'in-house' },
     integrationStatus: 'in_house',
     addedAt: new Date(`${game.addedAt}T12:00:00Z`).toISOString(),
     internalPath: game.path,
@@ -167,16 +166,18 @@ export const inHouseGames = () => GAMES.map((game) => ({
 
 const providerOrder = (game) => getProvider(game.provider)?.order ?? 999
 const byName = (a, b) => a.name.localeCompare(b.name, 'pt-BR')
+const playableRank = (game) => (game.demo?.available ? 0 : 1)
+const coverRank = (game) => (game.image?.src ? 0 : 1)
 const SORTERS = {
-    featured: (a, b) => providerOrder(a) - providerOrder(b) || byName(a, b),
+    featured: (a, b) => providerOrder(a) - providerOrder(b) || playableRank(a) - playableRank(b) || coverRank(a) - coverRank(b) || byName(a, b),
     az: byName,
     // Same import moment: newer releases first.
     recent: (a, b) => b.addedAt.localeCompare(a.addedAt) || (b.releasedAt ?? '').localeCompare(a.releasedAt ?? '') || byName(a, b),
 }
 
 // Built once per catalog version; queries then only filter pre-sorted lists (per provider when possible).
-export function buildIndex(externalGames = []) {
-    const all = [...inHouseGames(), ...externalGames]
+export function buildIndex(externalGames = [], { includeInHouse = true } = {}) {
+    const all = includeInHouse ? [...inHouseGames(), ...externalGames] : [...externalGames]
     const searchKey = new Map(all.map((game) => {
         const provider = getProvider(game.provider)
         return [game.id, fold([game.name, provider?.name, ...(provider?.aliases ?? [])].join(' '))]
@@ -202,7 +203,7 @@ export function buildIndex(externalGames = []) {
     return { all, byId: new Map(all.map((game) => [game.id, game])), searchKey, sorted, byProvider, counts }
 }
 
-export function queryGames(index, { q = '', provider = null, category = null, sort = 'featured', cursor = 0, limit = PAGE_SIZE, ids = null } = {}) {
+export function queryGames(index, { q = '', provider = null, category = null, sort = 'featured', cursor = 0, limit = PAGE_SIZE, ids = null, filter = null } = {}) {
     if (ids) {
         const items = ids.map((id) => index.byId.get(id)).filter(Boolean)
         return { items, total: items.length, nextCursor: null }
@@ -210,8 +211,10 @@ export function queryGames(index, { q = '', provider = null, category = null, so
     const mode = SORTS.includes(sort) ? sort : 'featured'
     const base = provider ? index.byProvider[mode].get(provider) ?? [] : index.sorted[mode]
     const terms = fold(q).split(/\s+/).filter(Boolean)
-    const matches = (category || terms.length)
-        ? base.filter((game) => (!category || game.category === category) && terms.every((term) => index.searchKey.get(game.id).includes(term)))
+    const matches = (category || terms.length || filter)
+        ? base.filter((game) => (!category || game.category === category)
+            && (!filter || filter(game))
+            && terms.every((term) => index.searchKey.get(game.id).includes(term)))
         : base
     const start = Math.max(0, Math.trunc(cursor) || 0)
     const size = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(limit) || PAGE_SIZE))

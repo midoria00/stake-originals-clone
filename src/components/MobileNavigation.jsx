@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Drawer } from 'antd'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Dices, House, Ticket, UserRound, Wallet } from 'lucide-react'
+import { useAuth } from '../account/AuthContext'
 import { Logo } from '../brand/Brand'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
@@ -20,8 +21,10 @@ const primaryRoutes = [
 
 function MobileNavigation({ drawerOpen, onClose, returnFocusRef, onOpenSlip }) {
     const location = useLocation()
+    const { isAuthenticated } = useAuth()
     const { selections } = useBetSlip()
-    const inCasino = Boolean(gameFromPath(location.pathname)) || ['/favoritos', '/recentes'].includes(location.pathname)
+    const inCasino = Boolean(gameFromPath(location.pathname)) || ['/favoritos', '/recentes'].includes(location.pathname) || location.pathname.startsWith('/cassino')
+    const inWallet = location.pathname === '/carteira' || location.pathname === '/conta/carteira'
 
     useEffect(() => onClose(), [location.pathname, location.search, onClose])
 
@@ -30,7 +33,7 @@ function MobileNavigation({ drawerOpen, onClose, returnFocusRef, onOpenSlip }) {
             <Drawer
                 title={<Logo />}
                 placement="left"
-                width="min(86vw, 340px)"
+                size="min(86vw, 340px)"
                 open={drawerOpen}
                 onClose={onClose}
                 afterOpenChange={(open) => {
@@ -40,10 +43,12 @@ function MobileNavigation({ drawerOpen, onClose, returnFocusRef, onOpenSlip }) {
                 closeIcon={<span aria-label={t('nav.closeMenu')}>✕</span>}
             >
                 <SearchBox onDone={onClose} />
-                <p className="mobile-drawer__visitor">
-                    <UserRound size={16} aria-hidden="true" />
-                    {t('common.visitorHint')}
-                </p>
+                {!isAuthenticated && (
+                    <p className="mobile-drawer__visitor">
+                        <UserRound size={16} aria-hidden="true" />
+                        {t('common.visitorHint')}
+                    </p>
+                )}
                 <NavMenu onNavigate={onClose} />
             </Drawer>
 
@@ -64,7 +69,7 @@ function MobileNavigation({ drawerOpen, onClose, returnFocusRef, onOpenSlip }) {
                     <span>{t('nav.betSlip')}</span>
                     {selections.length > 0 && <span className="mobile-bottom-nav__badge">{selections.length}</span>}
                 </button>
-                <Link to="/carteira" className={location.pathname === '/carteira' ? 'active' : ''}>
+                <Link to="/carteira" className={inWallet ? 'active' : ''}>
                     <Wallet size={20} aria-hidden="true" />
                     <span>{t('nav.wallet')}</span>
                 </Link>

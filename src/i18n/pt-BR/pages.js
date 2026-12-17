@@ -2,7 +2,7 @@
 export default {
     casino: {
         title: 'Cassino',
-        subtitle: '123bet Originals: jogos próprios, jogados com 123 Coins.',
+        subtitle: 'Catálogo oficial de provedores conectado ao vivo via API.',
         filterLabel: 'Filtrar jogos',
         all: 'Todos',
         favorites: 'Favoritos',
@@ -90,7 +90,7 @@ export default {
             },
             {
                 q: 'Preciso criar uma conta?',
-                a: 'Não existe cadastro nem login. Saldo, favoritos e apostas ficam salvos só neste navegador; em outro aparelho você começa do zero.',
+                a: 'Não é obrigatório. Como visitante, saldo, favoritos e apostas ficam salvos só neste navegador. Se criar uma conta (quando o ambiente de contas estiver ativo), carteira, histórico de rodadas e apostas ficam sincronizados no servidor.',
             },
             {
                 q: 'Os dados de futebol são reais?',
@@ -188,7 +188,7 @@ export default {
     },
     about: {
         title: 'Sobre a 123bet',
-        intro: 'A 123bet é um simulador de cassino e de apostas esportivas. Tudo funciona com 123 Coins, créditos fictícios sem valor monetário: não há depósitos, saques, prêmios em dinheiro nem conta de usuário.',
+        intro: 'A 123bet é um simulador de cassino e de apostas esportivas. Tudo funciona com 123 Coins, créditos fictícios sem valor monetário: não há depósitos, saques em dinheiro real nem conversão em moeda.',
         whatTitle: 'O que você encontra aqui',
         what: [
             'Seis jogos Originals (Crash, Plinko, Mines, Dino Run, Dice e Limbo), com resultados verificáveis por semente.',
@@ -208,7 +208,7 @@ export default {
     },
     privacy: {
         title: 'Privacidade',
-        intro: 'A 123bet não tem cadastro, login nem conta. Não usamos cookies de rastreamento nem ferramentas de análise ou publicidade de terceiros (como Google Tag Manager, Google Analytics ou Vercel Analytics).',
+        intro: 'Não usamos cookies de rastreamento nem ferramentas de análise ou publicidade de terceiros (como Google Tag Manager, Google Analytics ou Vercel Analytics). Para visitantes sem conta, os dados abaixo ficam apenas no navegador; para contas autenticadas, consulte a seção de privacidade da conta acima.',
         storageTitle: 'O que fica salvo no seu navegador',
         storageIntro: 'Usamos o armazenamento local (localStorage) deste navegador. Esses dados não são enviados para nós.',
         columns: { key: 'Chave', purpose: 'Para que serve' },

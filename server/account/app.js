@@ -634,9 +634,9 @@ const adminRoutes = {
         auth: 'staff',
         run: async () => {
             const { catalogStatus } = await import('../casino/admin.js')
-            const { createCasinoService, loadCatalog } = await import('../casino/service.js')
-            const catalog = loadCatalog()
-            return catalogStatus(createCasinoService({ catalog }), catalog)
+            const { defaultCasinoRuntime } = await import('../casino/http.js')
+            const { catalog, service } = await defaultCasinoRuntime()
+            return catalogStatus(service, catalog)
         },
     },
     'GET cron/maintenance': {

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { t } from '../i18n'
 import './MobileBetSheet.css'
 
 const MOBILE_QUERY = '(max-width: 768px), (max-width: 932px) and (orientation: landscape) and (hover: none)'
@@ -84,7 +85,7 @@ function MobileBetSheet({ title, children, className = '', collapseOn = false })
             <button
                 type="button"
                 className="mobile-bet-sheet__backdrop"
-                aria-label="Collapse bet controls"
+                aria-label={t('common.collapseBetControls')}
                 onClick={() => setExpanded(false)}
             />
             <button
