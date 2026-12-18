@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Building2, Dices, Menu, Star } from 'lucide-react'
+import { Building2, Contrast, Dices, Menu, Star } from 'lucide-react'
 import { Logo } from '../brand/Brand'
 import { HeaderAccount } from '../account/components'
 import { gameFromPath } from '../games'
@@ -10,7 +10,7 @@ import SearchBox from './SearchBox'
 
 const CASINO_PATHS = ['/cassino', '/favoritos', '/recentes']
 
-function Header({ menuOpen, menuButtonRef, onMenuClick }) {
+function Header({ menuOpen, menuButtonRef, onMenuClick, sportsContrast, onContrastChange }) {
     const { pathname } = useLocation()
     const game = gameFromPath(pathname)
     const favorites = useFavoriteGames()
@@ -46,9 +46,22 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
                 </Link>
             </nav>
             <div className="app-header__search">
-                <SearchBox />
+                <SearchBox placeholder={sportsContrast !== undefined ? t('common.search') : undefined} />
             </div>
             <div className="app-header__actions">
+                {sportsContrast !== undefined && (
+                    <button
+                        type="button"
+                        className="icon-button sports-contrast"
+                        title={t('sports.contrastHint')}
+                        aria-label={t('sports.contrast')}
+                        aria-pressed={sportsContrast}
+                        onClick={() => onContrastChange(!sportsContrast)}
+                    >
+                        <Contrast size={18} aria-hidden="true" />
+                        <span>{t('sports.contrast')}</span>
+                    </button>
+                )}
                 {game ? (
                     <button
                         type="button"

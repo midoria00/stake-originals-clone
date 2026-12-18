@@ -369,9 +369,9 @@ function BalanceMenu() {
                 <span className="account-balance__label">{t('account.gameBalance')}</span>
                 <strong>{amount}</strong>
             </button>
-            <Link className="button button--primary button--small account-balance__deposit" to="/conta/adicionar-creditos" onClick={close}>
+            <Link className="button button--primary button--small account-balance__deposit" to="/conta/adicionar-creditos" onClick={close} aria-label={t('account.menu.addCredits')}>
                 <Wallet size={16} aria-hidden="true" />
-                {t('account.menu.addCredits')}
+                <span>{t('account.menu.addCredits')}</span>
             </Link>
             {open && (
                 <div className="account-menu__panel account-menu__panel--wallet" role="dialog" aria-label={t('account.wallet.title')}>

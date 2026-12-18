@@ -181,3 +181,180 @@
         font-size: 14px;
     }
 }
+
+/* The signed-in view uses the provider's own navigation directly below the header. */
+[data-sports-view] .sp-live-inner {
+    padding: 0;
+}
+
+[data-sports-view] .sp-api-stage {
+    border: 0;
+    border-radius: 0;
+}
+
+[data-sports-view] .app-sidebar.is-collapsed .nav-menu {
+    padding-inline: 8px;
+}
+
+/* One adjustment for the whole embedded surface. Calibrated against #05221f
+   text on both #172028 odds and #16c3b2 controls in the dark provider theme. */
+[data-sports-view="contrast"] .sp-api-stage iframe {
+    filter: saturate(6.57) hue-rotate(-167.35deg) contrast(1.787)
+        brightness(2.949) hue-rotate(176.54deg) saturate(1.884);
+}
+
+[data-sports-view] .app-header {
+    container-type: inline-size;
+}
+
+[data-sports-view] .app-header__tabs {
+    align-self: center;
+    height: 42px;
+    gap: 3px;
+    padding: 3px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 13px;
+}
+
+[data-sports-view] .app-header__tabs a {
+    padding-inline: 13px;
+    border-radius: 9px;
+}
+
+[data-sports-view] .app-header__tabs a:hover {
+    background: var(--surface-2);
+}
+
+[data-sports-view] .app-header__tabs a.is-active {
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+[data-sports-view] .app-header__tabs a.is-active::after {
+    content: none;
+}
+
+[data-sports-view] .app-header__search {
+    margin-inline: auto;
+    max-width: 440px;
+}
+
+[data-sports-view] .search-box__list {
+    left: 50%;
+    min-width: 300px;
+    transform: translateX(-50%);
+}
+
+[data-sports-view] .search-box input:not(:focus) {
+    border-color: var(--border-subtle);
+}
+
+[data-sports-view] .app-header__desktop {
+    margin-right: 4px;
+}
+
+[data-sports-view] .account-balance {
+    border-color: var(--border-subtle);
+}
+
+[data-sports-view] .account-balance__label {
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.sports-contrast {
+    display: inline-flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 12px;
+    width: auto;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+    font: 650 13px var(--font-family);
+    white-space: nowrap;
+}
+
+.sports-contrast[aria-pressed="true"] {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-color: var(--primary);
+}
+
+@container (max-width: 1190px) {
+    .sports-contrast {
+        width: 40px;
+        padding: 0;
+    }
+
+    .sports-contrast span {
+        display: none;
+    }
+
+    [data-sports-view] .app-header__tabs a {
+        padding-inline: 8px;
+    }
+}
+
+@container (max-width: 975px) {
+    [data-sports-view] .app-header__tabs svg,
+    [data-sports-view] .app-header__desktop {
+        display: none;
+    }
+
+    [data-sports-view] .app-header__search {
+        min-width: 0;
+    }
+
+    [data-sports-view] .app-header__tabs a {
+        padding-inline: 6px;
+        font-size: 13px;
+    }
+}
+
+@container (min-width: 735px) and (max-width: 975px) {
+    [data-sports-view] .brand-logo__word {
+        display: none;
+    }
+}
+
+@container (min-width: 735px) and (max-width: 845px) {
+    [data-sports-view] .app-header__logo {
+        display: none;
+    }
+
+    [data-sports-view] .account-balance__deposit svg {
+        display: none;
+    }
+}
+
+@container (max-width: 575px) {
+    [data-sports-view] .app-header__actions {
+        gap: 5px;
+    }
+
+    [data-sports-view] .account-balance__trigger {
+        padding-inline: 3px;
+    }
+}
+
+@container (max-width: 365px) {
+    [data-sports-view] .app-header__logo {
+        display: none;
+    }
+}
+
+@container (max-width: 340px) {
+    [data-sports-view] .account-balance__deposit span {
+        display: none;
+    }
+
+    [data-sports-view] .app-header .account-balance__deposit svg {
+        display: block;
+    }
+
+    [data-sports-view] .app-header .account-balance__deposit {
+        width: 36px;
+        padding: 0;
+    }
+}

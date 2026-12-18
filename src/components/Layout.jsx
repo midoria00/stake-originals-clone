@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../account/AuthContext'
 import { Gift, X } from 'lucide-react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, matchPath, useLocation } from 'react-router-dom'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
 import { recordRecentGame, useStoredState } from '../lib/storage'
@@ -88,10 +88,15 @@ function PromoTopBar() {
 
 function Layout() {
     const { pathname } = useLocation()
-    const [collapsed, setCollapsed] = useStoredState('123bet_sidebar_collapsed_v1', false, isBoolean)
+    const standardSidebar = useStoredState('123bet_sidebar_collapsed_v1', false, isBoolean)
+    const sportsSidebar = useStoredState('snp_sports_sidebar_collapsed_v1', true, isBoolean)
+    const [highContrast, setHighContrast] = useStoredState('snp_sports_high_contrast_v1', true, isBoolean)
     const [menuOpen, setMenuOpen] = useState(null)
     const { isAuthenticated, refresh } = useAuth()
-    const isPlayer = pathname === '/sports' || pathname.startsWith('/cassino/jogo/')
+    const isSports = Boolean(matchPath('/sports', pathname))
+    const isPlayer = isSports || Boolean(matchPath('/cassino/jogo/:id', pathname))
+    const sportsView = isSports && isAuthenticated
+    const [collapsed, setCollapsed] = sportsView ? sportsSidebar : standardSidebar
     const previousPlayer = useRef(null)
     const menuButtonRef = useRef(null)
     const closeMenu = useCallback(() => setMenuOpen((open) => open === null ? null : false), [])
@@ -104,10 +109,19 @@ function Layout() {
     return (
         <>
             <a className="skip-link" href="#main">{t('nav.skipToContent')}</a>
-            <div className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}>
+            <div
+                className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}
+                data-sports-view={sportsView ? (highContrast ? 'contrast' : 'standard') : undefined}
+            >
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
                 <div className="app-main-wrapper">
-                    <Header menuOpen={Boolean(menuOpen)} menuButtonRef={menuButtonRef} onMenuClick={() => setMenuOpen(true)} />
+                    <Header
+                        menuOpen={Boolean(menuOpen)}
+                        menuButtonRef={menuButtonRef}
+                        onMenuClick={() => setMenuOpen(true)}
+                        sportsContrast={sportsView ? highContrast : undefined}
+                        onContrastChange={setHighContrast}
+                    />
                     {!isPlayer && <PromoTopBar />}
                     <SessionExpiredNotice />
                     <main id="main" className="main-content" tabIndex={-1}>

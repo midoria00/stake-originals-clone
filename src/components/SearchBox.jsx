@@ -6,7 +6,7 @@ import { getProvider } from '../../server/casino/providers.js'
 import { fetchGames } from '../casino/api'
 import { GameArt, gameHref } from '../casino/components.jsx'
 
-export default function SearchBox({ onDone, autoFocus = false }) {
+export default function SearchBox({ onDone, autoFocus = false, placeholder }) {
     const navigate = useNavigate()
     const [text, setText] = useState('')
     const [open, setOpen] = useState(false)
@@ -82,7 +82,7 @@ export default function SearchBox({ onDone, autoFocus = false }) {
                 aria-controls={listId}
                 aria-activedescendant={expanded ? `${listId}-${activeIndex}` : undefined}
                 aria-autocomplete="list"
-                placeholder={t('common.searchPlaceholder')}
+                placeholder={placeholder ?? t('common.searchPlaceholder')}
                 value={text}
                 autoFocus={autoFocus}
                 maxLength={60}

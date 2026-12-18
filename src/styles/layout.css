@@ -1135,7 +1135,7 @@
     }
 }
 
-@media (max-width: 500px) {
+@media (max-width: 550px) {
     .app-header:has(.account-balance) .brand-logo__word {
         display: none;
     }
