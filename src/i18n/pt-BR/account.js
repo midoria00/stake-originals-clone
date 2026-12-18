@@ -4,6 +4,7 @@ export default {
     signUp: 'Criar conta',
     signOut: 'Sair',
     profile: 'Perfil',
+    profileId: 'ID: {id}',
     openProfileMenu: 'Abrir menu do perfil de {username}',
     loading: 'Carregando…',
     disabledTitle: 'Contas indisponíveis neste ambiente',

@@ -147,12 +147,10 @@
     white-space: nowrap;
 }
 
-.account-menu__head span {
-    overflow: hidden;
+.account-menu__id {
     color: var(--text-muted);
     font-size: var(--font-size-sm);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .account-menu__balances {

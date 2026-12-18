@@ -329,7 +329,7 @@ function ProfileMenu() {
                         <Avatar name={username} size={44} />
                         <div>
                             <strong>@{username}</strong>
-                            <span>{maskEmail(me.user.email)}</span>
+                            <span className="account-menu__id">{t('account.profileId', { id: me.user.id })}</span>
                         </div>
                     </div>
                     <dl className="account-menu__balances">
