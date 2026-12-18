@@ -3,9 +3,10 @@
 project_id = "iijjfakamstitnputdqg"
 
 [auth]
-# Preview of the accounts branch until production is authorized.
-site_url = "https://stake-originals-clone-git-fea-e54b22-patricks-projects-a81f4b64.vercel.app"
+site_url = "https://sortenoplay.com"
 additional_redirect_urls = [
+    "https://sortenoplay.com/conta/confirmar",
+    "https://sortenoplay.com/conta/redefinir-senha",
     "https://stake-originals-clone-*-patricks-projects-a81f4b64.vercel.app/**",
     "http://localhost:4174/**",
     "http://localhost:5173/**",
