@@ -855,7 +855,7 @@
     color: var(--text-primary);
 }
 
-/* ----- institutional footer & trust bar ----- */
+/* ----- institutional footer ----- */
 .site-footer {
     margin-top: var(--space-10);
     border-top: 1px solid var(--border-subtle);
@@ -869,58 +869,6 @@
     max-width: var(--content-max);
     margin: 0 auto;
     padding: var(--space-6) var(--space-6) var(--space-8);
-}
-
-.trust-bar {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, var(--surface-1) 0%, #0e141d 100%);
-}
-
-.trust-bar__item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.trust-bar__icon {
-    display: inline-grid;
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    place-items: center;
-    border-radius: var(--radius-md);
-    background: var(--primary-soft);
-    color: var(--primary);
-}
-
-.trust-bar__icon--gold {
-    background: var(--gold-soft);
-    color: var(--gold);
-}
-
-.trust-bar__icon--cyan {
-    background: var(--cyan-soft);
-    color: var(--cyan);
-}
-
-.trust-bar__item strong {
-    display: block;
-    color: var(--text-primary);
-    font-size: var(--font-size-sm);
-    font-weight: 800;
-}
-
-.trust-bar__item span {
-    display: block;
-    color: var(--text-muted);
-    font-size: 12px;
-    line-height: 1.35;
 }
 
 .site-footer__grid {
@@ -1091,10 +1039,6 @@
         display: none;
     }
 
-    .trust-bar {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .site-footer__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1133,7 +1077,6 @@
         font-size: 12px;
     }
 
-    .trust-bar,
     .site-footer__grid {
         grid-template-columns: 1fr;
     }

@@ -1,14 +1,7 @@
-import { ArrowUp, Gift, Headphones, ShieldCheck, Smartphone, Zap } from 'lucide-react'
+import { ArrowUp, Headphones } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../brand/Brand'
 import { t } from '../i18n'
-
-const TRUST_ITEMS = [
-    { Icon: Zap, titleKey: 'home.trust.apiTitle', bodyKey: 'home.trust.apiBody', tone: 'emerald' },
-    { Icon: ShieldCheck, titleKey: 'home.trust.securityTitle', bodyKey: 'home.trust.securityBody', tone: 'gold' },
-    { Icon: Gift, titleKey: 'home.trust.rewardsTitle', bodyKey: 'home.trust.rewardsBody', tone: 'emerald' },
-    { Icon: Smartphone, titleKey: 'home.trust.mobileTitle', bodyKey: 'home.trust.mobileBody', tone: 'cyan' },
-]
 
 const FOOTER_PROVIDERS = [
     { id: 'pg-soft', name: 'PG Soft' },
@@ -39,20 +32,6 @@ export default function SiteFooter() {
     return (
         <footer className="site-footer">
             <div className="site-footer__inner">
-                <section className="trust-bar" aria-label={t('home.trust.label')}>
-                    {TRUST_ITEMS.map((item) => (
-                        <div key={item.titleKey} className="trust-bar__item">
-                            <span className={`trust-bar__icon trust-bar__icon--${item.tone}`} aria-hidden="true">
-                                <item.Icon size={18} />
-                            </span>
-                            <div>
-                                <strong>{t(item.titleKey)}</strong>
-                                <span>{t(item.bodyKey)}</span>
-                            </div>
-                        </div>
-                    ))}
-                </section>
-
                 <div className="site-footer__grid">
                     <div className="site-footer__brand">
                         <Link to="/" className="site-footer__logo" aria-label={`${t('common.brand')}, ${t('nav.home')}`}>

@@ -114,17 +114,6 @@ export default {
         body: 'Odds em tempo real para futebol, basquete, tênis, vôlei e muito mais com integração direta via API.',
         cta: 'Abrir Sportsbook ao Vivo',
     },
-    trust: {
-        label: 'Diferenciais da plataforma',
-        apiTitle: 'API Oficial Ao Vivo',
-        apiBody: '552 jogos e Sportsbook conectados diretamente',
-        securityTitle: 'Segurança & LGPD',
-        securityBody: 'Sessão protegida, auditoria e controle total dos dados',
-        rewardsTitle: 'Cashback & Cupons',
-        rewardsBody: 'Resgate códigos promocionais e acompanhe bônus',
-        mobileTitle: 'Rápido no Celular',
-        mobileBody: 'Navegação fluida em qualquer tela',
-    },
     footer: {
         tagline: 'A Sorte no Play reúne mais de 550 jogos de cassino de 18 provedores via API e esportes ao vivo em uma experiência rápida, transparente e segura.',
         colPlatform: 'Plataforma',
