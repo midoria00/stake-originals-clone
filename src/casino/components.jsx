@@ -41,16 +41,22 @@ export function ProviderGrid({ providers, rows }) {
     )
 }
 
-const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase()
+const initials = (name) => {
+    const words = String(name).replace(/[()[\]{}.,:;!?/\\-]+/g, ' ').trim().split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w))
+    if (words.length >= 2) return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+    const single = words[0] ?? 'SP'
+    return single.slice(0, 2).toUpperCase()
+}
 
-// Cards without an authorized cover get a tinted panel with the initials: clearly a placeholder,
-// never a picture presented as the game's art. The tint only separates providers at a glance.
-const PROVIDER_HUES = { 'pg-soft': 16, 'pragmatic-play': 38, 'hacksaw-gaming': 196, bgaming: 268, 'booming-games': 330, habanero: 148, 'tada-gaming': 52, '123bet': 210 }
-const providerHue = (provider) => PROVIDER_HUES[provider] ?? [...provider].reduce((hue, char) => (hue * 31 + char.charCodeAt(0)) % 360, 7)
+// Cards without an authorized cover get a quiet architectural Esmeralda tile with clean monogram,
+// harmonizing across providers without visual chaos.
+const PROVIDER_HUES = { 'pg-soft': 158, 'pragmatic-play': 38, 'hacksaw-gaming': 194, bgaming: 162, 'booming-games': 42, habanero: 152, 'tada-gaming': 44, '123bet': 158 }
+const providerHue = (provider) => PROVIDER_HUES[provider] ?? 160 + ([...provider].reduce((hue, char) => (hue * 31 + char.charCodeAt(0)) % 40, 0))
 
 function ArtFallback({ game }) {
     return (
         <span className="catalog-art-fallback" style={{ '--art-hue': providerHue(game.provider) }} data-art="fallback" aria-hidden="true">
+            <span className="catalog-art-fallback__clover" />
             <span className="catalog-art-fallback__initials">{initials(game.name)}</span>
         </span>
     )
@@ -59,9 +65,9 @@ function ArtFallback({ game }) {
 // Authorized cover (AVIF/WebP when offered), lazy and with a fixed box so nothing shifts while it
 // loads; a broken or missing file falls back to the placeholder.
 export function GameArt({ game, eager = false }) {
-    const [failed, setFailed] = useState(false)
     const image = game.image
-    if (!image?.src || failed) return <ArtFallback game={game} />
+    const [failedSrc, setFailedSrc] = useState(null)
+    if (!image?.src || failedSrc === image.src) return <ArtFallback game={game} />
     return (
         <picture data-art="cover">
             {image.avif && <source srcSet={image.avif} type="image/avif" />}
@@ -74,7 +80,7 @@ export function GameArt({ game, eager = false }) {
                 loading={eager ? 'eager' : 'lazy'}
                 decoding="async"
                 fetchpriority={eager ? 'high' : undefined}
-                onError={() => setFailed(true)}
+                onError={() => setFailedSrc(image.src)}
             />
         </picture>
     )
@@ -89,7 +95,7 @@ export const favoriteId = (game) => (game.provider === '123bet' && game.demo.mod
 
 // Memoized poster 3:4 full-bleed card: artwork fills the frame cleanly, with a subtle bottom
 // gradient for title/provider and a hover play CTA so nothing clutters the game cover.
-export const CatalogGameCard = memo(function CatalogGameCard({ game, favorite, onToggleFavorite, meta, hot = false }) {
+export const CatalogGameCard = memo(function CatalogGameCard({ game, favorite, onToggleFavorite, meta }) {
     const providerName = getProvider(game.provider)?.name ?? game.provider
     const unavailable = game.availability === 'unavailable'
     return (
@@ -109,12 +115,6 @@ export const CatalogGameCard = memo(function CatalogGameCard({ game, favorite, o
                     </span>
                 </span>
             </Link>
-            {hot && !unavailable && (
-                <span className="catalog-card__hot" aria-hidden="true">
-                    <Flame size={11} fill="currentColor" />
-                    <span>{t('home.hotBadge')}</span>
-                </span>
-            )}
             {unavailable && <span className="catalog-card__badge is-muted">{t('casino.unavailableBadge')}</span>}
             <button
                 type="button"
@@ -142,7 +142,7 @@ function CardSkeleton() {
 }
 
 // Horizontal poster carousel row with native scroll-snap, prev/next arrows, count, and "see all".
-export function GameCarouselRow({ id, icon: Icon, iconTone = 'emerald', title, hint, list, seeAllTo, totalOverride, hot = false }) {
+export function GameCarouselRow({ id, icon: Icon, iconTone = 'emerald', title, hint, list, seeAllTo, totalOverride }) {
     const favorites = useFavoriteGames()
     const favoriteIds = useMemo(() => new Set(favorites.ids), [favorites.ids])
     const trackRef = useRef(null)
@@ -244,7 +244,6 @@ export function GameCarouselRow({ id, icon: Icon, iconTone = 'emerald', title, h
                             game={game}
                             favorite={favoriteIds.has(favoriteId(game))}
                             onToggleFavorite={favorites.toggle}
-                            hot={hot}
                         />
                     </div>
                 ))}

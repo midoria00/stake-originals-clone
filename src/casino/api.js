@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { reportUnauthenticated } from '../account/api'
 import { t } from '../i18n'
 
 // Browser side of the casino catalog: only our own /api/casino endpoints; no provider is called directly.
@@ -28,8 +29,15 @@ export async function fetchGames(params, signal) {
     if (!Array.isArray(data.items)) throw new Error(t('casino.loadError'))
     return data
 }
-export const fetchLaunch = (id, signal) => requestJson(`/api/casino/launch?${query({ game: id })}`, signal)
-export const fetchSportsbookLaunch = (signal) => requestJson('/api/casino/sportsbook', signal)
+async function requestLaunch(url, signal) {
+    const launch = await requestJson(url, signal)
+    // Launch endpoints report an expired session in a successful JSON response.
+    if (!signal?.aborted && launch.reason === 'sign_in_required') reportUnauthenticated()
+    return launch
+}
+
+export const fetchLaunch = (id, signal) => requestLaunch(`/api/casino/launch?${query({ game: id })}`, signal)
+export const fetchSportsbookLaunch = (signal) => requestLaunch('/api/casino/sportsbook', signal)
 export const fetchDemos = (signal) => requestJson('/api/casino/demos', signal)
 export const openProviderDemoSession = (provider, game, signal) => requestJson(`/api/casino/demo-session?${query({ provider, game })}`, signal, 'POST')
 export const playDemoRound = (id, signal) => requestJson(`/api/casino/round?${query({ game: id })}`, signal, 'POST')
@@ -74,7 +82,7 @@ export function useGameList({ skip = false, ...params }) {
         pendingRef.current = cursor
         setState((previous) => ({ ...(reset ? { items: [], total: null } : previous), nextCursor: cursor, loading: true, error: null }))
         try {
-            const data = await fetchGames({ ...JSON.parse(key), cursor, limit: PAGE }, controller.signal)
+            const data = await fetchGames({ cursor, limit: PAGE, ...JSON.parse(key) }, controller.signal)
             setState((previous) => ({
                 items: reset ? data.items : [...previous.items, ...data.items],
                 total: data.total,

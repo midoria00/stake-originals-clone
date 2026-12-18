@@ -1,36 +1,21 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
     Building2,
+    ChevronRight,
     Clock,
-    Flame,
-    Gift,
+    Dices,
     Headphones,
+    History,
     House,
     Info,
-    LayoutGrid,
     Lock,
-    Percent,
-    Settings,
-    Sparkles,
+    ShieldCheck,
+    ShieldPlus,
     Star,
-    Ticket,
     Wallet,
-    Zap,
 } from 'lucide-react'
 import { FootballIcon } from './icons'
 import { t } from '../i18n'
-
-const TOP_GAMES = [
-    { id: 'pg-soft:gc:fortune-tiger', name: 'Fortune Tiger', Icon: Flame },
-    { id: 'spribe:gc:aviator', name: 'Aviator', Icon: Zap },
-    { id: 'pg-soft:gc:fortune-rabbit', name: 'Fortune Rabbit', Icon: Sparkles },
-    { id: 'pg-soft:gc:fortune-ox', name: 'Fortune Ox', Icon: Flame },
-    { id: 'pg-soft:gc:fortune-dragon', name: 'Fortune Dragon', Icon: Sparkles },
-    { id: 'pragmatic-play:gc:vs20olympgate', name: 'Gates of Olympus', Icon: Zap },
-    { id: 'pragmatic-play:gc:vs20fruitsw', name: 'Sweet Bonanza', Icon: Sparkles },
-    { id: 'spribe:gc:mines', name: 'Mines', Icon: Zap },
-    { id: 'smartsoft-gaming:gc:jetx', name: 'JetX', Icon: Flame },
-]
 
 const SIDEBAR_PROVIDERS = [
     { id: 'pg-soft', name: 'PG Soft' },
@@ -46,17 +31,17 @@ const SIDEBAR_PROVIDERS = [
 const SECTIONS = [
     {
         id: 'main',
+        titleKey: 'nav.explore',
         items: [
             { to: '/', key: 'nav.home', Icon: House, end: true },
+            { to: '/cassino', key: 'nav.casino', Icon: Dices, end: true },
             { to: '/sports', key: 'nav.sports', Icon: FootballIcon },
-            { to: '/minhas-apostas', key: 'nav.myBets', Icon: Ticket },
         ],
     },
     {
         id: 'casino',
-        titleKey: 'nav.casino',
+        titleKey: 'nav.collection',
         items: [
-            { to: '/cassino', key: 'nav.allGames', Icon: LayoutGrid, end: true },
             { to: '/cassino/provedores', key: 'nav.providers', Icon: Building2 },
             { to: '/favoritos', key: 'nav.favorites', Icon: Star },
             { to: '/recentes', key: 'nav.recent', Icon: Clock },
@@ -67,9 +52,9 @@ const SECTIONS = [
         titleKey: 'nav.account',
         items: [
             { to: '/conta/carteira', key: 'nav.wallet', Icon: Wallet },
-            { to: '/conta/cupons', key: 'account.menu.coupons', Icon: Gift },
-            { to: '/conta/cashback', key: 'account.menu.cashback', Icon: Percent },
-            { to: '/configuracoes', key: 'nav.settings', Icon: Settings },
+            { to: '/conta/historico', key: 'nav.history', Icon: History },
+            { to: '/conta/jogo-responsavel', key: 'nav.responsibleGaming', Icon: ShieldPlus },
+            { to: '/conta/seguranca', key: 'account.menu.security', Icon: ShieldCheck },
         ],
     },
     {
@@ -113,49 +98,32 @@ export default function NavMenu({ collapsed = false, onNavigate }) {
 
             {!collapsed && (
                 <div className="nav-menu__section">
-                    <h3 className="nav-menu__title">{t('nav.topGames')}</h3>
-                    {TOP_GAMES.map((game) => {
-                        const to = `/cassino/jogo/${encodeURIComponent(game.id)}`
-                        const active = pathname === to
-                        return (
-                            <Link
-                                key={game.id}
-                                to={to}
-                                className={`nav-menu__item nav-menu__item--game${active ? ' is-active' : ''}`}
-                                aria-current={active ? 'page' : undefined}
-                                onClick={onNavigate}
-                            >
-                                <game.Icon size={15} aria-hidden="true" />
-                                <span>{game.name}</span>
-                            </Link>
-                        )
-                    })}
-                </div>
-            )}
-
-            {!collapsed && (
-                <div className="nav-menu__section">
                     <div className="nav-menu__head-row">
-                        <h3 className="nav-menu__title">{t('nav.topProviders')}</h3>
-                        <Link to="/cassino/provedores" className="nav-menu__more" onClick={onNavigate}>{t('nav.seeAllProviders')}</Link>
+                        <h3 id="nav-providers-heading" className="nav-menu__title">{t('nav.topProviders')}</h3>
+                        <Link to="/cassino/provedores" className="nav-menu__more" onClick={onNavigate}>
+                            <span>{t('nav.seeAllProviders')}</span>
+                            <ChevronRight size={13} aria-hidden="true" />
+                        </Link>
                     </div>
-                    <div className="nav-providers-grid">
+                    <ul className="nav-providers-grid" aria-labelledby="nav-providers-heading">
                         {SIDEBAR_PROVIDERS.map((provider) => {
                             const to = `/cassino/provedores/${provider.id}`
                             const active = pathname === to
                             return (
-                                <Link
-                                    key={provider.id}
-                                    to={to}
-                                    className={`nav-provider-chip${active ? ' is-active' : ''}`}
-                                    aria-current={active ? 'page' : undefined}
-                                    onClick={onNavigate}
-                                >
-                                    {provider.name}
-                                </Link>
+                                <li key={provider.id}>
+                                    <Link
+                                        to={to}
+                                        className={`nav-provider-chip${active ? ' is-active' : ''}`}
+                                        aria-current={active ? 'page' : undefined}
+                                        onClick={onNavigate}
+                                    >
+                                        <span className="nav-provider-chip__dot" aria-hidden="true" />
+                                        <span className="nav-provider-chip__name">{provider.name}</span>
+                                    </Link>
+                                </li>
                             )
                         })}
-                    </div>
+                    </ul>
                 </div>
             )}
         </nav>

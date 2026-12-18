@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { PROVIDERS } from '../../server/casino/providers.js'
 import { useProviderStatuses } from '../casino/api'
-import { ProviderGrid, TotalsLine } from '../casino/components'
+import { ProviderGrid } from '../casino/components'
 import Page, { Chips, EmptyState } from '../components/Page'
 import { t } from '../i18n'
 
@@ -37,7 +37,6 @@ export default function ProvidersPage() {
             subtitle={t('casino.providersSubtitle')}
             actions={<Link className="button button--ghost button--small" to="/cassino">{t('casino.allGamesTitle')}</Link>}
         >
-            <TotalsLine state={statuses} />
             <div className="catalog-filters">
                 <label className="field field--wide">
                     {t('casino.searchProviders')}

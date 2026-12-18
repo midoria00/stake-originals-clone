@@ -1,23 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Clock, Star } from 'lucide-react'
+import { ArrowRight, Search } from 'lucide-react'
 import { CATEGORIES } from '../../server/casino/categories.js'
 import { CENTRAL_PROVIDERS, PROVIDERS } from '../../server/casino/providers.js'
 import { useGameList, useProviderStatuses } from '../casino/api'
 import { CatalogGrid, ProviderGrid } from '../casino/components'
-import Page, { Chips, EmptyState } from '../components/Page'
+import CasinoBannerArt from '../casino/CasinoBannerArt'
+import Page from '../components/Page'
 import { t } from '../i18n'
-import { useFavoriteGames, useRecentGames } from '../lib/storage'
+import { formatNumber } from '../i18n/format'
 
 const SORTS = ['featured', 'az', 'recent']
-const SCOPES = ['favoritos', 'recentes']
 const LEGACY_CATEGORIES = ['slots', 'crash']
 const PROVIDER_IDS = new Set([...PROVIDERS, ...CENTRAL_PROVIDERS].map((provider) => provider.id))
 
 export default function CasinoPage() {
     const [params, setParams] = useSearchParams()
     const filter = params.get('filtro')
-    const scope = SCOPES.includes(filter) ? filter : 'all'
     const categoryParam = params.get('categoria') ?? (LEGACY_CATEGORIES.includes(filter) ? filter : '')
     const category = CATEGORIES.includes(categoryParam) ? categoryParam : ''
     const provider = PROVIDER_IDS.has(params.get('provedor')) ? params.get('provedor') : ''
@@ -25,16 +24,7 @@ export default function CasinoPage() {
     const playable = params.get('jogaveis') === '1' ? '1' : ''
     const q = (params.get('q') ?? '').slice(0, 60)
     const [text, setText] = useState(q)
-    const favorites = useFavoriteGames()
-    const recent = useRecentGames()
-    const favoriteCatalogIds = favorites.ids.filter((id) => id.includes(':'))
-    const recentCatalogIds = recent.items.map((item) => item.id).filter((id) => id.includes(':'))
-    const activeCatalogIds = scope === 'favoritos' ? favoriteCatalogIds : recentCatalogIds
-    const isEmptySaved = scope !== 'all' && activeCatalogIds.length === 0
-    const gamesList = useGameList({
-        q, provider, category, sort, playable,
-        ...(scope !== 'all' && { ids: activeCatalogIds.join(','), skip: isEmptySaved }),
-    })
+    const gamesList = useGameList({ q, provider, category, sort, playable })
 
     const update = useCallback((changes) => setParams((current) => {
         const next = new URLSearchParams(current)
@@ -67,30 +57,47 @@ export default function CasinoPage() {
     const topProviders = [...allProviders]
         .sort((a, b) => Number(b.status.executable) - Number(a.status.executable) || (a.order ?? 999) - (b.order ?? 999))
         .slice(0, 6)
+    const totalGames = statuses.data?.totals?.executableGames ?? 0
+    const activeStudios = statuses.data?.totals?.executable ?? 0
+
+    const focusSearch = () => {
+        const field = document.getElementById('buscar-jogo')
+        if (!field) return
+        field.focus({ preventScroll: true })
+        field.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
+    }
 
     return (
-        <Page
-            title={t('pages.casino.title')}
-            actions={<Link className="button button--ghost button--small" to="/cassino/provedores">{t('nav.providers')}</Link>}
-        >
+        <Page title={t('pages.casino.title')}>
             <section className="section-banner" aria-label={t('casino.lobbyBannerTag')}>
-                <img className="section-banner__bg" src="/images/banners/banner-casino.jpg" alt="" decoding="async" />
                 <div className="section-banner__content">
-                    <h2>{t('casino.lobbyBannerTitle')}</h2>
+                    <div className="section-banner__eyebrow">
+                        <span className="section-banner__eyebrow-dot" aria-hidden="true" />
+                        <span>{t('casino.lobbyBannerTag')}</span>
+                        {activeStudios > 0 && (
+                            <>
+                                <span className="section-banner__eyebrow-sep" aria-hidden="true">·</span>
+                                <span className="section-banner__eyebrow-meta">{t('casino.lobbyBannerStudios', { count: activeStudios, total: formatNumber(activeStudios) })}</span>
+                            </>
+                        )}
+                    </div>
+                    <h2>{totalGames > 0 ? t('casino.lobbyBannerTitleCount', { count: totalGames, total: formatNumber(totalGames) }) : t('casino.lobbyBannerTitle')}</h2>
                     <p>{t('casino.lobbyBannerBody')}</p>
-                    <a className="button button--primary button--small" href="#buscar-jogo">{t('casino.lobbyBannerCta')}</a>
+                    <div className="section-banner__actions">
+                        <button type="button" className="button button--primary button--small" onClick={focusSearch}>
+                            <Search size={15} aria-hidden="true" />
+                            <span>{t('casino.lobbyBannerCta')}</span>
+                        </button>
+                        <Link className="button button--ghost button--small" to="/cassino/provedores">
+                            <span>{t('casino.lobbyBannerProvidersCta')}</span>
+                            <ArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                    </div>
+                </div>
+                <div className="section-banner__visual" aria-hidden="true">
+                    <CasinoBannerArt />
                 </div>
             </section>
-            <Chips
-                label={t('pages.casino.filterLabel')}
-                value={scope}
-                onChange={(value) => update({ filtro: value === 'all' ? '' : value })}
-                options={[
-                    { value: 'all', label: t('pages.casino.all') },
-                    { value: 'favoritos', label: t('pages.casino.favorites'), count: favoriteCatalogIds.length },
-                    { value: 'recentes', label: t('pages.casino.recent'), count: recentCatalogIds.length },
-                ]}
-            />
             <div className="catalog-filters" role="search" aria-label={t('casino.allGamesTitle')}>
                 <label className="field field--wide">
                     {t('casino.search')}
@@ -112,18 +119,13 @@ export default function CasinoPage() {
                 </label>
                 <label className="field">
                     {t('casino.sort')}
-                    <select value={scope === 'all' ? sort || 'featured' : sort} onChange={(event) => update({ ordem: event.target.value })}>
-                        {scope !== 'all' && <option value="">{t('casino.sorts.saved')}</option>}
+                    <select value={sort || 'featured'} onChange={(event) => update({ ordem: event.target.value })}>
                         {SORTS.map((id) => <option key={id} value={id}>{t(`casino.sorts.${id}`)}</option>)}
                     </select>
                 </label>
             </div>
-            {!isEmptySaved && <p className="catalog-summary" aria-live="polite">{gamesList.total !== null ? t('casino.results', { count: gamesList.total }) : '\u00a0'}</p>}
-            {isEmptySaved ? (
-                <EmptyState icon={scope === 'favoritos' ? Star : Clock} text={t(scope === 'favoritos' ? 'pages.casino.emptyFavorites' : 'pages.casino.emptyRecent')} />
-            ) : (
-                <CatalogGrid list={gamesList} emptyText={t('casino.noResults')} />
-            )}
+            <p className="catalog-summary" aria-live="polite">{gamesList.total !== null ? t('casino.results', { count: gamesList.total }) : '\u00a0'}</p>
+            <CatalogGrid list={gamesList} emptyText={t('casino.noResults')} />
             <section className="page-section" aria-labelledby="casino-providers">
                 <div className="page-section__head">
                     <h2 id="casino-providers">{t('nav.providers')}</h2>

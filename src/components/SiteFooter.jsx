@@ -1,4 +1,4 @@
-import { ArrowUp, Headphones } from 'lucide-react'
+import { ArrowUp, Headphones, ShieldPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../brand/Brand'
 import { t } from '../i18n'
@@ -16,16 +16,12 @@ const FOOTER_PROVIDERS = [
     { id: 'ka-gaming', name: 'KA Gaming' },
 ]
 
-function scrollToTop() {
-    const scroller = document.querySelector('.page') ?? document.querySelector('.main-content') ?? window
-    const prefersReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    const behavior = prefersReduced ? 'auto' : 'smooth'
-    if (scroller === window) {
-        window.scrollTo({ top: 0, behavior })
-    } else {
-        scroller.scrollTo({ top: 0, behavior })
-        window.scrollTo({ top: 0, behavior })
-    }
+function scrollToTop(event) {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    const options = { top: 0, behavior }
+    event.currentTarget.closest('.page')?.scrollTo(options)
+    event.currentTarget.closest('.main-content')?.scrollTo(options)
+    window.scrollTo(options)
 }
 
 export default function SiteFooter() {
@@ -43,20 +39,19 @@ export default function SiteFooter() {
                     <div className="site-footer__col">
                         <h3>{t('home.footer.colPlatform')}</h3>
                         <ul>
+                            <li><Link to="/sobre">{t('home.footer.links.about')}</Link></li>
+                            <li><Link to="/como-funciona">{t('nav.howGamesWork')}</Link></li>
                             <li><Link to="/termos">{t('home.footer.links.terms')}</Link></li>
                             <li><Link to="/privacidade">{t('home.footer.links.privacy')}</Link></li>
-                            <li><Link to="/sobre">{t('home.footer.links.about')}</Link></li>
-                            <li><Link to="/cassino">{t('nav.allGames')}</Link></li>
                         </ul>
                     </div>
 
                     <div className="site-footer__col">
                         <h3>{t('home.footer.colGames')}</h3>
                         <ul>
-                            <li><Link to="/cassino/jogo/pg-soft%3Agc%3Afortune-tiger">Fortune Tiger</Link></li>
-                            <li><Link to="/cassino/jogo/spribe%3Agc%3Aaviator">Aviator</Link></li>
-                            <li><Link to="/cassino/jogo/pg-soft%3Agc%3Afortune-rabbit">Fortune Rabbit</Link></li>
-                            <li><Link to="/cassino/jogo/pragmatic-play%3Agc%3Avs20olympgate">Gates of Olympus</Link></li>
+                            <li><Link to="/cassino">{t('nav.allGames')}</Link></li>
+                            <li><Link to="/cassino?categoria=crash">Crash &amp; Instantâneos</Link></li>
+                            <li><Link to="/cassino/provedores">{t('nav.providers')}</Link></li>
                             <li><Link to="/sports">{t('nav.sports')}</Link></li>
                         </ul>
                     </div>
@@ -64,10 +59,15 @@ export default function SiteFooter() {
                     <div className="site-footer__col">
                         <h3>{t('home.footer.colAccount')}</h3>
                         <ul>
-                            <li><Link to="/carteira">{t('home.footer.links.wallet')}</Link></li>
-                            <li><Link to="/conta/cupons">{t('home.footer.links.coupons')}</Link></li>
-                            <li><Link to="/conta/cashback">{t('home.footer.links.cashback')}</Link></li>
+                            <li><Link to="/conta/carteira">{t('home.footer.links.wallet')}</Link></li>
+                            <li><Link to="/conta/historico">{t('nav.history')}</Link></li>
                             <li><Link to="/conta/seguranca">{t('home.footer.links.security')}</Link></li>
+                            <li>
+                                <Link to="/conta/jogo-responsavel">
+                                    <ShieldPlus size={13} aria-hidden="true" style={{ marginRight: 5, verticalAlign: '-2px' }} />
+                                    {t('nav.responsibleGaming')}
+                                </Link>
+                            </li>
                         </ul>
                     </div>
 
@@ -78,8 +78,8 @@ export default function SiteFooter() {
                             {t('home.footer.liveHelp')}
                         </Link>
                         <ul className="site-footer__sublist">
-                            <li><Link to="/configuracoes">{t('home.footer.links.settings')}</Link></li>
-                            <li><Link to="/cassino/provedores">{t('nav.providers')}</Link></li>
+                            <li><Link to="/favoritos">{t('nav.favorites')}</Link></li>
+                            <li><Link to="/recentes">{t('nav.recent')}</Link></li>
                         </ul>
                     </div>
                 </div>

@@ -1,103 +1,21 @@
-export const DEFAULT_PALETTE_ID = '123bet'
-export const PALETTE_STORAGE_KEY = '123bet_theme_v1'
-export const LEGACY_PALETTE_STORAGE_KEY = 'stake_palette_preset'
-
-// Slate surfaces and the mint accent from the clover.
-const brand = {
-    id: '123bet',
+// Fixed Sorte no Play Premium Esmeralda palette tokens (matching src/styles/tokens.css).
+export const BRAND_PALETTE = {
+    id: 'sorte-no-play-esmeralda',
     tokens: {
-        bgApp: '#080f15', bgHeader: '#101a23', bgSidebar: '#101a23', bgMain: '#0a121a',
-        surface1: '#14202b', surface2: '#1b2a37', surface3: '#223544', surfaceHover: '#293e4c',
-        borderSubtle: '#263744', borderDefault: '#394f5f', borderStrong: '#627e90',
-        textPrimary: '#f5f9fc', textSecondary: '#c2d0dc', textMuted: '#a1b5c6', textDisabled: '#8297a9',
-        primary: '#49e5aa', primaryHover: '#7bf1c3', primaryActive: '#30cd95', primarySoft: 'rgba(73, 229, 170, 0.12)', onPrimary: '#042118',
-        cyan: '#38bdf8', cyanSoft: 'rgba(56, 189, 248, 0.14)', heroOverlay: '#06090d', heroAccent: '#79f2c1',
-        accentWarm: '#efc574', accentWarmHover: '#f8d99d', accentOrange: '#ff8a3d',
-        success: '#49e5aa', successSoft: 'rgba(73, 229, 170, 0.12)', danger: '#ff8290', dangerSoft: 'rgba(255, 130, 144, 0.12)',
-        accentBlue: '#3c8dff', accentGreen: '#49e5aa', accentGreenHover: '#30cd95', accentYellow: '#efc574', accentRed: '#ff8290', accentPurple: '#8b7bff',
+        bgApp: '#080d12', bgHeader: '#0e1720', bgSidebar: '#0e1720', bgMain: '#0B1117',
+        surface1: '#14212B', surface2: '#1A2A36', surface3: '#213443', surfaceHover: '#273E4F',
+        borderSubtle: 'rgba(157, 177, 194, 0.14)', borderDefault: 'rgba(157, 177, 194, 0.24)', borderStrong: 'rgba(157, 177, 194, 0.42)',
+        textPrimary: '#F4F7FA', textSecondary: '#C4D2DE', textMuted: '#9DB1C2', textDisabled: '#778B9C',
+        primary: '#35E3A0', primaryHover: '#5CEAB4', primaryActive: '#24C98A', primarySoft: 'rgba(53, 227, 160, 0.12)', onPrimary: '#071A12',
+        cyan: '#48C4F8', cyanSoft: 'rgba(72, 196, 248, 0.14)', heroOverlay: '#060a0f', heroAccent: '#5CEAB4',
+        accentWarm: '#F4C568', accentWarmHover: '#F8D690', accentOrange: '#F49757',
+        success: '#35E3A0', successSoft: 'rgba(53, 227, 160, 0.12)', danger: '#FF7B8A', dangerSoft: 'rgba(255, 123, 138, 0.13)',
+        accentBlue: '#48C4F8', accentGreen: '#35E3A0', accentGreenHover: '#24C98A', accentYellow: '#F4C568', accentRed: '#FF7B8A', accentPurple: '#9A8CFF',
     },
 }
 
-const arcadeBlue = {
-    id: 'arcade-blue',
-    tokens: {
-        bgApp: '#071426', bgHeader: '#09192b', bgSidebar: '#0b1b2e', bgMain: '#10243a',
-        surface1: '#132a43', surface2: '#183451', surface3: '#1e3e5f', surfaceHover: '#234a70',
-        borderSubtle: '#294763', borderDefault: '#335a78', borderStrong: '#43789b',
-        textPrimary: '#f7fbff', textSecondary: '#b7c9d9', textMuted: '#abc4d9', textDisabled: '#526b7d',
-        primary: '#80c6ff', primaryHover: '#a7d8ff', primaryActive: '#6bb0fb', primarySoft: 'rgba(77, 161, 255, 0.12)', onPrimary: '#071928',
-        cyan: '#30d5ff', cyanSoft: 'rgba(48, 213, 255, 0.14)', heroOverlay: '#031029', heroAccent: '#58b9ff',
-        accentWarm: '#ffb21c', accentWarmHover: '#ffc54a', accentOrange: '#ff7a1a',
-        success: '#35d06f', successSoft: 'rgba(53, 208, 111, 0.14)', danger: '#ff98a3', dangerSoft: 'rgba(255, 77, 95, 0.14)',
-        accentBlue: '#2f8cff', accentGreen: '#35d06f', accentGreenHover: '#26ad58', accentYellow: '#ffb21c', accentRed: '#ff4d5f', accentPurple: '#608dff',
-    },
-}
-
-const midnightPurple = {
-    id: 'midnight-purple',
-    tokens: {
-        bgApp: '#120b22', bgHeader: '#160d2b', bgSidebar: '#1b1033', bgMain: '#21133f',
-        surface1: '#28184b', surface2: '#34205f', surface3: '#432a78', surfaceHover: '#4c3188',
-        borderSubtle: '#4a3670', borderDefault: '#5b4386', borderStrong: '#7255a7',
-        textPrimary: '#fbf8ff', textSecondary: '#d2c4ea', textMuted: '#c0aedc', textDisabled: '#655678',
-        primary: '#cfafff', primaryHover: '#e2ccff', primaryActive: '#b894fa', primarySoft: 'rgba(186, 139, 255, 0.14)', onPrimary: '#190931',
-        cyan: '#35d7ff', cyanSoft: 'rgba(53, 215, 255, 0.14)', heroOverlay: '#0c061a', heroAccent: '#c69bff',
-        accentWarm: '#ffbf47', accentWarmHover: '#ffd37a', accentOrange: '#ff8a3d',
-        success: '#3ee68a', successSoft: 'rgba(62, 230, 138, 0.14)', danger: '#ff9db4', dangerSoft: 'rgba(255, 93, 122, 0.14)',
-        accentBlue: '#6f8cff', accentGreen: '#3ee68a', accentGreenHover: '#2fc06f', accentYellow: '#ffbf47', accentRed: '#ff5d7a', accentPurple: '#b17cff',
-    },
-}
-
-const emberGold = {
-    id: 'ember-gold',
-    tokens: {
-        bgApp: '#17100b', bgHeader: '#1d130c', bgSidebar: '#21160d', bgMain: '#2a1b10',
-        surface1: '#342213', surface2: '#432c18', surface3: '#56381e', surfaceHover: '#654322',
-        borderSubtle: '#5a4027', borderDefault: '#735333', borderStrong: '#916940',
-        textPrimary: '#fffaf2', textSecondary: '#e5c9a3', textMuted: '#d6b58c', textDisabled: '#6f563c',
-        primary: '#f7b731', primaryHover: '#ffca5a', primaryActive: '#c88912', primarySoft: 'rgba(247, 183, 49, 0.16)', onPrimary: '#1a1206',
-        cyan: '#ff8f3d', cyanSoft: 'rgba(255, 143, 61, 0.14)', heroOverlay: '#100905', heroAccent: '#ffd27a',
-        accentWarm: '#ff8f3d', accentWarmHover: '#ffab69', accentOrange: '#ff6b2c',
-        success: '#4ade80', successSoft: 'rgba(74, 222, 128, 0.14)', danger: '#ff9f96', dangerSoft: 'rgba(255, 92, 92, 0.14)',
-        accentBlue: '#4fa3ff', accentGreen: '#4ade80', accentGreenHover: '#22c55e', accentYellow: '#f7b731', accentRed: '#ff5c5c', accentPurple: '#c084fc',
-    },
-}
-
-// Display names come from i18n: t(`settings.themeNames.${palette.id}`).
-export const PALETTES = [brand, arcadeBlue, midnightPurple, emberGold]
-
-export function isPaletteId(id) {
-    return PALETTES.some((palette) => palette.id === id)
-}
-
-export function getPalette(id) {
-    return PALETTES.find((palette) => palette.id === id) || brand
-}
-
-export function applyPaletteCssVars(palette) {
-    const { tokens } = palette
-    const variables = {
-        '--bg-app': tokens.bgApp, '--bg-header': tokens.bgHeader, '--bg-sidebar': tokens.bgSidebar, '--bg-main': tokens.bgMain,
-        '--surface-1': tokens.surface1, '--surface-2': tokens.surface2, '--surface-3': tokens.surface3, '--surface-hover': tokens.surfaceHover,
-        '--border-subtle': tokens.borderSubtle, '--border-default': tokens.borderDefault, '--border-strong': tokens.borderStrong,
-        '--text-primary': tokens.textPrimary, '--text-secondary': tokens.textSecondary, '--text-muted': tokens.textMuted, '--text-disabled': tokens.textDisabled,
-        '--primary': tokens.primary, '--primary-hover': tokens.primaryHover, '--primary-active': tokens.primaryActive, '--primary-soft': tokens.primarySoft,
-        '--on-primary': tokens.onPrimary,
-        '--cyan': tokens.cyan, '--cyan-soft': tokens.cyanSoft, '--hero-overlay': tokens.heroOverlay, '--hero-accent': tokens.heroAccent,
-        '--accent-warm': tokens.accentWarm, '--accent-warm-hover': tokens.accentWarmHover, '--accent-orange': tokens.accentOrange,
-        '--success': tokens.success, '--success-soft': tokens.successSoft, '--danger': tokens.danger, '--danger-soft': tokens.dangerSoft,
-        '--accent-blue': tokens.accentBlue, '--accent-green': tokens.accentGreen, '--accent-green-hover': tokens.accentGreenHover,
-        '--accent-yellow': tokens.accentYellow, '--accent-red': tokens.accentRed, '--accent-purple': tokens.accentPurple,
-        '--bg-primary': tokens.bgMain, '--bg-secondary': tokens.bgSidebar, '--bg-tertiary': tokens.surface2, '--bg-input': tokens.surface1,
-        '--border-color': tokens.borderSubtle,
-    }
-
-    Object.entries(variables).forEach(([name, value]) => document.documentElement.style.setProperty(name, value))
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens.bgHeader)
-}
-
-export function getAntdTheme(palette, darkAlgorithm) {
-    const { tokens } = palette
+export function getAntdTheme(darkAlgorithm) {
+    const { tokens } = BRAND_PALETTE
 
     return {
         algorithm: darkAlgorithm,

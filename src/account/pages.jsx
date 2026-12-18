@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeftRight, BadgePercent, CirclePlus, History, Receipt, ShieldCheck, Ticket, Wallet } from 'lucide-react'
+import { ArrowLeftRight, History, ShieldCheck, ShieldPlus, Wallet } from 'lucide-react'
 import Page, { Chips, EmptyState, useConfirm } from '../components/Page'
+import { Alert, FeatureBanner } from '../components/ui/Primitives'
+import { EmptyStateIllustration, SecurityIllustration, VerificationIllustration, WalletIllustration } from '../illustrations/BrandIllustrations'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
 import { formatBRL, formatDate, formatDateTime, formatMultiplier, formatNumber } from '../i18n/format'
@@ -156,12 +158,9 @@ export function ResetPage() {
 
 const QUICK = [
     { to: '/conta/carteira', key: 'wallet', Icon: Wallet },
-    { to: '/conta/adicionar-creditos', key: 'addCredits', Icon: CirclePlus },
     { to: '/conta/historico', key: 'history', Icon: History },
     { to: '/conta/historico?aba=movimentacoes', key: 'transactions', Icon: ArrowLeftRight },
-    { to: '/conta/cupons', key: 'coupons', Icon: Ticket },
-    { to: '/conta/cashback', key: 'cashback', Icon: BadgePercent },
-    { to: '/minhas-apostas', key: 'myBets', Icon: Receipt },
+    { to: '/conta/jogo-responsavel', key: 'responsibleGaming', Icon: ShieldPlus },
     { to: '/conta/seguranca', key: 'security', Icon: ShieldCheck },
 ]
 
@@ -270,7 +269,13 @@ function ServerWallet() {
     })
     return (
         <Page title={t('account.wallet.title')} subtitle={t('account.wallet.subtitle')}>
-            <div className="stat-grid">
+            <FeatureBanner
+                badge="Ambiente simulado"
+                title="Carteira e extratos"
+                description="Consulte o saldo de demonstração, histórico de movimentações e estatísticas. Depósitos, apostas reais e saques permanecem desativados (MP nº 1.394/2026)."
+                illustration={WalletIllustration}
+            />
+            <div className="stat-grid" style={{ marginTop: 16 }}>
                 <dl className="stat"><dt>{t('account.gameBalance')}</dt><dd>{formatBRL(mainBalance)}</dd></dl>
                 <dl className="stat"><dt>{t('account.bonusBalance')}</dt><dd>{formatBRL(promoBalance)}</dd></dl>
             </div>
@@ -416,6 +421,11 @@ function Deposits() {
     const [list, reload] = useLoad(accountApi.payments)
     return (
         <Page title={t('account.addCredits.title')} narrow>
+            <div style={{ marginBottom: 16 }}>
+                <Alert tone="info" title="Operações financeiras desativadas">
+                    Em conformidade com a MP nº 1.394/2026, este protótipo utiliza apenas saldos simulados e não processa depósitos ou saques reais.
+                </Alert>
+            </div>
             {list.data?.sandboxEnabled === true ? <PaymentSandbox list={list} reload={reload} /> : list.loading ? <Busy /> : (
                 <section className="panel">
                     <h2>{t('account.addCredits.unavailable')}</h2>
@@ -761,7 +771,13 @@ function SecurityView() {
     })
     return (
         <Page title={t('account.security.title')} subtitle={t('account.security.subtitle')} narrow>
-            <section className="panel">
+            <FeatureBanner
+                badge="Proteção e LGPD"
+                title="Segurança da sua conta"
+                description="Altere sua senha, encerre sessões em outros dispositivos, exporte seus dados ou exclua a conta com transparência total."
+                illustration={SecurityIllustration}
+            />
+            <section className="panel" style={{ marginTop: 16 }}>
                 <h2>{t('account.security.changePassword')}</h2>
                 <form className="account-form" onSubmit={changePassword} noValidate>
                     <PasswordField id={`${id}-cur`} label={t('account.security.currentPassword')} value={pw.current} onChange={(v) => setPw((p) => ({ ...p, current: v }))} autoComplete="current-password" />
@@ -777,9 +793,14 @@ function SecurityView() {
                 <button type="button" className="button button--ghost" onClick={logoutAll}>{t('account.security.logoutAll')}</button>
             </section>
             <section className="panel">
-                <h2>{t('account.security.privacyTitle')}</h2>
-                <p>{t('account.security.exportBody')}</p>
-                <a className="button button--ghost" href="/api/app/account/export" download>{t('account.security.export')}</a>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+                    <div>
+                        <h2>{t('account.security.privacyTitle')}</h2>
+                        <p>{t('account.security.exportBody')}</p>
+                        <a className="button button--ghost" href="/api/app/account/export" download style={{ marginTop: 8 }}>{t('account.security.export')}</a>
+                    </div>
+                    <VerificationIllustration style={{ width: 120, height: 'auto' }} />
+                </div>
             </section>
             <section className="panel account-danger">
                 <h2>{t('account.security.deleteTitle')}</h2>
@@ -805,35 +826,3 @@ export function WithdrawalsPage() {
     )
 }
 
-// Account preferences shown inside Configurações when signed in.
-export function AccountSettingsPanel() {
-    const { me, isAuthenticated, updateMe } = useAuth()
-    const { showToast } = useWallet()
-    if (!isAuthenticated) return null
-    const settings = me.settings
-    const save = async (patch) => {
-        try {
-            const summary = await accountApi.updateSettings(patch)
-            updateMe({ settings: summary.settings })
-            showToast('win', t('account.settings.saved'))
-        } catch (error) {
-            showToast('error', errorMessage(error))
-        }
-    }
-    return (
-        <section className="panel" aria-labelledby="account-settings">
-            <h2 id="account-settings">{t('account.settings.title')}</h2>
-            {['hideBalance', 'reducedMotion', 'sound'].map((key) => (
-                <label key={key} className="settings-row account-check">
-                    <input type="checkbox" checked={Boolean(settings[key])} onChange={(e) => save({ [key]: e.target.checked })} />
-                    <span>{t(`account.settings.${key}`)}</span>
-                </label>
-            ))}
-            <label className="field">{t('account.settings.reminder')}
-                <select value={settings.sessionReminderMinutes} onChange={(e) => save({ sessionReminderMinutes: Number(e.target.value) })}>
-                    {[0, 15, 30, 60, 120].map((m) => <option key={m} value={m}>{m === 0 ? t('account.settings.reminderOff') : t('account.settings.reminderMinutes', { minutes: m })}</option>)}
-                </select>
-            </label>
-        </section>
-    )
-}

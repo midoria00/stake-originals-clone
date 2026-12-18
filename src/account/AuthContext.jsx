@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { accountApi, setUnauthenticatedHandler } from './api'
 
 // Authentication state comes only from the server (GET /api/app/me). The browser never stores
@@ -12,15 +12,20 @@ export function AuthProvider({ children }) {
     const [state, setState] = useState({ status: 'loading', me: null })
     const [authModal, setAuthModal] = useState(null)
     const [sessionExpired, setSessionExpired] = useState(false)
+    // A delayed /me response must never restore a previous session.
+    const refreshVersion = useRef(0)
 
     const refresh = useCallback(async () => {
+        const version = ++refreshVersion.current
         try {
             const me = await accountApi.me()
+            if (version !== refreshVersion.current) return null
             if (me.accountsEnabled === false) setState({ status: 'disabled', me: null })
             else if (!me.user) setState({ status: 'guest', me: null })
             else setState({ status: 'authenticated', me })
             return me
         } catch (error) {
+            if (version !== refreshVersion.current) return null
             setState((previous) => (previous.status === 'loading' ? { status: 'guest', me: null, error: error.code } : previous))
             return null
         }
@@ -29,6 +34,7 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         refresh()
         setUnauthenticatedHandler(() => {
+            refreshVersion.current++
             setState((previous) => {
                 if (previous.status === 'authenticated') setSessionExpired(true)
                 return { status: 'guest', me: null }
@@ -38,6 +44,7 @@ export function AuthProvider({ children }) {
     }, [refresh])
 
     const signedIn = useCallback((me) => {
+        refreshVersion.current++
         setSessionExpired(false)
         setAuthModal(null)
         setState({ status: 'authenticated', me })
@@ -54,6 +61,8 @@ export function AuthProvider({ children }) {
 
     const logout = useCallback(async () => {
         await accountApi.logout().catch(() => {})
+        refreshVersion.current++
+        setSessionExpired(false)
         setState({ status: 'guest', me: null })
     }, [])
 

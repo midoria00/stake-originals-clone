@@ -1,9 +1,9 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../account/AuthContext'
-import { Gift, X } from 'lucide-react'
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
+import { useResponsibleGaming } from '../lib/responsibleGaming'
 import { recordRecentGame, useStoredState } from '../lib/storage'
 import { PageSkeleton, RouteErrorBoundary, Toasts } from './AppFrame'
 import { AuthModal, SessionExpiredNotice } from '../account/components'
@@ -24,6 +24,7 @@ const PAGE_TITLES = {
     '/conta/historico': 'account.menu.history',
     '/conta/cupons': 'account.menu.coupons',
     '/conta/cashback': 'account.menu.cashback',
+    '/conta/jogo-responsavel': 'nav.responsibleGaming',
     '/conta/seguranca': 'account.menu.security',
     '/conta/saques': 'account.withdrawals.title',
     '/conta': 'account.menu.account',
@@ -36,10 +37,8 @@ const PAGE_TITLES = {
     '/recentes': 'nav.recent',
     '/minhas-apostas': 'nav.myBets',
     '/carteira': 'nav.wallet',
-    '/configuracoes': 'nav.settings',
     '/ajuda': 'nav.help',
     '/como-funciona': 'nav.howGamesWork',
-    '/verificar': 'nav.verify',
     '/sobre': 'nav.about',
     '/privacidade': 'nav.privacy',
 }
@@ -57,48 +56,34 @@ function useRouteEffects(pathname) {
     }, [pathname])
 }
 
-const PROMO_BAR_KEY = '123bet_promo_bar_dismissed_v1'
+function SessionReminderNotice() {
+    const { me } = useAuth()
+    const { controls, elapsedMinutes } = useResponsibleGaming()
+    const [dismissedAt, setDismissedAt] = useState(0)
+    const interval = me?.settings?.sessionReminderMinutes ?? controls.sessionReminderMinutes
+    if (!interval || elapsedMinutes < interval || elapsedMinutes - dismissedAt < interval) return null
 
-function PromoTopBar() {
-    const [dismissed, setDismissed] = useState(() => {
-        try { return sessionStorage.getItem(PROMO_BAR_KEY) === '1' } catch { return false }
-    })
-    if (dismissed) return null
     return (
-        <div className="promo-topbar" role="region" aria-label={t('nav.promoBarText')}>
-            <div className="promo-topbar__inner">
-                <Gift size={15} aria-hidden="true" className="promo-topbar__icon" />
-                <span className="promo-topbar__text">{t('nav.promoBarText')}</span>
-                <Link to="/conta/cupons" className="promo-topbar__cta">{t('nav.promoBarCta')}</Link>
+        <div className="notice-bar" role="status">
+            <p>Você está conectado há {elapsedMinutes} min. Faça uma pausa quando precisar.</p>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <Link className="button button--ghost button--small" to="/conta/jogo-responsavel">Limites e pausa</Link>
+                <button type="button" className="button button--small" onClick={() => setDismissedAt(elapsedMinutes)}>Entendi</button>
             </div>
-            <button
-                type="button"
-                className="promo-topbar__close"
-                aria-label={t('nav.promoBarDismiss')}
-                onClick={() => {
-                    setDismissed(true)
-                    try { sessionStorage.setItem(PROMO_BAR_KEY, '1') } catch {}
-                }}
-            >
-                <X size={15} aria-hidden="true" />
-            </button>
         </div>
     )
 }
 
 function Layout() {
     const { pathname } = useLocation()
-    const standardSidebar = useStoredState('123bet_sidebar_collapsed_v1', false, isBoolean)
-    const sportsSidebar = useStoredState('snp_sports_sidebar_collapsed_v1', true, isBoolean)
+    const [collapsed, setCollapsed] = useStoredState('123bet_sidebar_collapsed_v1', false, isBoolean)
     const [menuOpen, setMenuOpen] = useState(null)
     const { isAuthenticated, refresh } = useAuth()
-    const isSports = Boolean(matchPath('/sports', pathname))
-    const isPlayer = isSports || Boolean(matchPath('/cassino/jogo/:id', pathname))
-    const sportsView = isSports && isAuthenticated
-    const [collapsed, setCollapsed] = sportsView ? sportsSidebar : standardSidebar
+    const isPlayer = Boolean(matchPath('/cassino/jogo/:id', pathname))
     const previousPlayer = useRef(null)
     const menuButtonRef = useRef(null)
     const closeMenu = useCallback(() => setMenuOpen((open) => open === null ? null : false), [])
+
     useEffect(() => {
         if (previousPlayer.current && previousPlayer.current !== pathname && isAuthenticated) refresh()
         previousPlayer.current = isPlayer ? pathname : null
@@ -108,20 +93,16 @@ function Layout() {
     return (
         <>
             <a className="skip-link" href="#main">{t('nav.skipToContent')}</a>
-            <div
-                className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}
-                data-sports-view={sportsView ? '' : undefined}
-            >
+            <div className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}>
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
                 <div className="app-main-wrapper">
                     <Header
                         menuOpen={Boolean(menuOpen)}
                         menuButtonRef={menuButtonRef}
                         onMenuClick={() => setMenuOpen(true)}
-                        sportsView={sportsView}
                     />
-                    {!isPlayer && <PromoTopBar />}
                     <SessionExpiredNotice />
+                    <SessionReminderNotice />
                     <main id="main" className="main-content" tabIndex={-1}>
                         <RouteErrorBoundary key={pathname}>
                             <Suspense fallback={<PageSkeleton />}>

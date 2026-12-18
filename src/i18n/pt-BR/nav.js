@@ -31,6 +31,12 @@ export default {
     promoBarCta: 'Ver cupons',
     promoBarDismiss: 'Fechar aviso promocional',
     topGames: 'Mais jogados',
-    topProviders: 'Provedores em destaque',
+    history: 'Histórico',
+    responsibleGaming: 'Jogo responsável',
+    explore: 'Explorar',
+    collection: 'Catálogo',
+    searchMobileOpen: 'Abrir busca',
+    searchMobileClose: 'Fechar busca',
+    topProviders: 'Provedores',
     seeAllProviders: 'Ver todos',
 }

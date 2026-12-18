@@ -14,6 +14,7 @@ export class AccountError extends Error {
 
 let onUnauthenticated = null
 export const setUnauthenticatedHandler = (handler) => { onUnauthenticated = handler }
+export const reportUnauthenticated = () => onUnauthenticated?.()
 
 export async function api(method, path, body) {
     let response
@@ -31,7 +32,7 @@ export async function api(method, path, body) {
     try { data = await response.json() } catch { data = null }
     if (!response.ok) {
         const error = new AccountError(response.status, data?.error ?? 'generic', data ?? {})
-        if (response.status === 401 && data?.error === 'unauthenticated') onUnauthenticated?.()
+        if (response.status === 401 && data?.error === 'unauthenticated') reportUnauthenticated()
         throw error
     }
     return data

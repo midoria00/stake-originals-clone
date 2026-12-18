@@ -9,7 +9,6 @@ const SportsLayout = lazy(() => import('./sports/SportsLayout'))
 const SportsHome = lazy(() => import('./sports/SportsHome'))
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'))
 const RecentPage = lazy(() => import('./pages/RecentPage'))
-const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const HelpPage = lazy(() => import('./pages/HelpPage'))
 const HowGamesPage = lazy(() => import('./pages/HowGamesPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
@@ -32,6 +31,7 @@ const CouponsPage = accountPage('CouponsPage')
 const CashbackPage = accountPage('CashbackPage')
 const SecurityPage = accountPage('SecurityPage')
 const WithdrawalsPage = accountPage('WithdrawalsPage')
+const ResponsibleGamingPage = lazy(() => import('./account/ResponsibleGamingPage'))
 
 function CasinoCatalogRedirect() {
     const { search, hash } = useLocation()
@@ -66,7 +66,7 @@ function App() {
                     <Route path="recentes" element={<RecentPage />} />
                     <Route path="minhas-apostas" element={<Navigate to="/conta/historico?aba=apostas" replace />} />
                     <Route path="carteira" element={<Navigate to="/conta/carteira" replace />} />
-                    <Route path="configuracoes" element={<SettingsPage />} />
+                    <Route path="configuracoes" element={<Navigate to="/" replace />} />
                     <Route path="ajuda" element={<HelpPage />} />
                     <Route path="como-funciona" element={<HowGamesPage />} />
                     <Route path="verificar" element={<Navigate to="/cassino" replace />} />
@@ -86,6 +86,7 @@ function App() {
                     <Route path="conta/cupons" element={<CouponsPage />} />
                     <Route path="conta/cashback" element={<CashbackPage />} />
                     <Route path="conta/seguranca" element={<SecurityPage />} />
+                    <Route path="conta/jogo-responsavel" element={<ResponsibleGamingPage />} />
                     <Route path="conta/saques" element={<WithdrawalsPage />} />
                     {/* Links from the previous version */}
                     <Route path="favourites" element={<Navigate to="/favoritos" replace />} />

@@ -1,14 +1,12 @@
-import { useThemeSettings } from '../context/ThemeContext'
 import { t } from '../i18n'
 import SiteFooter from './SiteFooter'
 import '../styles/pages.css'
 
 // Confirmation dialog for destructive actions (antd modal, keyboard and screen-reader friendly).
 export function useConfirm() {
-    const { palette } = useThemeSettings()
     return async ({ title, content, okText, onOk }) => {
         const { confirmWithTheme } = await import('./Overlays')
-        return confirmWithTheme(palette, {
+        return confirmWithTheme({
             title,
             content,
             okText: okText ?? t('common.confirm'),
@@ -58,10 +56,10 @@ export function Chips({ label, options, value, onChange }) {
     )
 }
 
-export function EmptyState({ icon: Icon, text, action }) {
+export function EmptyState({ icon: Icon, illustration: Illustration, text, action }) {
     return (
         <div className="empty-state">
-            {Icon && <Icon size={28} aria-hidden="true" />}
+            {Illustration ? <Illustration className="empty-state__art" /> : Icon && <Icon size={28} aria-hidden="true" />}
             <p>{text}</p>
             {action}
         </div>

@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Clock } from 'lucide-react'
 import { useGameList } from '../casino/api'
 import { CatalogGrid } from '../casino/components'
 import Page, { EmptyState } from '../components/Page'
+import { EmptyStateIllustration } from '../illustrations/BrandIllustrations'
 import { t } from '../i18n'
 import { formatDateTime } from '../i18n/format'
 import { useRecentGames } from '../lib/storage'
@@ -22,7 +22,7 @@ export default function RecentPage() {
             actions={!empty && <button type="button" className="button button--ghost button--small" onClick={recent.clear}>{t('pages.recent.clear')}</button>}
         >
             {empty ? (
-                <EmptyState icon={Clock} text={t('pages.recent.empty')} action={<Link className="button button--primary" to="/cassino">{t('pages.favorites.seeGames')}</Link>} />
+                <EmptyState illustration={EmptyStateIllustration} text={t('pages.recent.empty')} action={<Link className="button button--primary" to="/cassino">{t('pages.favorites.seeGames')}</Link>} />
             ) : (
                 <section className="page-section" aria-labelledby="recent-catalog">
                     <div className="page-section__head"><h2 id="recent-catalog">{t('pages.recent.providerGames')}</h2></div>

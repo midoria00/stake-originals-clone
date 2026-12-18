@@ -10,15 +10,14 @@ async function sources(relativePaths) {
     return Promise.all(relativePaths.map(source))
 }
 
-test('sportsbook keeps provider artwork, text and controls free from global color filters', async () => {
+test('sportsbook keeps artwork, text and controls free from global color filters', async () => {
     const [css, sports] = await sources(['./src/sports/sports.css', './src/sports/SportsHome.jsx'])
-    assert.match(sports, /<iframe\b/)
+    assert.match(sports, /sp-match-row/)
     for (const [, selector, declarations] of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
-        if (/(iframe|sp-api-stage|sp-live-|sports-shell|sports-main|data-sports-view)/.test(selector)) {
+        if (/(sp-match-|sp-layout|sports-shell|sports-main)/.test(selector)) {
             assert.doesNotMatch(declarations, /\bfilter\s*:\s*(?!\s*none\b)\S/i, selector.trim())
         }
     }
-    assert.doesNotMatch(sports, /<iframe\b[^>]*\bfilter\s*:/)
 })
 
 test('mobile shell exposes drawer, compact header, and five-item bottom navigation', async () => {

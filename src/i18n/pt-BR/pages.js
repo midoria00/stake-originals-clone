@@ -60,7 +60,7 @@ export default {
         faq: [
             {
                 q: 'O que é a Sorte no Play?',
-                a: 'Uma plataforma completa de cassino online com mais de 550 jogos de 18 provedores conectados via API oficial e Sportsbook ao vivo em tempo real.',
+                a: 'Uma plataforma completa de cassino online com grandes provedores e esportes ao vivo em tempo real.',
             },
             {
                 q: 'Como funciona o saldo da carteira?',
@@ -68,7 +68,7 @@ export default {
             },
             {
                 q: 'Os jogos de cassino e o Sportsbook são ao vivo?',
-                a: 'Sim. Todos os 552 jogos de cassino e o Sportsbook esportivo são carregados diretamente pela API oficial integrada, com partidas e odds em tempo real.',
+                a: 'Sim. Os jogos de cassino e a área de esportes funcionam diretamente no navegador, com partidas e mercados atualizados em tempo real.',
             },
             {
                 q: 'Preciso criar uma conta?',
@@ -76,7 +76,7 @@ export default {
             },
             {
                 q: 'Os dados de esportes são em tempo real?',
-                a: 'Sim. A seção Esportes abre automaticamente o Sportsbook ao vivo via API oficial, com campeonatos mundiais e odds atualizadas continuamente.',
+                a: 'Sim. A seção Esportes oferece campeonatos mundiais e mercados atualizados continuamente.',
             },
             {
                 q: 'Como funcionam os cupons e o cashback?',
@@ -85,10 +85,6 @@ export default {
             {
                 q: 'Meus dados estão protegidos?',
                 a: 'Sim. A autenticação usa sessões protegidas por cookie HttpOnly, sem rastreadores de terceiros, com exportação e exclusão de conta (LGPD) em Segurança.',
-            },
-            {
-                q: 'Quero ajustar minhas preferências. Onde faço isso?',
-                a: 'Acesse Configurações no menu lateral para gerenciar tema, exibição do saldo, favoritos, histórico local e lembretes de sessão.',
             },
         ],
     },
@@ -166,11 +162,11 @@ export default {
             mines: 'Escolha de 1 a 24 minas.',
             crypto: 'Este navegador não permite calcular o HMAC (Web Crypto indisponível).',
         },
-        disclaimer: 'O cálculo roda no seu navegador com a Web Crypto API. Ele confirma que o resultado segue das sementes; não é uma auditoria independente.',
+        disclaimer: 'O cálculo roda no seu navegador usando criptografia nativa. Ele confirma que o resultado segue das sementes; não é uma auditoria independente.',
     },
     about: {
         title: 'Sobre a Sorte no Play',
-        intro: 'A Sorte no Play reúne mais de 550 jogos de cassino de 18 provedores integrados via API oficial e Sportsbook ao vivo em uma interface rápida, segura e responsiva.',
+        intro: 'A Sorte no Play reúne jogos de cassino dos principais estúdios e esportes ao vivo em uma interface rápida, segura e responsiva.',
         whatTitle: 'O que você encontra aqui',
         what: [
             'Catálogo ao vivo com PG Soft, Pragmatic Play, Spribe, Hacksaw, BGaming, Red Tiger, SmartSoft e outros estúdios.',
@@ -178,14 +174,14 @@ export default {
             'Carteira integrada com histórico de movimentações, cupons promocionais, cashback semanal e controle de privacidade LGPD.',
         ],
         dataTitle: 'Integração oficial de jogos e esportes',
-        dataDemo: 'Catálogo e Sportsbook conectados ao vivo via API oficial.',
+        dataDemo: 'Catálogo de jogos e esportes atualizados em tempo real.',
         dataReal: 'Jogos de cassino e Sportsbook ao vivo integrados via {source} através do nosso servidor, protegendo todas as credenciais fora do navegador.',
         dataLoading: 'Consultando a origem dos dados…',
         dataError: 'Não foi possível consultar a origem dos dados agora.',
         responsibleTitle: 'Jogo responsável',
         responsibleBody: 'Jogue com responsabilidade e moderação. Proibido para menores de 18 anos. Se o jogo estiver causando problemas para você ou para alguém próximo, procure ajuda profissional.',
         creditsTitle: 'Tecnologia',
-        creditsBody: 'Interface moderna construída com React, integração segura via API no servidor e conformidade com privacidade (LGPD).',
+        creditsBody: 'Interface moderna construída com foco em desempenho, segurança no servidor e privacidade (LGPD).',
         sourceCode: 'Repositório de referência',
     },
     privacy: {
@@ -198,7 +194,6 @@ export default {
             '123bet_favorite_games_v1': 'Jogos favoritos',
             '123bet_favorite_leagues_v1': 'Campeonatos favoritos',
             '123bet_recent_games_v1': 'Jogos abertos recentemente',
-            '123bet_theme_v1': 'Tema escolhido',
             '123bet_sidebar_collapsed_v1': 'Menu lateral recolhido ou aberto',
             highScore: 'Recorde de distância do Dino Run',
         },
@@ -210,7 +205,7 @@ export default {
             'Os dados de futebol passam pelo nosso servidor. Com um fornecedor real configurado, escudos e logotipos podem ser carregados direto do servidor de imagens desse fornecedor.',
         ],
         deleteTitle: 'Como apagar seus dados',
-        deleteBody: 'Em Configurações você limpa favoritos, recentes e apostas encerradas. Para remover tudo, apague os dados deste site nas configurações do navegador.',
+        deleteBody: 'Para remover favoritos e histórico local, apague os dados deste site nas configurações do navegador.',
     },
     notFound: {
         title: 'Página não encontrada',

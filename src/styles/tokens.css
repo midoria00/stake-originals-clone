@@ -1,67 +1,73 @@
-/* 123bet design system tokens. Colour tokens are the defaults of the "123bet" palette and are
-   overwritten at runtime by src/theme/palettes.js when the visitor picks another theme. */
+/* Sorte no Play Premium Esmeralda — tokens centrais do Design System (WCAG 2.2 AA/AAA). */
 :root {
     color-scheme: dark;
 
-    /* Surfaces — slate with mint and gold accents */
-    --bg-app: #080f15;
-    --bg-header: #101a23;
-    --bg-sidebar: #101a23;
-    --bg-main: #0a121a;
-    --surface-1: #14202b;
-    --surface-2: #1b2a37;
-    --surface-3: #223544;
-    --surface-hover: #293e4c;
+    /* Surfaces */
+    --bg-app: #080d12;
+    --bg-header: #0e1720;
+    --bg-sidebar: #0e1720;
+    --bg-main: #0B1117;
+    --surface-1: #14212B;
+    --surface-2: #1A2A36;
+    --surface-3: #213443;
+    --surface-hover: #273E4F;
 
     --bg-primary: var(--bg-main);
     --bg-secondary: var(--bg-sidebar);
     --bg-tertiary: var(--surface-2);
     --bg-input: var(--surface-1);
 
-    --border-subtle: #263744;
-    --border-default: #394f5f;
-    --border-strong: #627e90;
+    /* Borders (subtle hairlines, never heavy frames) */
+    --border-subtle: rgba(157, 177, 194, 0.14);
+    --border-default: rgba(157, 177, 194, 0.24);
+    --border-strong: rgba(157, 177, 194, 0.42);
     --border-color: var(--border-subtle);
 
-    /* Text */
-    --text-primary: #f5f9fc;
-    --text-secondary: #c2d0dc;
-    --text-muted: #a1b5c6;
-    --text-disabled: #8297a9;
+    /* Text (contrast validated on #0B1117 and #14212B) */
+    --text-primary: #F4F7FA;
+    --text-secondary: #C4D2DE;
+    --text-muted: #9DB1C2;
+    --text-disabled: #778B9C;
 
-    /* Brand and states — Clover and gold */
-    --primary: #49e5aa;
-    --primary-hover: #7bf1c3;
-    --primary-active: #30cd95;
-    --primary-soft: rgba(73, 229, 170, 0.12);
-    --on-primary: #042118;
-    --gold: #efc574;
-    --gold-hover: #f8d99d;
-    --gold-soft: rgba(239, 197, 116, 0.13);
-    --cyan: #38bdf8;
-    --cyan-soft: rgba(56, 189, 248, 0.14);
-    --hero-overlay: #06090d;
-    --hero-accent: #79f2c1;
-    --accent-warm: #efc574;
-    --accent-warm-hover: #f8d99d;
-    --accent-orange: #ff8a3d;
-    --success: #49e5aa;
-    --success-soft: rgba(73, 229, 170, 0.12);
-    --danger: #ff8290;
-    --danger-soft: rgba(255, 130, 144, 0.12);
+    /* Brand & semantic states */
+    --primary: #35E3A0;
+    --primary-hover: #5CEAB4;
+    --primary-active: #24C98A;
+    --primary-soft: rgba(53, 227, 160, 0.12);
+    --on-primary: #071A12;
 
-    --accent-blue: #3c8dff;
+    --gold: #F4C568;
+    --gold-hover: #F8D690;
+    --gold-soft: rgba(244, 197, 104, 0.14);
+
+    --cyan: #48C4F8;
+    --cyan-soft: rgba(72, 196, 248, 0.14);
+
+    --hero-overlay: #060a0f;
+    --hero-accent: #5CEAB4;
+    --accent-warm: #F4C568;
+    --accent-warm-hover: #F8D690;
+    --accent-orange: #F49757;
+
+    --success: #35E3A0;
+    --success-soft: rgba(53, 227, 160, 0.12);
+    --warning: #F4C568;
+    --warning-soft: rgba(244, 197, 104, 0.13);
+    --danger: #FF7B8A;
+    --danger-soft: rgba(255, 123, 138, 0.13);
+
+    --accent-blue: #48C4F8;
     --accent-green: var(--success);
-    --accent-green-hover: #30cd95;
-    --accent-yellow: var(--accent-warm);
+    --accent-green-hover: var(--primary-active);
+    --accent-yellow: var(--gold);
     --accent-red: var(--danger);
-    --accent-purple: #8b7bff;
+    --accent-purple: #9A8CFF;
 
-    /* Elevation */
-    --shadow-sm: 0 6px 18px rgba(0, 6, 14, 0.24);
-    --shadow-md: 0 10px 30px rgba(0, 6, 14, 0.32);
-    --shadow-lg: 0 18px 44px rgba(0, 6, 14, 0.4);
-    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 75%, transparent);
+    /* Elevation (restrained) */
+    --shadow-sm: 0 4px 14px rgba(3, 8, 13, 0.22);
+    --shadow-md: 0 10px 26px rgba(3, 8, 13, 0.28);
+    --shadow-lg: 0 18px 40px rgba(3, 8, 13, 0.36);
+    --focus-ring: 0 0 0 2px var(--bg-main), 0 0 0 4px var(--primary);
 
     /* Typography */
     --font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -73,7 +79,7 @@
     --font-size-xl: 24px;
     --font-size-2xl: 34px;
 
-    /* Spacing (4 px grid) */
+    /* Spacing (4px base grid) */
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -83,29 +89,29 @@
     --space-8: 32px;
     --space-10: 40px;
 
-    /* Shape and motion */
+    /* Shape & motion */
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 14px;
-    --radius-xl: 16px;
+    --radius-xl: 18px;
     --radius-full: 9999px;
     --transition-fast: 0.15s ease;
-    --transition-normal: 0.25s ease;
+    --transition-normal: 0.24s ease;
 
     /* Layout */
     --header-height: 64px;
     --sidebar-width: 236px;
-    --content-max: 1380px;
+    --content-max: 1440px;
     --mobile-header-height: 56px;
-    --mobile-nav-height: 60px;
+    --mobile-nav-height: 62px;
     --mobile-nav-space: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
     --z-header: 300;
     --z-nav: 350;
     --z-overlay: 1000;
 
-    /* Scrollbars (>= 3:1 thumb contrast against track) */
-    --scrollbar-thumb: #627e90;
-    --scrollbar-track: #0a121a;
+    /* Scrollbars */
+    --scrollbar-thumb: #4B6275;
+    --scrollbar-track: #0B1117;
 }
 
 .app-sidebar,

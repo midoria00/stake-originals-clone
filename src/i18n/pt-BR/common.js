@@ -1,7 +1,7 @@
 export default {
     brand: 'Sorte no Play',
     simulationBadge: 'Ao vivo',
-    simulationShort: 'Cassino e esportes ao vivo conectados via API oficial.',
+    simulationShort: 'Cassino online e esportes ao vivo em um só lugar.',
     coinsUnit: 'coins',
     loading: 'Carregando…',
     retry: 'Tentar de novo',

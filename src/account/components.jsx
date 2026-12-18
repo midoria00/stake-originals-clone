@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-    ArrowLeftRight, BadgePercent, CirclePlus, Eye, EyeOff, History, LayoutDashboard, LifeBuoy, LogOut, Receipt,
-    Settings, ShieldCheck, Star, Ticket, UserRound, Wallet,
+    ArrowLeftRight, Eye, EyeOff, History, LayoutDashboard, LifeBuoy, LogOut,
+    ShieldCheck, ShieldPlus, UserRound, Wallet,
 } from 'lucide-react'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
@@ -286,16 +286,11 @@ export function AuthModal() {
 const MENU = [
     { to: '/conta', key: 'account', Icon: UserRound },
     { to: '/conta/carteira', key: 'wallet', Icon: Wallet },
-    { to: '/conta/adicionar-creditos', key: 'addCredits', Icon: CirclePlus },
     { to: '/conta/historico', key: 'history', Icon: History },
     { to: '/conta/historico?aba=movimentacoes', key: 'transactions', Icon: ArrowLeftRight },
-    { to: '/conta/cupons', key: 'coupons', Icon: Ticket },
-    { to: '/conta/cashback', key: 'cashback', Icon: BadgePercent },
-    { to: '/favoritos', key: 'favorites', Icon: Star },
-    { to: '/minhas-apostas', key: 'myBets', Icon: Receipt },
-    { to: '/configuracoes', key: 'settings', Icon: Settings },
-    { to: '/ajuda', key: 'support', Icon: LifeBuoy },
+    { to: '/conta/jogo-responsavel', key: 'responsibleGaming', Icon: ShieldPlus },
     { to: '/conta/seguranca', key: 'security', Icon: ShieldCheck },
+    { to: '/ajuda', key: 'support', Icon: LifeBuoy },
 ]
 
 function ProfileMenu() {
@@ -327,7 +322,7 @@ function ProfileMenu() {
                         <Avatar name={username} size={44} />
                         <div>
                             <strong>@{username}</strong>
-                            <span className="account-menu__id">{t('account.profileId', { id: me.user.id })}</span>
+                            <span className="account-menu__id">{maskEmail(me.user.email)}</span>
                         </div>
                     </div>
                     <dl className="account-menu__balances">
@@ -369,9 +364,9 @@ function BalanceMenu() {
                 <span className="account-balance__label">{t('account.gameBalance')}</span>
                 <strong>{amount}</strong>
             </button>
-            <Link className="button button--primary button--small account-balance__deposit" to="/conta/adicionar-creditos" onClick={close} aria-label={t('account.menu.addCredits')}>
+            <Link className="button button--primary button--small account-balance__deposit" to="/conta/carteira" onClick={close} aria-label={t('account.menu.wallet')}>
                 <Wallet size={16} aria-hidden="true" />
-                <span>{t('account.menu.addCredits')}</span>
+                <span>{t('account.menu.wallet')}</span>
             </Link>
             {open && (
                 <div className="account-menu__panel account-menu__panel--wallet" role="dialog" aria-label={t('account.wallet.title')}>

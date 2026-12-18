@@ -1,7 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { ThemeProvider } from './context/ThemeContext'
 import { WalletProvider } from './context/WalletContext'
 import { AuthProvider } from './account/AuthContext'
 import App from './App'
@@ -38,14 +37,12 @@ if (import.meta.env.PROD) {
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
-        <ThemeProvider>
-            <BrowserRouter>
-                <AuthProvider>
-                    <WalletProvider>
-                        <App />
-                    </WalletProvider>
-                </AuthProvider>
-            </BrowserRouter>
-        </ThemeProvider>
+        <BrowserRouter>
+            <AuthProvider>
+                <WalletProvider>
+                    <App />
+                </WalletProvider>
+            </AuthProvider>
+        </BrowserRouter>
     </React.StrictMode>
 )

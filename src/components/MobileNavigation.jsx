@@ -23,9 +23,18 @@ function MobileNavigation({ drawerOpen, onClose, returnFocusRef }) {
     const location = useLocation()
     const { isAuthenticated } = useAuth()
     const inCasino = Boolean(gameFromPath(location.pathname)) || location.pathname === '/recentes' || location.pathname.startsWith('/cassino')
-    const inWallet = location.pathname === '/carteira' || location.pathname === '/conta/carteira'
+    const inWallet = location.pathname === '/carteira' || location.pathname.startsWith('/conta')
 
     useEffect(() => onClose(), [location.pathname, location.search, onClose])
+
+    useEffect(() => {
+        if (!drawerOpen) return
+        const desktop = window.matchMedia('(min-width: 1024px)')
+        const closeOnDesktop = () => { if (desktop.matches) onClose() }
+        closeOnDesktop()
+        desktop.addEventListener('change', closeOnDesktop)
+        return () => desktop.removeEventListener('change', closeOnDesktop)
+    }, [drawerOpen, onClose])
 
     return (
         <>

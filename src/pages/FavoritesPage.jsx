@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Star } from 'lucide-react'
 import { useGameList } from '../casino/api'
 import { CatalogGrid } from '../casino/components'
 import Page, { EmptyState } from '../components/Page'
+import { EmptyStateIllustration } from '../illustrations/BrandIllustrations'
 import { t } from '../i18n'
 import { useFavoriteGames } from '../lib/storage'
 
@@ -20,7 +20,7 @@ export default function FavoritesPage() {
                 </div>
                 {catalogIds.length > 0
                     ? <CatalogGrid list={catalog} emptyText={t('pages.favorites.providerGamesGone')} />
-                    : <EmptyState icon={Star} text={t('pages.favorites.emptyGames')} action={<Link className="button button--primary" to="/cassino">{t('pages.favorites.seeGames')}</Link>} />}
+                    : <EmptyState illustration={EmptyStateIllustration} text={t('pages.favorites.emptyGames')} action={<Link className="button button--primary" to="/cassino">{t('pages.favorites.seeGames')}</Link>} />}
             </section>
         </Page>
     )

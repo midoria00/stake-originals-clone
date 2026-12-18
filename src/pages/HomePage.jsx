@@ -1,40 +1,56 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronLeft, ChevronRight, Crown, Dices, Flame, Radio, Sparkles, Zap } from 'lucide-react'
-import { getProvider } from '../../server/casino/providers.js'
+import {
+    ArrowRight, ChevronLeft, ChevronRight, Crown, Dices, Flame, LayoutGrid, Radio,
+    ShieldCheck, Sparkles, Spade, Tv, Zap,
+} from 'lucide-react'
 import { useGameList, useProviderStatuses } from '../casino/api'
-import { CatalogGrid, GameArt, GameCarouselRow, gameHref, ProviderGrid, TotalsLine } from '../casino/components'
+import { CatalogGrid, GameCarouselRow, ProviderGrid } from '../casino/components'
 import SiteFooter from '../components/SiteFooter'
 import { FootballIcon } from '../components/icons'
+import {
+    HelpIllustration,
+    HeroStageIllustration,
+    ResponsibleGamingIllustration,
+    SecurityIllustration,
+} from '../illustrations/BrandIllustrations'
 import { t } from '../i18n'
 import { useFavoriteGames, useRecentGames } from '../lib/storage'
+import { fetchMatches } from '../sports/api'
+import { brtDate, clockText, dayLabel, kickoffTime } from '../sports/format'
 import '../styles/home.css'
 
 const TOP_PROVIDERS = 12
-const SPORTS_LEAGUES = ['Brasileirão', 'Libertadores', 'Champions League', 'Premier League', 'La Liga', 'NBA', 'Tênis', 'Vôlei']
 
-const CURATED_TOP_IDS = [
+// Curated diverse picks across providers (only 1st row on Home; rows below exclude these IDs so zero cards repeat).
+const CURATED_FEATURED_IDS = [
     'pg-soft:gc:fortune-tiger',
     'spribe:gc:aviator',
-    'pg-soft:gc:fortune-rabbit',
-    'pg-soft:gc:fortune-ox',
-    'pg-soft:gc:fortune-dragon',
     'pragmatic-play:gc:vs20olympgate',
+    'hacksaw-gaming:gc:1068',
+    'pg-soft:gc:fortune-rabbit',
     'pragmatic-play:gc:vs20fruitsw',
-    'pg-soft:gc:fortune-mouse',
-    'spribe:gc:mines',
     'smartsoft-gaming:gc:jetx',
+    'pg-soft:gc:fortune-ox',
+    'spribe:gc:mines',
     'pragmatic-play:gc:vs20sugarrush',
-    'pragmatic-play:gc:vs10bbbonanza',
+    'bgaming:gc:plinko',
     'pg-soft:gc:wild-bandito',
-    'pg-soft:gc:ganesha-gold',
-    'spribe:gc:plinko',
+]
+
+const CATEGORIES_GRID = [
+    { id: 'slots', labelKey: 'casino.categories.slots', to: '/cassino?categoria=slots', Icon: Dices },
+    { id: 'crash', labelKey: 'casino.categories.crash', to: '/cassino?categoria=crash', Icon: Zap },
+    { id: 'live', labelKey: 'casino.categories.live', to: '/cassino?categoria=live', Icon: Tv },
+    { id: 'table', labelKey: 'casino.categories.table', to: '/cassino?categoria=table', Icon: Spade },
+    { id: 'instant', labelKey: 'casino.categories.instant', to: '/cassino?categoria=instant', Icon: Flame },
+    { id: 'all', labelKey: 'nav.allGames', to: '/cassino', Icon: LayoutGrid },
 ]
 
 const HERO_SLIDES = [
     {
         id: 'main',
-        image: '/images/banners/hero-main.jpg',
+        variant: 'emerald',
         eyebrowKey: 'home.carousel.slides.mainEyebrow',
         titleKey: 'home.carousel.slides.mainTitle',
         bodyKey: 'home.carousel.slides.mainBody',
@@ -46,74 +62,16 @@ const HERO_SLIDES = [
         primaryHeading: true,
     },
     {
-        id: 'fortune',
-        image: '/images/banners/banner-fortune.jpg',
-        eyebrowKey: 'home.carousel.slides.fortuneEyebrow',
-        titleKey: 'home.carousel.slides.fortuneTitle',
-        bodyKey: 'home.carousel.slides.fortuneBody',
-        ctaKey: 'home.carousel.slides.fortuneCta',
-        to: '/cassino/provedores/pg-soft',
-        tone: 'gold',
-    },
-    {
-        id: 'cashback',
-        image: '/images/banners/banner-cashback.jpg',
-        eyebrowKey: 'home.carousel.slides.cashbackEyebrow',
-        titleKey: 'home.carousel.slides.cashbackTitle',
-        bodyKey: 'home.carousel.slides.cashbackBody',
-        ctaKey: 'home.carousel.slides.cashbackCta',
-        to: '/conta/cupons',
-        tone: 'gold',
-    },
-    {
-        id: 'crash',
-        image: '/images/banners/banner-originals.jpg',
-        eyebrowKey: 'home.carousel.slides.crashEyebrow',
-        titleKey: 'home.carousel.slides.crashTitle',
-        bodyKey: 'home.carousel.slides.crashBody',
-        ctaKey: 'home.carousel.slides.crashCta',
-        to: '/cassino?categoria=crash',
-        tone: 'emerald',
-    },
-    {
         id: 'sports',
-        image: '/images/banners/banner-sports.jpg',
+        variant: 'sports',
         eyebrowKey: 'home.carousel.slides.sportsEyebrow',
         titleKey: 'home.carousel.slides.sportsTitle',
         bodyKey: 'home.carousel.slides.sportsBody',
         ctaKey: 'home.carousel.slides.sportsCta',
         to: '/sports',
-        tone: 'cyan',
+        tone: 'gold',
     },
 ]
-
-function HighlightsTicker({ games }) {
-    if (!games.length) return null
-    return (
-        <section className="highlights-ticker" aria-label={t('home.ticker.label')}>
-            <div className="highlights-ticker__badge">
-                <Flame size={14} fill="currentColor" aria-hidden="true" />
-                <span>{t('home.ticker.badge')}</span>
-            </div>
-            <div className="highlights-ticker__track">
-                {games.slice(0, 10).map((game) => {
-                    const providerName = getProvider(game.provider)?.name ?? game.provider
-                    return (
-                        <Link key={game.id} to={gameHref(game)} className="highlights-ticker__card">
-                            <span className="highlights-ticker__thumb">
-                                <GameArt game={game} eager />
-                            </span>
-                            <span className="highlights-ticker__info">
-                                <strong>{game.name}</strong>
-                                <small>{providerName}</small>
-                            </span>
-                        </Link>
-                    )
-                })}
-            </div>
-        </section>
-    )
-}
 
 function HeroCarousel() {
     const trackRef = useRef(null)
@@ -157,59 +115,22 @@ function HeroCarousel() {
         }
 
         let raf = 0
-        let settleTimer = 0
-        const onSettled = () => {
-            const idx = nearestSlide()
-            setActiveIndex((prev) => {
-                if (prev !== idx && userInteractedRef.current) {
-                    setStatusText(t('home.carousel.slideOf', { index: idx + 1, total }))
-                }
-                return idx
-            })
-        }
         const onScroll = () => {
-            if (!raf) {
-                raf = requestAnimationFrame(() => {
-                    raf = 0
-                    setActiveIndex(nearestSlide())
-                })
-            }
-            if (!('onscrollend' in window)) {
-                clearTimeout(settleTimer)
-                settleTimer = setTimeout(onSettled, 140)
-            }
+            if (raf) return
+            raf = requestAnimationFrame(() => {
+                raf = 0
+                setActiveIndex(nearestSlide())
+            })
         }
         const onPointerDown = () => { userInteractedRef.current = true }
         track.addEventListener('scroll', onScroll, { passive: true })
         track.addEventListener('pointerdown', onPointerDown, { passive: true })
-        if ('onscrollend' in window) track.addEventListener('scrollend', onSettled)
         return () => {
             if (raf) cancelAnimationFrame(raf)
-            clearTimeout(settleTimer)
             track.removeEventListener('scroll', onScroll)
             track.removeEventListener('pointerdown', onPointerDown)
-            if ('onscrollend' in window) track.removeEventListener('scrollend', onSettled)
         }
-    }, [total])
-
-    useEffect(() => {
-        const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        if (reduced) return undefined
-        const timer = setInterval(() => {
-            if (pausedRef.current || document.hidden) return
-            setActiveIndex((current) => {
-                const next = (current + 1) % total
-                const track = trackRef.current
-                const slideEl = track?.children[next]
-                if (track && slideEl) {
-                    const left = slideEl.offsetLeft - (track.clientWidth - slideEl.clientWidth) / 2
-                    track.scrollTo({ left: Math.max(0, left) })
-                }
-                return next
-            })
-        }, 6500)
-        return () => clearInterval(timer)
-    }, [total])
+    }, [])
 
     return (
         <section
@@ -228,7 +149,7 @@ function HeroCarousel() {
                     aria-label={t('home.carousel.previous')}
                     onClick={() => scrollToSlide(activeIndex - 1)}
                 >
-                    <ChevronLeft size={20} aria-hidden="true" />
+                    <ChevronLeft size={18} aria-hidden="true" />
                 </button>
                 <button
                     type="button"
@@ -236,28 +157,18 @@ function HeroCarousel() {
                     aria-label={t('home.carousel.next')}
                     onClick={() => scrollToSlide(activeIndex + 1)}
                 >
-                    <ChevronRight size={20} aria-hidden="true" />
+                    <ChevronRight size={18} aria-hidden="true" />
                 </button>
             </div>
 
-            <div ref={trackRef} className="hero-carousel__track" tabIndex={0} role="group" aria-label={t('home.carousel.label')}>
+            <div ref={trackRef} className="hero-carousel__track" tabIndex={0} role="region" aria-label={t('home.carousel.label')}>
                 {HERO_SLIDES.map((slide, index) => (
                     <article
                         key={slide.id}
-                        role="group"
-                        aria-roledescription="slide"
                         aria-label={t('home.carousel.slideOf', { index: index + 1, total })}
-                        className={`home-hero home-hero--visual hero-carousel__slide hero-carousel__slide--${slide.tone}`}
+                        className={`home-hero home-hero--editorial hero-carousel__slide hero-carousel__slide--${slide.tone}`}
                         data-active={activeIndex === index ? 'true' : 'false'}
                     >
-                        <img
-                            className="home-hero__bg"
-                            src={slide.image}
-                            alt=""
-                            decoding="async"
-                            fetchpriority={index === 0 ? 'high' : undefined}
-                            loading={index === 0 ? 'eager' : 'lazy'}
-                        />
                         <div className="home-hero__content">
                             <p className={`home-hero__eyebrow home-hero__eyebrow--${slide.tone}`}>{t(slide.eyebrowKey)}</p>
                             {slide.primaryHeading
@@ -276,6 +187,9 @@ function HeroCarousel() {
                                     </Link>
                                 )}
                             </div>
+                        </div>
+                        <div className="home-hero__visual" aria-hidden="true">
+                            <HeroStageIllustration variant={slide.variant} className="home-hero__svg" />
                         </div>
                     </article>
                 ))}
@@ -299,6 +213,117 @@ function HeroCarousel() {
     )
 }
 
+function CategoryStrip() {
+    return (
+        <section className="home-section" aria-labelledby="home-categories">
+            <div className="home-section__head">
+                <div>
+                    <h2 id="home-categories">{t('home.categoriesTitle')}</h2>
+                    <p>{t('home.categoriesHint')}</p>
+                </div>
+            </div>
+            <ul className="home-categories-grid">
+                {CATEGORIES_GRID.map(({ id, labelKey, to, Icon }) => (
+                    <li key={id}>
+                        <Link to={to} className="home-category-card">
+                            <span className="home-category-card__icon" aria-hidden="true">
+                                <Icon size={18} />
+                            </span>
+                            <span className="home-category-card__label">{t(labelKey)}</span>
+                            <ArrowRight size={14} className="home-category-card__arrow" aria-hidden="true" />
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    )
+}
+
+function SportsHighlightsSection() {
+    const [state, setState] = useState({ loading: true, matches: [], simulated: true })
+
+    useEffect(() => {
+        const controller = new AbortController()
+        ;(async () => {
+            try {
+                const live = await fetchMatches({ view: 'live' }, controller.signal)
+                let list = live.matches ?? []
+                let simulated = Boolean(live.meta?.simulated)
+                if (list.length < 4) {
+                    const today = await fetchMatches({ view: 'date', date: brtDate() }, controller.signal)
+                    const seen = new Set(list.map((m) => m.id))
+                    for (const match of today.matches ?? []) {
+                        if (!seen.has(match.id)) list.push(match)
+                    }
+                    simulated = simulated || Boolean(today.meta?.simulated)
+                }
+                if (!controller.signal.aborted) {
+                    setState({ loading: false, matches: list.slice(0, 4), simulated })
+                }
+            } catch {
+                if (!controller.signal.aborted) setState({ loading: false, matches: [], simulated: true })
+            }
+        })()
+        return () => controller.abort()
+    }, [])
+
+    return (
+        <section className="home-section" aria-labelledby="home-sports-events">
+            <div className="home-section__head">
+                <div>
+                    <div className="home-sports-head-title">
+                        <h2 id="home-sports-events">{t('home.liveFootball')}</h2>
+                        {state.simulated && <span className="ds-badge ds-badge--gold">Modo demonstrativo</span>}
+                    </div>
+                    <p>{t('home.liveFootballHint')}</p>
+                </div>
+                <Link className="home-section__link" to="/sports">
+                    {t('home.sportsShowcase.cta')}
+                    <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+            </div>
+
+            {state.loading ? (
+                <div className="home-sports-grid">
+                    {Array.from({ length: 4 }, (_, idx) => (
+                        <div key={idx} className="home-match-card skeleton" style={{ minHeight: 112 }} aria-hidden="true" />
+                    ))}
+                </div>
+            ) : state.matches.length === 0 ? (
+                <p className="home-empty">{t('home.liveEmpty')}</p>
+            ) : (
+                <div className="home-sports-grid">
+                    {state.matches.map((match) => {
+                        const isLive = match.status?.phase === 'live'
+                        const hasScore = match.score?.home !== null && match.score?.away !== null
+                        return (
+                            <Link key={match.id} to={`/sports?partida=${encodeURIComponent(match.id)}`} className="home-match-card">
+                                <div className="home-match-card__meta">
+                                    <span className="home-match-card__league">{match.league?.name}</span>
+                                    <span className={`home-match-card__status${isLive ? ' is-live' : ''}`}>
+                                        {isLive && <Radio size={11} aria-hidden="true" />}
+                                        {isLive ? clockText(match.status) : `${dayLabel(match.kickoff.slice(0, 10))} · ${kickoffTime(match.kickoff)}`}
+                                    </span>
+                                </div>
+                                <div className="home-match-card__teams">
+                                    <div className="home-match-card__team">
+                                        <span>{match.home?.name}</span>
+                                        <strong className="tabular-nums">{hasScore ? match.score.home : '—'}</strong>
+                                    </div>
+                                    <div className="home-match-card__team">
+                                        <span>{match.away?.name}</span>
+                                        <strong className="tabular-nums">{hasScore ? match.score.away : '—'}</strong>
+                                    </div>
+                                </div>
+                            </Link>
+                        )
+                    })}
+                </div>
+            )}
+        </section>
+    )
+}
+
 function TopProviders() {
     const statuses = useProviderStatuses()
     const all = statuses.data?.providers ?? []
@@ -307,8 +332,58 @@ function TopProviders() {
     return (
         <Section id="home-providers" title={t('casino.topProviders')} hint={t('casino.topProvidersHint')} link={{ to: '/cassino/provedores', label: t('casino.seeAllProviders') }}>
             <ProviderGrid providers={ordered.slice(0, TOP_PROVIDERS)} rows={rows} />
-            <TotalsLine state={statuses} />
         </Section>
+    )
+}
+
+function TrustAndSupportStrip() {
+    const cards = [
+        {
+            to: '/conta/jogo-responsavel',
+            title: 'Jogo responsável',
+            body: 'Defina lembretes de sessão, períodos de pausa ou autoexclusão a qualquer momento.',
+            cta: 'Gerenciar limites',
+            Illustration: ResponsibleGamingIllustration,
+        },
+        {
+            to: '/conta/seguranca',
+            title: 'Segurança e privacidade',
+            body: 'Sessões protegidas no servidor, zero rastreadores e controle completo dos seus dados (LGPD).',
+            cta: 'Central de segurança',
+            Illustration: SecurityIllustration,
+        },
+        {
+            to: '/ajuda',
+            title: 'Central de ajuda',
+            body: 'Dúvidas frequentes sobre conta, catálogo, esportes e funcionamento transparente.',
+            cta: 'Abrir ajuda',
+            Illustration: HelpIllustration,
+        },
+    ]
+
+    return (
+        <section className="home-section" aria-labelledby="home-trust">
+            <div className="home-section__head">
+                <div>
+                    <h2 id="home-trust">{t('home.platform')}</h2>
+                </div>
+            </div>
+            <div className="home-trust-grid">
+                {cards.map(({ to, title, body, cta, Illustration }) => (
+                    <Link key={to} to={to} className="home-trust-card">
+                        <div className="home-trust-card__copy">
+                            <h3>{title}</h3>
+                            <p>{body}</p>
+                            <span className="home-trust-card__cta">
+                                <ShieldCheck size={14} aria-hidden="true" />
+                                {cta}
+                            </span>
+                        </div>
+                        <Illustration className="home-trust-card__art" />
+                    </Link>
+                ))}
+            </div>
+        </section>
     )
 }
 
@@ -327,58 +402,44 @@ function Section({ id, title, hint, link, children }) {
     )
 }
 
-function SportsShowcase() {
-    return (
-        <section className="home-section" aria-labelledby="home-sportsbook">
-            <div className="sports-showcase">
-                <img className="sports-showcase__bg" src="/images/banners/banner-sports.jpg" alt="" loading="lazy" decoding="async" />
-                <div className="sports-showcase__body">
-                    <span className="sports-showcase__badge">
-                        <Radio size={13} aria-hidden="true" />
-                        {t('home.sportsShowcase.tag')}
-                    </span>
-                    <h2 id="home-sportsbook">{t('home.sportsShowcase.title')}</h2>
-                    <p>{t('home.sportsShowcase.body')}</p>
-                    <ul className="sports-showcase__chips" aria-label={t('home.leagues')}>
-                        {SPORTS_LEAGUES.map((name) => <li key={name}>{name}</li>)}
-                    </ul>
-                    <Link to="/sports" className="button button--primary">
-                        <FootballIcon size={16} />
-                        {t('home.sportsShowcase.cta')}
-                        <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-                </div>
-            </div>
-        </section>
-    )
-}
-
 export default function HomePage() {
     const favorites = useFavoriteGames()
     const recent = useRecentGames()
 
-    const topRaw = useGameList({ ids: CURATED_TOP_IDS.join(',') })
-    const topOrdered = useMemo(() => {
-        const byId = new Map(topRaw.items.map((g) => [g.id, g]))
-        return CURATED_TOP_IDS.map((id) => byId.get(id)).filter(Boolean)
-    }, [topRaw.items])
-    const topList = useMemo(() => ({ ...topRaw, items: topOrdered, total: topOrdered.length || null }), [topRaw, topOrdered])
+    const featuredRaw = useGameList({ ids: CURATED_FEATURED_IDS.join(',') })
+    const featuredOrdered = useMemo(() => {
+        const byId = new Map(featuredRaw.items.map((g) => [g.id, g]))
+        return CURATED_FEATURED_IDS.map((id) => byId.get(id)).filter(Boolean)
+    }, [featuredRaw.items])
+    const featuredList = useMemo(() => ({ ...featuredRaw, items: featuredOrdered, total: featuredOrdered.length || null }), [featuredRaw, featuredOrdered])
 
-    const pgSoftGames = useGameList({ provider: 'pg-soft', sort: 'featured', limit: 16 })
-    const crashRaw = useGameList({ category: 'crash', sort: 'featured', limit: 24 })
-    const crashGames = useMemo(() => {
-        const items = crashRaw.items
-        if (!items.length) return crashRaw
-        const primary = []
-        const variants = []
-        for (const game of items) {
-            if (/^aviator\s+/i.test(game.name)) variants.push(game)
-            else primary.push(game)
+    const seenInFeatured = useMemo(() => new Set(CURATED_FEATURED_IDS), [])
+
+    const crashRaw = useGameList({ category: 'crash', sort: 'featured', limit: 16 })
+    const crashList = useMemo(() => {
+        const unique = crashRaw.items.filter((g) => !seenInFeatured.has(g.id))
+        return { ...crashRaw, items: unique.slice(0, 12) }
+    }, [crashRaw, seenInFeatured])
+
+    const pragmaticRaw = useGameList({ provider: 'pragmatic-play', sort: 'featured', limit: 14 })
+    const hacksawRaw = useGameList({ provider: 'hacksaw-gaming', sort: 'featured', limit: 10 })
+    const studiosList = useMemo(() => {
+        const merged = []
+        const seen = new Set([...seenInFeatured, ...crashList.items.map((g) => g.id)])
+        const maxLen = Math.max(pragmaticRaw.items.length, hacksawRaw.items.length)
+        for (let i = 0; i < maxLen && merged.length < 12; i += 1) {
+            const p = pragmaticRaw.items[i]
+            if (p && !seen.has(p.id)) { seen.add(p.id); merged.push(p) }
+            const h = hacksawRaw.items[i]
+            if (h && !seen.has(h.id) && merged.length < 12) { seen.add(h.id); merged.push(h) }
         }
-        return { ...crashRaw, items: [...primary, ...variants].slice(0, 16) }
-    }, [crashRaw])
-    const pragmaticGames = useGameList({ provider: 'pragmatic-play', sort: 'featured', limit: 16 })
-    const slotsGames = useGameList({ category: 'slots', sort: 'featured', limit: 16 })
+        return {
+            ...pragmaticRaw,
+            loading: pragmaticRaw.loading && hacksawRaw.loading,
+            items: merged,
+            total: (pragmaticRaw.total ?? 0) + (hacksawRaw.total ?? 0) || null,
+        }
+    }, [pragmaticRaw, hacksawRaw, seenInFeatured, crashList.items])
 
     const favoriteIds = favorites.ids.filter((id) => id.includes(':')).slice(0, 8)
     const recentIds = recent.items.map((item) => item.id).filter((id) => id.includes(':')).slice(0, 8)
@@ -388,64 +449,43 @@ export default function HomePage() {
     return (
         <div className="page home">
             <div className="page__inner">
-                <HighlightsTicker games={topOrdered} />
-
                 <HeroCarousel />
 
+                <CategoryStrip />
+
                 <GameCarouselRow
-                    id="home-most-played"
-                    icon={Flame}
+                    id="home-featured"
+                    icon={Crown}
                     iconTone="gold"
                     title={t('home.rows.mostPlayed')}
                     hint={t('home.rows.mostPlayedHint')}
-                    list={topList}
+                    list={featuredList}
                     seeAllTo="/cassino"
-                    hot
-                />
-
-                <GameCarouselRow
-                    id="home-pg-soft"
-                    icon={Crown}
-                    iconTone="emerald"
-                    title={t('home.rows.pgSoft')}
-                    hint={t('home.rows.pgSoftHint')}
-                    list={pgSoftGames}
-                    seeAllTo="/cassino/provedores/pg-soft"
                 />
 
                 <GameCarouselRow
                     id="home-crash-games"
                     icon={Zap}
-                    iconTone="cyan"
+                    iconTone="emerald"
                     title={t('home.rows.crash')}
                     hint={t('home.rows.crashHint')}
-                    list={crashGames}
+                    list={crashList}
                     seeAllTo="/cassino?categoria=crash"
                 />
 
                 <GameCarouselRow
-                    id="home-pragmatic"
+                    id="home-studios"
                     icon={Sparkles}
                     iconTone="gold"
                     title={t('home.rows.pragmatic')}
                     hint={t('home.rows.pragmaticHint')}
-                    list={pragmaticGames}
+                    list={studiosList}
                     seeAllTo="/cassino/provedores/pragmatic-play"
                 />
 
-                <GameCarouselRow
-                    id="home-slots"
-                    icon={Dices}
-                    iconTone="emerald"
-                    title={t('home.rows.slots')}
-                    hint={t('home.rows.slotsHint')}
-                    list={slotsGames}
-                    seeAllTo="/cassino?categoria=slots"
-                />
+                <SportsHighlightsSection />
 
                 <TopProviders />
-
-                <SportsShowcase />
 
                 {favoriteIds.length > 0 && (
                     <Section id="home-favorites" title={t('home.favorites')} link={{ to: '/favoritos', label: t('common.seeAll') }}>
@@ -458,6 +498,8 @@ export default function HomePage() {
                         <CatalogGrid list={{ ...recentCatalog, hasMore: false }} emptyText={t('home.recentEmpty')} />
                     </Section>
                 )}
+
+                <TrustAndSupportStrip />
             </div>
             <SiteFooter />
         </div>

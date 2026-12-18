@@ -2,12 +2,7 @@
     display: none;
 }
 
-.mobile-navigation-drawer .ant-drawer-content,
-.mobile-navigation-drawer .ant-drawer-header {
-    background: var(--bg-sidebar);
-}
-
-.mobile-navigation-drawer .ant-drawer-body {
+.mobile-navigation-drawer .ds-drawer__body {
     display: grid;
     align-content: start;
     gap: var(--space-4);
