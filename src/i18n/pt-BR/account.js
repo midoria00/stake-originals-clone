@@ -126,8 +126,6 @@ export default {
     wallet: {
         title: 'Carteira',
         subtitle: 'Saldo de 123 Coins guardado no servidor da Sorte no Play.',
-        free: 'Créditos gratuitos',
-        freeBody: 'Escolha um valor. Disponível enquanto o saldo for de até {limit} coins.',
         bonusTitle: 'Bônus ativos',
         bonusExpires: 'Expira em {date}',
         bonusRemaining: '{remaining} de {amount} restantes',
@@ -143,12 +141,11 @@ export default {
         noStats: 'As estatísticas aparecem depois das primeiras rodadas.',
         withdrawTitle: 'Saques',
         withdrawBody: 'Configure um provedor financeiro (PSP) no painel para habilitar saques bancários via Pix.',
-        added: '+{amount} 123 Coins adicionados.',
     },
 
     addCredits: {
         title: 'Adicionar créditos',
-        subtitle: 'Gerencie créditos da sua carteira e acompanhe a homologação do gateway de pagamentos.',
+        unavailable: 'Depósitos indisponíveis',
         sandboxTitle: 'Gateway de pagamentos (homologação)',
         sandboxBody: 'Ambiente técnico para validação de webhooks de pagamento antes da conexão de um provedor Pix/Cartão em produção. Nenhuma cobrança bancária real é feita enquanto um PSP não estiver configurado.',
         method: 'Método de pagamento',

@@ -97,6 +97,7 @@ function accountApp(localDev = false) {
         await emulator.seedUser({ email: 'admin@123bet.local', password: 'Senha-local-123', username: 'admin_local', role: 'admin' })
         console.log('[accounts] emulator on: jogador@123bet.local / admin@123bet.local, password Senha-local-123')
         const app = createAccountApp({
+            testFeatures: true,
             env: {
                 SUPABASE_URL: 'https://emulator.supabase.local', SUPABASE_ANON_KEY: keys.anonKey, SUPABASE_SERVICE_ROLE_KEY: keys.serviceKey,
                 ACCOUNT_HASH_SECRET: 'local-emulator-hash-secret-000000000000', PAYMENT_SANDBOX_WEBHOOK_SECRET: 'local-emulator-sandbox-secret-0000000000',

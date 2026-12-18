@@ -72,7 +72,6 @@ export const accountApi = {
     updateSettings: (settings) => api('PATCH', 'account/settings', settings),
     deleteAccount: (body) => post('account/delete', body),
     wallet: () => get('wallet'),
-    freeCredits: (amount) => post('wallet/free-credits', { amount: coinsInput(amount), idempotencyKey: newKey('free') }),
     transactions: (params = {}) => get(`wallet/transactions${query(params)}`),
     rounds: (params = {}) => get(`history/rounds${query(params)}`),
     sportsBets: (params = {}) => get(`history/sports${query(params)}`),

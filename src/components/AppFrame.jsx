@@ -29,7 +29,7 @@ export class RouteErrorBoundary extends Component {
                 <h1>{t('common.errorTitle')}</h1>
                 <p>{t('common.errorBody')}</p>
                 <div className="state-panel__actions">
-                    <button type="button" className="button button--primary" onClick={() => this.setState({ error: null })}>{t('common.retry')}</button>
+                    <button type="button" className="button button--primary" onClick={() => window.location.reload()}>{t('common.retry')}</button>
                     <Link to="/" className="button button--ghost" onClick={() => this.setState({ error: null })}>{t('common.backHome')}</Link>
                 </div>
             </div>

@@ -6,7 +6,6 @@ import { Coins } from '../brand/Brand'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
 import { formatCoins, formatDate, formatDateTime, formatMultiplier, formatNumber } from '../i18n/format'
-import { FREE_CREDIT_OPTIONS, FREE_CREDITS_CEILING } from '../wallet/ledger'
 import { accountApi, centsToCoins, errorMessage } from './api'
 import { useAuth } from './AuthContext'
 import { AuthPanel, Avatar, maskEmail, PasswordField, RequireAuth, useSubmit } from './components'
@@ -262,29 +261,6 @@ export const AccountPage = () => <RequireAuth><AccountOverview /></RequireAuth>
 
 // Carteira ----------------------------------------------------------------------------------------
 
-function FreeCredits() {
-    const { addFreeCredits, showToast } = useWallet()
-    const [busy, setBusy] = useState(false)
-    const add = async (amount) => {
-        setBusy(true)
-        const ok = await addFreeCredits(amount)
-        setBusy(false)
-        if (ok) showToast('win', t('wallet.addedTitle'), t('account.wallet.added', { amount: formatNumber(amount) }))
-        else showToast('error', t('wallet.addFree'), t('account.errors.ceiling_reached'))
-    }
-    return (
-        <section className="panel">
-            <h2>{t('account.wallet.free')}</h2>
-            <p>{t('account.wallet.freeBody', { limit: formatNumber(FREE_CREDITS_CEILING) })}</p>
-            <div className="chip-row">
-                {FREE_CREDIT_OPTIONS.map((amount) => (
-                    <button key={amount} type="button" className="button button--ghost button--small" disabled={busy} onClick={() => add(amount)}>+{formatNumber(amount)}</button>
-                ))}
-            </div>
-        </section>
-    )
-}
-
 function ServerWallet() {
     const { mainBalance, promoBalance } = useWallet()
     const { updateWallet } = useAuth()
@@ -300,7 +276,6 @@ function ServerWallet() {
                 <dl className="stat"><dt>{t('account.bonusBalance')}</dt><dd><Coins value={promoBalance} size={20} /></dd></dl>
             </div>
             <p className="muted">{t('account.coinsNote')}</p>
-            <FreeCredits />
             <section className="panel">
                 <h2>{t('account.wallet.bonusTitle')}</h2>
                 {state.data?.bonuses?.length ? (
@@ -353,17 +328,16 @@ function GameStats({ stats }) {
 
 export const AccountWalletPage = () => <RequireAuth><ServerWallet /></RequireAuth>
 
-// Adicionar créditos (free credits + payment sandbox) ---------------------------------------------
+// Depósitos ---------------------------------------------------------------------------------------
 
 const SANDBOX_ACTIONS = { pending: ['confirm', 'fail', 'cancel', 'expire'], confirmed: ['refund'] }
 
-function PaymentSandbox() {
+function PaymentSandbox({ list, reload }) {
     const id = useId()
     const { showToast } = useWallet()
     const [method, setMethod] = useState('pix_simulado')
     const [amount, setAmount] = useState('50,00')
     const [selected, setSelected] = useState(null)
-    const [list, reload] = useLoad(() => accountApi.payments())
     const [detail, setDetail] = useState(null)
     const open = async (paymentId) => {
         setSelected(paymentId)
@@ -439,14 +413,21 @@ function PaymentSandbox() {
     )
 }
 
-export const AddCreditsPage = () => (
-    <RequireAuth>
-        <Page title={t('account.addCredits.title')} subtitle={t('account.addCredits.subtitle')} narrow>
-            <FreeCredits />
-            <PaymentSandbox />
+function Deposits() {
+    const [list, reload] = useLoad(accountApi.payments)
+    return (
+        <Page title={t('account.addCredits.title')} narrow>
+            {list.data?.sandboxEnabled === true ? <PaymentSandbox list={list} reload={reload} /> : list.loading ? <Busy /> : (
+                <section className="panel">
+                    <h2>{t('account.addCredits.unavailable')}</h2>
+                    <Link to="/conta/carteira">{t('account.menu.wallet')}</Link>
+                </section>
+            )}
         </Page>
-    </RequireAuth>
-)
+    )
+}
+
+export const AddCreditsPage = () => <RequireAuth><Deposits /></RequireAuth>
 
 // Histórico ---------------------------------------------------------------------------------------
 

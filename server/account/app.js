@@ -375,6 +375,7 @@ const accountRoutes = {
     },
     'POST wallet/free-credits': {
         auth: 'user',
+        testOnly: true,
         run: async (ctx, body) => {
             await limitUser(ctx, 'free', 30, 3600)
             const cents = v.coinsToCents(body.amount)
@@ -473,19 +474,25 @@ function keysetCursor(raw) {
 const paymentRoutes = {
     'GET payments': {
         auth: 'user',
-        run: async (ctx) => ({ sandbox: true, items: camel(await ctx.rpc('list_payments', { p_user: ctx.userId, p_limit: 20 })) }),
+        run: async (ctx) => ({
+            sandbox: true,
+            sandboxEnabled: ctx.testFeatures,
+            items: camel(await ctx.rpc('list_payments', { p_user: ctx.userId, p_limit: 20 })),
+        }),
     },
     'GET payments/detail': {
         auth: 'user',
         run: async (ctx) => {
             const detail = await ctx.rpc('payment_get', { p_user: ctx.userId, p_attempt: v.uuid(ctx.url.searchParams.get('id')) })
             if (!detail) throw new ApiError(404, 'payment_not_found')
+            if (!ctx.testFeatures) return camel(detail)
             const provider = createSandboxProvider({ secret: ctx.config.sandboxSecret })
             return camel({ ...detail, instructions: provider.createPayment({ attempt: detail.attempt }).instructions })
         },
     },
     'POST payments': {
         auth: 'user',
+        testOnly: true,
         run: async (ctx, body) => {
             await limitUser(ctx, 'payment', 30, 3600)
             const provider = createSandboxProvider({ secret: ctx.config.sandboxSecret })
@@ -501,6 +508,7 @@ const paymentRoutes = {
     },
     'POST payments/simulate': {
         auth: 'user',
+        testOnly: true,
         run: async (ctx, body) => {
             await limitUser(ctx, 'payment-sim', 60, 3600)
             const provider = createSandboxProvider({ secret: ctx.config.sandboxSecret })
@@ -518,6 +526,7 @@ const paymentRoutes = {
     },
     'POST payments/webhook/sandbox': {
         auth: 'public',
+        testOnly: true,
         csrf: false,
         raw: true,
         run: async (ctx) => {
@@ -661,14 +670,14 @@ function routeKey(request, url) {
     return `${request.method} ${path}`
 }
 
-export function createAccountApp({ env = process.env, fetch, rng = games.cryptoRng, now = Date.now, sleep, sports = createSportsService({ env, now }) } = {}) {
+export function createAccountApp({ env = process.env, fetch, rng = games.cryptoRng, now = Date.now, sleep, sports = createSportsService({ env, now }), testFeatures = false } = {}) {
     const config = readConfig(env)
     const sb = config.enabled ? createSupabase({ url: config.url, anonKey: config.anonKey, serviceKey: config.serviceKey, fetch }) : null
     const wait = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
     return {
         config,
         gamesCentralWallet: createGamesCentralAccountWallet(sb),
-        handle: (request) => dispatch(request, { config, sb, rng, now, sleep: wait, sports }),
+        handle: (request) => dispatch(request, { config, sb, rng, now, sleep: wait, sports, testFeatures }),
     }
 }
 
@@ -724,6 +733,7 @@ async function dispatch(request, deps) {
             if (route.game) await limitUser(ctx, 'games', 900, 60)
         }
 
+        if (route.testOnly && !deps.testFeatures) throw new ApiError(404, 'not_found')
         const body = request.method === 'GET' || route.raw ? {} : await readJson(request)
         const result = await route.run(ctx, body)
         if (result instanceof Response) {

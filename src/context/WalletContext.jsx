@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { applyEntry, canAddFreeCredits, canPlace, loadWallet, round2, saveBalance, saveWallet } from '../wallet/ledger'
+import { applyEntry, canPlace, loadWallet, round2, saveBalance, saveWallet } from '../wallet/ledger'
 import { useAuth } from '../account/AuthContext'
-import { accountApi, centsToCoins } from '../account/api'
+import { centsToCoins } from '../account/api'
 
 const WalletContext = createContext(null)
 
@@ -69,22 +69,6 @@ export function WalletProvider({ children }) {
         commit(applyEntry(stateRef.current, 'win', value, source))
     }, [commit])
 
-    // Resolves to true when the credits were added (server mode asks the API).
-    const addFreeCredits = useCallback(async (amount) => {
-        if (serverModeRef.current) {
-            try {
-                updateWallet((await accountApi.freeCredits(amount)).wallet)
-                return true
-            } catch {
-                return false
-            }
-        }
-        const value = Number(amount)
-        if (!canAddFreeCredits(stateRef.current, value)) return false
-        commit(applyEntry(stateRef.current, 'refill', value, 'wallet'))
-        return true
-    }, [commit, updateWallet])
-
     const resetBalance = useCallback(() => commit(applyEntry(stateRef.current, 'reset', 0, 'wallet')), [commit])
 
     const dismissMigrationNotice = useCallback(() => commit({ ...stateRef.current, migrationSeen: true }), [commit])
@@ -112,12 +96,11 @@ export function WalletProvider({ children }) {
         migrationSeen: wallet.migrationSeen,
         placeBet,
         addWinnings,
-        addFreeCredits,
         resetBalance,
         dismissMigrationNotice,
         toasts,
         showToast,
-    }), [serverMode, main, promo, updateWallet, wallet, placeBet, addWinnings, addFreeCredits, resetBalance, dismissMigrationNotice, toasts, showToast])
+    }), [serverMode, main, promo, updateWallet, wallet, placeBet, addWinnings, resetBalance, dismissMigrationNotice, toasts, showToast])
 
     return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>
 }

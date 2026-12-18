@@ -67,6 +67,14 @@ async function admin(path, init = {}) {
     return { status: response.status, data }
 }
 
+async function fundTestWallet(user, amount = 100_000) {
+    const result = await admin('/rest/v1/rpc/_post', {
+        method: 'POST',
+        body: JSON.stringify({ p_user: user.id, p_type: 'admin_adjustment', p_main: amount, p_promo: 0, p_origin: 'admin' }),
+    })
+    if (result.status !== 200) throw new Error(`test wallet funding ${result.status}`)
+}
+
 // Confirmed test user: the admin API returns the confirmation token hash, and the app's own
 // /auth/confirm route verifies it with Supabase Auth (the same step as clicking the e-mail link).
 async function newUser(tag) {
@@ -94,8 +102,7 @@ try {
     check('confirmation link signs in (httpOnly session cookies)', a.confirm.status === 200 && a.c.jar.has('__Host-123bet-at') && a.c.jar.has('__Host-123bet-rt'), `status ${a.confirm.status}`)
     check('new account starts with an empty wallet', a.confirm.data?.wallet?.balance === 0 && a.confirm.data?.wallet?.promoBalance === 0)
     check('profile created from sign-up data', a.confirm.data?.profile?.username === a.username)
-    const funded = await a.c.post('wallet/free-credits', { amount: '1000', idempotencyKey: key('fixture-fund') })
-    if (funded.status !== 200) throw new Error(`fund A ${funded.status}`)
+    await fundTestWallet(a)
 
     const login = client()
     const loginRes = await login.post('auth/login', { email: a.email, password: a.password })
@@ -144,7 +151,7 @@ try {
 
     // Wallet, games, history ---------------------------------------------------------------------
     const free = await a.c.post('wallet/free-credits', { amount: '500', idempotencyKey: key('free') })
-    check('free credits', free.status === 200 && free.data.wallet.balance === 150000, `status ${free.status}`)
+    check('free credits are disabled', free.status === 404 && (await a.c.get('wallet')).data.wallet.balance === 100000, `status ${free.status}`)
     const dice = await a.c.post('games/dice', { stake: '10', target: 50, direction: 'over', idempotencyKey: key('dice') })
     check('dice round on the server', dice.status === 200 && typeof dice.data.round.result.roll === 'number', `status ${dice.status} ${dice.data?.error ?? ''}`)
     const limbo = await a.c.post('games/limbo', { stake: '5', target: 2, idempotencyKey: key('limbo') })
@@ -229,8 +236,8 @@ try {
     check("user B cannot play user A's round", (await b.c.post('games/mines/reveal', { roundId: openA.data.round.id, tile: 0 })).status === 404)
     check("user B cannot cash out user A's round", (await b.c.post('games/mines/cashout', { roundId: openA.data.round.id })).status === 404)
     const payA = await a.c.post('payments', { method: 'pix_simulado', amount: '10', idempotencyKey: key('pay') })
-    check("user B cannot read user A's sandbox payment", (await b.c.get(`payments/detail?id=${payA.data.attempt.id}`)).status === 404)
-    check("user B cannot drive user A's sandbox payment", (await b.c.post('payments/simulate', { id: payA.data.attempt.id, action: 'confirm' })).status === 404)
+    check('sandbox payments are disabled', (await a.c.get('payments')).data?.sandboxEnabled === false && payA.status === 404)
+    check('sandbox simulation is disabled', (await b.c.post('payments/simulate', { action: 'confirm' })).status === 404)
     check('user B is not staff', (await b.c.get('admin/overview')).status === 403)
     check('B balance untouched by A activity', (await b.c.get('wallet')).data.wallet.balance === 0)
 
@@ -253,8 +260,7 @@ try {
     // Concurrency on the real database -------------------------------------------------------------
     const c = await newUser('c')
     users.push(c)
-    const concurrentFunds = await c.c.post('wallet/free-credits', { amount: '1000', idempotencyKey: key('fixture-fund') })
-    if (concurrentFunds.status !== 200) throw new Error(`fund C ${concurrentFunds.status}`)
+    await fundTestWallet(c)
     const burst = await Promise.all(Array.from({ length: 20 }, () => c.c.post('games/limbo', { stake: '300', target: 1000000, idempotencyKey: key('burst') })))
     const accepted = burst.filter((r) => r.status === 200).length
     const refused = burst.filter((r) => r.data?.error === 'insufficient_funds').length
@@ -267,7 +273,7 @@ try {
     const ids = new Set(dup.filter((r) => r.status === 200).map((r) => r.data.round.id))
     check('same idempotency key in parallel: one round', ids.size === 1 && dup.every((r) => r.status === 200), `${ids.size} round(s), statuses ${[...new Set(dup.map((r) => r.status))]}`)
 
-    await c.c.post('wallet/free-credits', { amount: '100', idempotencyKey: key('free') })
+    await fundTestWallet(c, 10_000)
     const round = await c.c.post('games/mines/start', { stake: '1', mines: 1, idempotencyKey: key('mines') })
     // Parallel reveals of different tiles may legitimately succeed one after another; what must hold
     // is that no accepted reveal is lost and requests racing on the same step are refused.

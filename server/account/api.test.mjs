@@ -11,6 +11,10 @@ const SERVICE_KEY = 'sb_secret_test_service_key_000000000000'
 const ANON_KEY = 'sb_publishable_test_anon_key_0000000000'
 const SANDBOX_SECRET = 'sandbox-webhook-secret-for-tests-only-0000'
 const CRON_SECRET = 'cron-secret-for-tests-only-000000000000000'
+const env = {
+    SUPABASE_URL: 'https://emulator.supabase.test', SUPABASE_ANON_KEY: ANON_KEY, SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY,
+    ACCOUNT_HASH_SECRET: 'hash-secret-for-tests-only-000000000000', PAYMENT_SANDBOX_WEBHOOK_SECRET: SANDBOX_SECRET, CRON_SECRET,
+}
 
 let db
 let emulator
@@ -35,7 +39,7 @@ const authFetch = async (target, init) => {
 const rng = { float: () => floats.shift() ?? 0.5, int: (min) => (ints.length ? ints.shift() : min) }
 
 let ipCounter = 0
-function client(origin = ORIGIN) {
+function client(origin = ORIGIN, target = app) {
     const jar = new Map()
     const ip = `203.0.113.${(ipCounter += 1) % 250}`
     async function call(method, path, body, { headers = {}, raw } = {}) {
@@ -43,7 +47,7 @@ function client(origin = ORIGIN) {
         if ((body !== undefined || raw !== undefined) && !sent['content-type']) sent['content-type'] = 'application/json'
         const cookie = [...jar].map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join('; ')
         if (cookie) sent.cookie = cookie
-        const response = await app.handle(new Request(`${ORIGIN}/api/app/${path}`, {
+        const response = await target.handle(new Request(`${ORIGIN}/api/app/${path}`, {
             method, headers: sent, body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
         }))
         for (const header of response.headers.getSetCookie()) {
@@ -72,8 +76,7 @@ const PASSWORD = 'Senha-forte-2026'
 let seq = 0
 const key = (prefix = 'k') => `${prefix}-${Date.now().toString(36)}-${(seq += 1).toString().padStart(4, '0')}`
 
-async function register(email, username) {
-    const c = client()
+async function register(email, username, c = client()) {
     const signup = await c.post('auth/signup', { email, username, fullName: 'Pessoa Teste', password: PASSWORD, passwordConfirm: PASSWORD, acceptTerms: true, acceptPrivacy: true })
     assert.equal(signup.status, 200, JSON.stringify(signup.data))
     const confirm = await c.post('auth/confirm', { tokenHash: emulator.lastLink(email, 'signup') })
@@ -86,15 +89,26 @@ before(async () => {
     db = await createTestDatabase()
     emulator = createEmulator({ db, serviceKey: SERVICE_KEY, anonKey: ANON_KEY, now })
     app = createAccountApp({
-        env: {
-            SUPABASE_URL: 'https://emulator.supabase.test', SUPABASE_ANON_KEY: ANON_KEY, SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY,
-            ACCOUNT_HASH_SECRET: 'hash-secret-for-tests-only-000000000000', PAYMENT_SANDBOX_WEBHOOK_SECRET: SANDBOX_SECRET, CRON_SECRET,
-        },
+        env, testFeatures: true,
         fetch: authFetch, rng, now, sleep: async (ms) => { offset += ms },
     })
 })
 
 after(() => db.close())
+
+test('deployed accounts cannot claim free credits or mutate sandbox payments', async () => {
+    const deployed = createAccountApp({ env, fetch: authFetch, now })
+    const c = client(ORIGIN, deployed)
+    await register('production-check@example.com', 'production_check', c)
+    const before = await c.get('wallet')
+    assert.equal((await c.get('payments')).data.sandboxEnabled, false)
+    assert.equal((await c.post('wallet/free-credits', { amount: 100, idempotencyKey: key() })).status, 404)
+    assert.equal((await c.post('payments', { method: 'pix_simulado', amount: 50, idempotencyKey: key() })).status, 404)
+    assert.equal((await c.post('payments/simulate')).status, 404)
+    assert.equal((await c.post('payments/webhook/sandbox')).status, 404)
+    assert.deepEqual((await c.get('wallet')).data.wallet, before.data.wallet)
+    assert.deepEqual((await c.get('payments')).data.items, [])
+})
 
 describe('server RNG', () => {
     test('the crypto RNG yields floats in [0, 1) and ints in range', async () => {

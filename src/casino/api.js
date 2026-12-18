@@ -15,8 +15,19 @@ async function requestJson(url, signal, method = 'GET') {
 
 const query = (params) => new URLSearchParams(Object.entries(params).filter(([, value]) => value !== null && value !== undefined && value !== ''))
 
-export const fetchProviders = (signal) => requestJson('/api/casino/providers', signal)
-export const fetchGames = (params, signal) => requestJson(`/api/casino/games?${query(params)}`, signal)
+export async function fetchProviders(signal) {
+    const data = await requestJson('/api/casino/providers', signal)
+    if (!Array.isArray(data.providers) || data.providers.some((row) => !row?.id || !row.status)) {
+        throw new Error(t('casino.totalsError'))
+    }
+    return data
+}
+
+export async function fetchGames(params, signal) {
+    const data = await requestJson(`/api/casino/games?${query(params)}`, signal)
+    if (!Array.isArray(data.items)) throw new Error(t('casino.loadError'))
+    return data
+}
 export const fetchLaunch = (id, signal) => requestJson(`/api/casino/launch?${query({ game: id })}`, signal)
 export const fetchSportsbookLaunch = (signal) => requestJson('/api/casino/sportsbook', signal)
 export const fetchDemos = (signal) => requestJson('/api/casino/demos', signal)

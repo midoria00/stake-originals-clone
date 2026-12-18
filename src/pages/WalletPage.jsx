@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Coins } from '../brand/Brand'
-import { useFreeCredits } from '../components/Header'
 import Page, { useConfirm } from '../components/Page'
 import { useWallet } from '../context/WalletContext'
 import { t, tRaw } from '../i18n'
 import { formatCoins, formatDateTime, formatNumber, formatPercent } from '../i18n/format'
-import { FREE_CREDIT_OPTIONS, FREE_CREDITS_CEILING, INITIAL_BALANCE } from '../wallet/ledger'
+import { INITIAL_BALANCE } from '../wallet/ledger'
 
 const PAGE_SIZE = 20
 const signed = (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatCoins(Math.abs(value))}`
@@ -22,7 +21,6 @@ export default function WalletPage() {
 
 function VisitorWalletPage() {
     const { balance, history, stats, resetBalance, showToast } = useWallet()
-    const addFree = useFreeCredits()
     const confirm = useConfirm()
     const [limit, setLimit] = useState(PAGE_SIZE)
     const net = stats.returned - stats.wagered
@@ -44,15 +42,6 @@ function VisitorWalletPage() {
                 <section className="panel wallet-balance" aria-labelledby="wallet-balance">
                     <p className="muted" id="wallet-balance">{t('wallet.balance')}</p>
                     <p className="wallet-balance__value"><Coins value={balance} size={30} /></p>
-                    <h2>{t('wallet.addFree')}</h2>
-                    <div className="chip-row">
-                        {FREE_CREDIT_OPTIONS.map((amount) => (
-                            <button key={amount} type="button" className="button button--primary button--small" onClick={() => addFree(amount)}>
-                                {t('wallet.addAmount', { amount: formatNumber(amount) })}
-                            </button>
-                        ))}
-                    </div>
-                    <p className="muted">{t('pages.wallet.freeHint', { limit: formatNumber(FREE_CREDITS_CEILING) })}</p>
                 </section>
                 <section className="panel" aria-labelledby="wallet-rules">
                     <h2 id="wallet-rules">{t('pages.wallet.rulesTitle')}</h2>

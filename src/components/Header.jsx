@@ -2,24 +2,13 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Building2, Dices, Menu, Star } from 'lucide-react'
 import { Logo } from '../brand/Brand'
 import { HeaderAccount } from '../account/components'
-import { useWallet } from '../context/WalletContext'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
-import { formatNumber } from '../i18n/format'
 import { useFavoriteGames } from '../lib/storage'
-import { FREE_CREDITS_CEILING } from '../wallet/ledger'
 import { FootballIcon } from './icons'
 import SearchBox from './SearchBox'
 
 const CASINO_PATHS = ['/cassino', '/favoritos', '/recentes']
-
-export function useFreeCredits() {
-    const { addFreeCredits, showToast } = useWallet()
-    return async (amount) => {
-        if (await addFreeCredits(amount)) showToast('win', t('wallet.addedTitle'), t('wallet.addedBody', { amount: formatNumber(amount) }))
-        else showToast('error', t('wallet.addFree'), t('wallet.ceilingReached', { limit: formatNumber(FREE_CREDITS_CEILING) }))
-    }
-}
 
 function Header({ menuOpen, menuButtonRef, onMenuClick }) {
     const { pathname } = useLocation()
