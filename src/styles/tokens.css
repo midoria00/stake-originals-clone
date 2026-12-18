@@ -3,56 +3,56 @@
 :root {
     color-scheme: dark;
 
-    /* Surfaces — deep obsidian dark with crisp emerald & gold accents */
-    --bg-app: #080b0f;
-    --bg-header: #0b0f15;
-    --bg-sidebar: #0b0f15;
-    --bg-main: #0c1015;
-    --surface-1: #11161f;
-    --surface-2: #161d28;
-    --surface-3: #1d2634;
-    --surface-hover: #243042;
+    /* Surfaces — slate with mint and gold accents */
+    --bg-app: #080f15;
+    --bg-header: #101a23;
+    --bg-sidebar: #101a23;
+    --bg-main: #0a121a;
+    --surface-1: #14202b;
+    --surface-2: #1b2a37;
+    --surface-3: #223544;
+    --surface-hover: #293e4c;
 
     --bg-primary: var(--bg-main);
     --bg-secondary: var(--bg-sidebar);
     --bg-tertiary: var(--surface-2);
     --bg-input: var(--surface-1);
 
-    --border-subtle: #1e2736;
-    --border-default: #293548;
-    --border-strong: #3a4a63;
+    --border-subtle: #263744;
+    --border-default: #394f5f;
+    --border-strong: #627e90;
     --border-color: var(--border-subtle);
 
     /* Text */
-    --text-primary: #f5f8fc;
-    --text-secondary: #a8b5c6;
-    --text-muted: #76859a;
-    --text-disabled: #495668;
+    --text-primary: #f5f9fc;
+    --text-secondary: #c2d0dc;
+    --text-muted: #a1b5c6;
+    --text-disabled: #8297a9;
 
-    /* Brand and states — Emerald Green (#00e701) + Luxury Gold (#cfa551) */
-    --primary: #00e701;
-    --primary-hover: #2ff830;
-    --primary-active: #00c401;
-    --primary-soft: rgba(0, 231, 1, 0.14);
-    --on-primary: #031504;
-    --gold: #cfa551;
-    --gold-hover: #e5be6c;
-    --gold-soft: rgba(207, 165, 81, 0.16);
+    /* Brand and states — Clover and gold */
+    --primary: #49e5aa;
+    --primary-hover: #7bf1c3;
+    --primary-active: #30cd95;
+    --primary-soft: rgba(73, 229, 170, 0.12);
+    --on-primary: #042118;
+    --gold: #efc574;
+    --gold-hover: #f8d99d;
+    --gold-soft: rgba(239, 197, 116, 0.13);
     --cyan: #38bdf8;
     --cyan-soft: rgba(56, 189, 248, 0.14);
     --hero-overlay: #06090d;
-    --hero-accent: #4dff4e;
-    --accent-warm: #cfa551;
-    --accent-warm-hover: #e5be6c;
+    --hero-accent: #79f2c1;
+    --accent-warm: #efc574;
+    --accent-warm-hover: #f8d99d;
     --accent-orange: #ff8a3d;
-    --success: #00e701;
-    --success-soft: rgba(0, 231, 1, 0.14);
-    --danger: #ff4d5f;
-    --danger-soft: rgba(255, 77, 95, 0.14);
+    --success: #49e5aa;
+    --success-soft: rgba(73, 229, 170, 0.12);
+    --danger: #ff8290;
+    --danger-soft: rgba(255, 130, 144, 0.12);
 
     --accent-blue: #3c8dff;
     --accent-green: var(--success);
-    --accent-green-hover: #00c401;
+    --accent-green-hover: #30cd95;
     --accent-yellow: var(--accent-warm);
     --accent-red: var(--danger);
     --accent-purple: #8b7bff;
@@ -61,12 +61,12 @@
     --shadow-sm: 0 6px 18px rgba(0, 6, 14, 0.24);
     --shadow-md: 0 10px 30px rgba(0, 6, 14, 0.32);
     --shadow-lg: 0 18px 44px rgba(0, 6, 14, 0.4);
-    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent);
+    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 75%, transparent);
 
     /* Typography */
     --font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-display: 'Manrope Variable', 'Manrope', var(--font-family);
-    --font-size-xs: 11px;
+    --font-size-xs: 12px;
     --font-size-sm: 13px;
     --font-size-md: 15px;
     --font-size-lg: 18px;
@@ -87,14 +87,14 @@
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 14px;
-    --radius-xl: 20px;
+    --radius-xl: 16px;
     --radius-full: 9999px;
     --transition-fast: 0.15s ease;
     --transition-normal: 0.25s ease;
 
     /* Layout */
     --header-height: 64px;
-    --sidebar-width: 248px;
+    --sidebar-width: 236px;
     --content-max: 1380px;
     --mobile-header-height: 56px;
     --mobile-nav-height: 60px;
@@ -104,8 +104,8 @@
     --z-overlay: 1000;
 
     /* Scrollbars (>= 3:1 thumb contrast against track) */
-    --scrollbar-thumb: #3a4a63;
-    --scrollbar-track: #0c1015;
+    --scrollbar-thumb: #627e90;
+    --scrollbar-track: #0a121a;
 }
 
 .app-sidebar,

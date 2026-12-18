@@ -18,11 +18,9 @@ export function maskEmail(email) {
     return `${name.slice(0, 1)}${'•'.repeat(Math.max(name.length - 1, 2))}@${domain}`
 }
 
-const AVATAR_HUES = [152, 200, 265, 330, 28, 48]
 export function Avatar({ name = '?', size = 36 }) {
-    const hue = AVATAR_HUES[[...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % AVATAR_HUES.length]
     return (
-        <span className="account-avatar" style={{ '--avatar-size': `${size}px`, '--avatar-hue': hue }} aria-hidden="true">
+        <span className="account-avatar" style={{ '--avatar-size': `${size}px` }} aria-hidden="true">
             {name.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || '?'}
         </span>
     )

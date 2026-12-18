@@ -1,4 +1,4 @@
-/* 123bet homepage: highlights ticker, hero carousel with peek, curated rows & sports */
+/* Sorte no Play homepage: highlights ticker, hero carousel, curated rows & sports */
 
 /* ----- top highlights ticker ----- */
 .highlights-ticker {
@@ -19,8 +19,7 @@
     flex-shrink: 0;
     padding: 7px 12px;
     border-radius: 10px;
-    background: linear-gradient(135deg, rgba(0, 231, 1, 0.2) 0%, rgba(207, 165, 81, 0.22) 100%);
-    border: 1px solid rgba(0, 231, 1, 0.34);
+    background: var(--primary-soft);
     color: var(--primary);
     font-size: 11px;
     font-weight: 900;
@@ -102,38 +101,15 @@
 .highlights-ticker__info small {
     overflow: hidden;
     color: var(--gold);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-size: 12px;
+    font-weight: 550;
     text-overflow: ellipsis;
-    text-transform: uppercase;
     white-space: nowrap;
 }
 
 /* ----- hero carousel ----- */
 .hero-carousel {
     position: relative;
-}
-
-.hero-carousel::before,
-.hero-carousel::after {
-    position: absolute;
-    top: 0;
-    bottom: 34px;
-    z-index: 4;
-    width: 64px;
-    content: '';
-    pointer-events: none;
-}
-
-.hero-carousel::before {
-    left: 0;
-    background: linear-gradient(90deg, var(--bg-main) 0%, transparent 100%);
-}
-
-.hero-carousel::after {
-    right: 0;
-    background: linear-gradient(270deg, var(--bg-main) 0%, transparent 100%);
 }
 
 .hero-carousel__controls {
@@ -187,7 +163,7 @@
 }
 
 .hero-carousel__slide {
-    flex: 0 0 84%;
+    flex: 0 0 100%;
     scroll-snap-align: center;
 }
 
@@ -238,7 +214,7 @@
     overflow: hidden;
     min-height: clamp(220px, 24vw, 310px);
     align-content: center;
-    padding: clamp(24px, 3.6vw, 40px) clamp(24px, 4vw, 48px);
+    padding: clamp(24px, 3.6vw, 40px) clamp(68px, 6vw, 96px);
     border: 1px solid color-mix(in oklab, var(--primary) 26%, var(--border-subtle));
     border-radius: var(--radius-xl);
     background:
@@ -286,7 +262,7 @@
     z-index: 2;
     display: grid;
     gap: 10px;
-    max-width: 560px;
+    max-width: min(54%, 560px);
 }
 
 .home-hero__eyebrow {
@@ -311,7 +287,7 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: clamp(24px, 3.3vw, 38px);
+    font-size: clamp(26px, 3.2vw, 40px);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.08;
@@ -322,7 +298,7 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: clamp(24px, 3.3vw, 38px);
+    font-size: clamp(26px, 3.2vw, 40px);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.08;
@@ -541,12 +517,6 @@
     font-weight: 700;
 }
 
-@media (max-width: 1100px) {
-    .hero-carousel__slide {
-        flex: 0 0 94%;
-    }
-}
-
 @media (max-width: 768px) {
     .highlights-ticker {
         padding: 6px 8px;
@@ -556,23 +526,38 @@
         display: none;
     }
 
-    .hero-carousel::before,
-    .hero-carousel::after,
     .hero-carousel__controls {
         display: none;
     }
 
-    .hero-carousel__slide {
-        flex: 0 0 100%;
+    .home-hero {
+        padding: 24px 20px;
+    }
+
+    .home-hero__content {
+        max-width: 100%;
     }
 
     .home-hero--visual::before {
         background: linear-gradient(
             180deg,
-            rgba(8, 11, 15, 0.88) 0%,
+            rgba(8, 11, 15, 0.72) 0%,
             rgba(8, 11, 15, 0.78) 65%,
             rgba(8, 11, 15, 0.94) 100%
         );
+    }
+
+    .sports-showcase::before {
+        background: linear-gradient(105deg, #09131df7 0%, #09131dda 58%, #09131d88 100%);
+    }
+
+    .home-hero__actions {
+        gap: 8px;
+    }
+
+    .home-hero__actions .button {
+        padding-inline: 12px;
+        font-size: 14px;
     }
 
     .home-section {

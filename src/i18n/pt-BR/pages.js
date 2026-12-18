@@ -2,7 +2,6 @@
 export default {
     casino: {
         title: 'Cassino',
-        subtitle: 'Catálogo oficial de provedores conectado ao vivo via API.',
         filterLabel: 'Filtrar jogos',
         all: 'Todos',
         favorites: 'Favoritos',

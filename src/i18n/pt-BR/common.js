@@ -20,7 +20,7 @@ export default {
     yesterday: 'Ontem',
     empty: 'Nada por aqui ainda.',
     search: 'Buscar',
-    searchPlaceholder: 'Buscar jogos, provedores ou times…',
+    searchPlaceholder: 'Buscar jogos ou provedores',
     noResults: 'Nenhum resultado para "{query}".',
     favorite: 'Favoritar',
     unfavorite: 'Remover dos favoritos',

@@ -107,8 +107,8 @@ function Layout() {
             <div className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}>
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
                 <div className="app-main-wrapper">
-                    <PromoTopBar />
                     <Header menuOpen={Boolean(menuOpen)} menuButtonRef={menuButtonRef} onMenuClick={() => setMenuOpen(true)} />
+                    {!isPlayer && <PromoTopBar />}
                     <SessionExpiredNotice />
                     <main id="main" className="main-content" tabIndex={-1}>
                         <RouteErrorBoundary key={pathname}>

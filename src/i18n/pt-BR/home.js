@@ -73,9 +73,9 @@ export default {
         scrollRight: 'Ver próximos jogos',
         gamesCount: '{count} jogos',
         slides: {
-            mainEyebrow: 'SORTE NO PLAY · CASSINO & ESPORTES AO VIVO',
+            mainEyebrow: 'Sorte no Play',
             mainTitle: 'Mais de 550 jogos oficiais e esportes ao vivo.',
-            mainBody: 'PG Soft, Pragmatic Play, Spribe, Hacksaw, BGaming e Red Tiger com abertura instantânea pela API.',
+            mainBody: 'Encontre os jogos da PG Soft, Pragmatic Play e Spribe ou acompanhe as partidas de hoje.',
             mainCta: 'Explorar cassino',
             mainSecondary: 'Ver esportes',
             fortuneEyebrow: 'OS MELHORES DA PG SOFT',
@@ -115,7 +115,7 @@ export default {
         cta: 'Abrir Sportsbook ao Vivo',
     },
     footer: {
-        tagline: 'A Sorte no Play reúne mais de 550 jogos de cassino de 18 provedores via API e esportes ao vivo em uma experiência rápida, transparente e segura.',
+        tagline: 'Jogos de cassino e esportes ao vivo em um só lugar.',
         colPlatform: 'Plataforma',
         colGames: 'Jogos',
         colAccount: 'Minha área',

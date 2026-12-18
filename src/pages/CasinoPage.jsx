@@ -71,13 +71,11 @@ export default function CasinoPage() {
     return (
         <Page
             title={t('pages.casino.title')}
-            subtitle={t('pages.casino.subtitle')}
             actions={<Link className="button button--ghost button--small" to="/cassino/provedores">{t('nav.providers')}</Link>}
         >
             <section className="section-banner" aria-label={t('casino.lobbyBannerTag')}>
                 <img className="section-banner__bg" src="/images/banners/banner-casino.jpg" alt="" decoding="async" />
                 <div className="section-banner__content">
-                    <span className="section-banner__tag">{t('casino.lobbyBannerTag')}</span>
                     <h2>{t('casino.lobbyBannerTitle')}</h2>
                     <p>{t('casino.lobbyBannerBody')}</p>
                     <a className="button button--primary button--small" href="#buscar-jogo">{t('casino.lobbyBannerCta')}</a>

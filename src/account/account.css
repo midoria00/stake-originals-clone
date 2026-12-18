@@ -13,7 +13,7 @@
     padding: 3px;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
-    background: var(--surface-1);
+    background: var(--bg-main);
 }
 
 .account-balance__trigger {
@@ -38,11 +38,11 @@
 
 .account-balance__label {
     color: var(--text-secondary);
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 600;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 500px) {
     .account-balance__trigger {
         padding-inline: 4px;
         font-size: 12px;
@@ -50,6 +50,17 @@
 
     .account-balance__deposit svg {
         display: none;
+    }
+
+    .app-header .account-balance__deposit {
+        min-height: 36px;
+        padding-inline: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    .account-balance__trigger {
+        font-size: 11px;
     }
 }
 
@@ -77,8 +88,9 @@
     width: var(--avatar-size, 36px);
     height: var(--avatar-size, 36px);
     border-radius: var(--radius-full);
-    background: linear-gradient(135deg, hsl(var(--avatar-hue) 70% 46%), hsl(calc(var(--avatar-hue) + 40) 72% 36%));
-    color: #fff;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border-subtle));
     font-family: var(--font-display);
     font-size: calc(var(--avatar-size, 36px) * 0.38);
     font-weight: 800;
@@ -114,7 +126,9 @@
     right: 0;
     z-index: 60;
     width: 300px;
-    max-height: min(80vh, 640px);
+    max-height: min(calc(100dvh - 128px), 760px);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
     overflow-y: auto;
     padding: var(--space-3);
     border: 1px solid var(--border-default);
@@ -155,7 +169,7 @@
 
 .account-menu__balances {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
     margin: var(--space-2) 0;
 }
@@ -169,15 +183,16 @@
 .account-menu__balances dt {
     color: var(--text-muted);
     font-size: var(--font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-weight: 600;
 }
 
 .account-menu__balances dd {
     margin: 4px 0 0;
     color: var(--text-primary);
-    font-weight: 800;
+    font-weight: 750;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
 .account-menu__list {
@@ -200,6 +215,7 @@
     background: none;
     color: var(--text-secondary);
     font: inherit;
+    font-size: 14px;
     font-weight: 600;
     text-align: left;
     text-decoration: none;
@@ -246,7 +262,7 @@
 /* Forms */
 .account-form {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
 }
 
 .account-form--grid {
@@ -255,11 +271,14 @@
 
 .account-auth-modal .ant-modal-container {
     border: 1px solid var(--border-default);
+    border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg);
 }
 
 .account-auth-modal .ant-modal-title {
     padding-inline-end: 28px;
+    margin-bottom: 18px;
+    letter-spacing: -0.03em;
     font-family: var(--font-display);
     font-size: clamp(21px, 4vw, 26px);
     line-height: 1.2;
@@ -409,8 +428,8 @@
     right: 6px;
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     transform: translateY(-50%);
     border: 0;
     border-radius: var(--radius-sm);
@@ -603,15 +622,11 @@
 
     .account-menu__panel {
         position: fixed;
-        top: 64px;
+        top: calc(var(--mobile-header-height) + env(safe-area-inset-top) + 6px);
         right: 8px;
         left: 8px;
         width: auto;
-        max-height: calc(100vh - 80px);
-    }
-
-    .account-actions .button--small {
-        padding-inline: 10px;
+        max-height: calc(100dvh - var(--mobile-header-height) - env(safe-area-inset-top) - var(--mobile-nav-space) - 16px);
     }
 }
 

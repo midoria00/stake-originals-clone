@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../account/AuthContext'
-import { TriangleAlert } from 'lucide-react'
+import { ArrowRight, LoaderCircle, TriangleAlert } from 'lucide-react'
 import { fetchSportsbookLaunch } from '../casino/api'
 import SiteFooter from '../components/SiteFooter'
 import { t } from '../i18n'
@@ -32,18 +32,26 @@ export default function SportsHome() {
     return (
         <div className="page sp-live-page">
             <div className="sp-live-inner">
-                <h1 className="visually-hidden">{t('sports.title')}</h1>
+                {!signInRequired && <h1 className="visually-hidden">{t('sports.title')}</h1>}
                 <section className="sp-api-stage" aria-label={t('sports.sportsbookFrameTitle')}>
                     {(authStatus === 'loading' || (userId && sbState.loading)) && (
                         <div className="sp-api-stage__state" role="status">
-                            <span className="skeleton skeleton--hero" />
-                            <p className="sp-muted">{t('sports.loadingSportsbook')}</p>
+                            <LoaderCircle size={28} aria-hidden="true" />
+                            <p>{t('sports.loadingSportsbook')}</p>
                         </div>
                     )}
                     {signInRequired && (
-                        <div className="state-panel">
-                            <p>{t('sports.signInRequired')}</p>
-                            <button type="button" className="button button--primary" onClick={() => openAuth('login')}>{t('account.signIn')}</button>
+                        <div className="sports-welcome">
+                            <div className="sports-welcome__content">
+                                <h1>{t('sports.welcomeTitle')}</h1>
+                                <p>{t('sports.signInRequired')}</p>
+                                <div className="sports-welcome__actions">
+                                    <button type="button" className="button button--primary" onClick={() => openAuth('login')}>
+                                        {t('account.signIn')} <ArrowRight size={18} aria-hidden="true" />
+                                    </button>
+                                    <button type="button" className="button button--ghost" onClick={() => openAuth('signup')}>{t('account.signUp')}</button>
+                                </div>
+                            </div>
                         </div>
                     )}
                     {authStatus === 'disabled' && (
