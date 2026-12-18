@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../account/AuthContext'
-import { Maximize, Minimize, RefreshCw, TriangleAlert } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react'
 import { fetchSportsbookLaunch } from '../casino/api'
 import SiteFooter from '../components/SiteFooter'
 import { FootballIcon } from '../components/icons'
@@ -9,8 +9,6 @@ import { t } from '../i18n'
 export default function SportsHome() {
     const [sbState, setSbState] = useState({ loading: true, url: null, error: null })
     const [reloadKey, setReloadKey] = useState(0)
-    const [fullscreen, setFullscreen] = useState(false)
-    const stageRef = useRef(null)
     const { status: authStatus, me, openAuth } = useAuth()
     const userId = me?.user?.id
     const signInRequired = authStatus === 'guest' || sbState.reason === 'sign_in_required'
@@ -32,14 +30,6 @@ export default function SportsHome() {
         return () => controller.abort()
     }, [reloadKey, userId])
 
-    useEffect(() => {
-        const onChange = () => setFullscreen(document.fullscreenElement === stageRef.current)
-        document.addEventListener('fullscreenchange', onChange)
-        return () => document.removeEventListener('fullscreenchange', onChange)
-    }, [])
-
-    const toggleFullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : stageRef.current?.requestFullscreen?.())
-
     return (
         <div className="page sp-live-page">
             <div className="sp-live-inner">
@@ -55,28 +45,9 @@ export default function SportsHome() {
                             {t('sports.liveBadge')}
                         </span>
                     </div>
-                    <div className="sp-live-bar__actions">
-                        <button
-                            type="button"
-                            className="button button--ghost button--small"
-                            onClick={() => setReloadKey((k) => k + 1)}
-                            aria-label={t('sports.reloadSportsbook')}
-                            disabled={!userId || sbState.loading}
-                        >
-                            <RefreshCw size={15} aria-hidden="true" />
-                            <span>{t('sports.reloadSportsbook')}</span>
-                        </button>
-                        {userId && sbState.url && (
-                            <button type="button" className="button button--primary button--small" onClick={toggleFullscreen}
-                                aria-label={t(fullscreen ? 'casino.game.exitFullscreen' : 'casino.game.fullscreen')}>
-                                {fullscreen ? <Minimize size={15} aria-hidden="true" /> : <Maximize size={15} aria-hidden="true" />}
-                                <span>{t(fullscreen ? 'casino.game.exitFullscreen' : 'casino.game.fullscreen')}</span>
-                            </button>
-                        )}
-                    </div>
                 </header>
 
-                <section className="sp-api-stage sp-api-stage--full" ref={stageRef} aria-label={t('sports.sportsbookFrameTitle')}>
+                <section className="sp-api-stage" aria-label={t('sports.sportsbookFrameTitle')}>
                     {(authStatus === 'loading' || (userId && sbState.loading)) && (
                         <div className="sp-api-stage__state" role="status">
                             <span className="skeleton skeleton--hero" />
@@ -103,7 +74,6 @@ export default function SportsHome() {
                     )}
                     {userId && sbState.url && !sbState.loading && (
                         <iframe
-                            key={reloadKey}
                             src={sbState.url}
                             title={t('sports.sportsbookFrameTitle')}
                             allow="fullscreen; autoplay"

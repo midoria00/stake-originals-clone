@@ -4,7 +4,6 @@ export default {
     liveHeading: 'Esportes ao Vivo',
     liveSubtitle: 'Brasileirão, Libertadores, Champions League, NBA e dezenas de ligas em tempo real.',
     liveBadge: 'Ao vivo via API',
-    reloadSportsbook: 'Recarregar',
     loadingSportsbook: 'Carregando Sportsbook ao vivo…',
     bannerTag: 'Esportes Sorte no Play',
     bannerTitle: 'Aposte nos principais campeonatos ao vivo',

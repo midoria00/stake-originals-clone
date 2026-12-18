@@ -7,8 +7,14 @@
 }
 
 .sports-main {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    min-height: 0;
     min-width: 0;
+}
+
+.page.sp-live-page {
     overflow-y: auto;
 }
 
@@ -117,26 +123,16 @@
     line-height: 1.45;
 }
 
-.sports-shell--live {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-}
-
 .sp-live-inner {
-    width: 100%;
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: 14px var(--space-5) var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: 6px;
 }
 
 .sp-live-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 14px;
-    margin-bottom: 12px;
+    flex: none;
     padding: 10px 14px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
@@ -187,16 +183,12 @@
     font-weight: 800;
 }
 
-.sp-live-bar__actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-}
-
 .sp-api-stage {
-    margin-bottom: 18px;
-    overflow: hidden;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
     background: #060a10;
@@ -205,42 +197,24 @@
 
 .sp-api-stage iframe {
     display: block;
+    flex: 1;
     width: 100%;
-    height: min(78vh, 760px);
+    min-height: 0;
     border: 0;
-}
-
-.sp-api-stage--full {
-    margin-bottom: 0;
-}
-
-.sp-api-stage--full iframe {
-    height: clamp(640px, calc(100dvh - 186px), 940px);
-}
-
-.sp-api-stage--full:fullscreen {
-    border: 0;
-    border-radius: 0;
-}
-
-.sp-api-stage--full:fullscreen iframe {
-    height: 100vh;
 }
 
 @media (max-width: 768px), (max-width: 932px) and (orientation: landscape) and (hover: none) {
     .sp-live-inner {
-        padding: 8px 8px var(--space-6);
+        gap: 6px;
     }
 
-    .sp-live-bar,
     .sp-live-bar__left {
         flex-wrap: nowrap;
         gap: 6px;
     }
 
     .sp-live-bar {
-        margin-bottom: 6px;
-        padding: 0 4px 0 10px;
+        padding: 4px 10px;
     }
 
     .sp-live-bar__left h1 {
@@ -248,23 +222,8 @@
     }
 
     .sp-live-bar__left p,
-    .sp-live-pill,
-    .sp-live-bar__actions .button span {
+    .sp-live-pill {
         display: none;
-    }
-
-    .sp-live-bar__actions {
-        gap: 2px;
-    }
-
-    .sp-live-bar__actions .button {
-        width: 44px;
-        min-height: 44px;
-        padding: 0;
-    }
-
-    .sp-api-stage--full:not(:fullscreen) iframe {
-        height: calc(var(--mobile-player-height) - 2px);
     }
 }
 
@@ -1126,12 +1085,6 @@
 }
 
 @media (max-width: 768px), (max-width: 932px) and (orientation: landscape) and (hover: none) {
-    .sports-shell,
-    .sports-main {
-        display: block;
-        overflow: visible;
-    }
-
     .sp-page {
         padding: 14px 12px 96px;
     }
