@@ -3,7 +3,6 @@ import { useAuth } from '../account/AuthContext'
 import { TriangleAlert } from 'lucide-react'
 import { fetchSportsbookLaunch } from '../casino/api'
 import SiteFooter from '../components/SiteFooter'
-import { FootballIcon } from '../components/icons'
 import { t } from '../i18n'
 
 export default function SportsHome() {
@@ -33,20 +32,7 @@ export default function SportsHome() {
     return (
         <div className="page sp-live-page">
             <div className="sp-live-inner">
-                <header className="sp-live-bar">
-                    <div className="sp-live-bar__left">
-                        <span className="sp-live-bar__icon" aria-hidden="true"><FootballIcon size={18} /></span>
-                        <div>
-                            <h1>{t('sports.liveHeading')}</h1>
-                            <p>{t('sports.liveSubtitle')}</p>
-                        </div>
-                        <span className="sp-live-pill">
-                            <span className="sp-live-dot" aria-hidden="true" />
-                            {t('sports.liveBadge')}
-                        </span>
-                    </div>
-                </header>
-
+                <h1 className="visually-hidden">{t('sports.title')}</h1>
                 <section className="sp-api-stage" aria-label={t('sports.sportsbookFrameTitle')}>
                     {(authStatus === 'loading' || (userId && sbState.loading)) && (
                         <div className="sp-api-stage__state" role="status">

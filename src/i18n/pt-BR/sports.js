@@ -1,9 +1,6 @@
 // Football section. Team and competition names come from the data provider and are never translated here.
 export default {
     title: 'Esportes ao Vivo',
-    liveHeading: 'Esportes ao Vivo',
-    liveSubtitle: 'Brasileirão, Libertadores, Champions League, NBA e dezenas de ligas em tempo real.',
-    liveBadge: 'Ao vivo via API',
     loadingSportsbook: 'Carregando Sportsbook ao vivo…',
     bannerTag: 'Esportes Sorte no Play',
     bannerTitle: 'Aposte nos principais campeonatos ao vivo',
