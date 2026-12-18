@@ -1,25 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <defs>
-    <linearGradient id="bg" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#16293a"/>
-      <stop offset="1" stop-color="#071019"/>
+    <linearGradient id="tile" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="rgb(16 34 28)"/>
+      <stop offset="1" stop-color="rgb(7 18 15)"/>
     </linearGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#5ef0a4"/>
-      <stop offset="0.55" stop-color="#1fd67a"/>
-      <stop offset="1" stop-color="#ffb547"/>
+    <linearGradient id="clover" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="rgb(113 247 164)"/>
+      <stop offset="1" stop-color="rgb(31 205 115)"/>
     </linearGradient>
-    <linearGradient id="bar" x1="18" y1="8" x2="18" y2="29" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#72f8b4"/>
-      <stop offset="1" stop-color="#12b866"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="23" y1="7" x2="29" y2="29" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffe082"/>
-      <stop offset="1" stop-color="#f2a516"/>
-    </linearGradient>
+    <clipPath id="petals">
+      <ellipse cx="16" cy="9.75" rx="3.6" ry="5.2" transform="rotate(-135 16 14.6)"/>
+      <ellipse cx="16" cy="9.75" rx="3.6" ry="5.2" transform="rotate(-45 16 14.6)"/>
+      <ellipse cx="16" cy="9.75" rx="3.6" ry="5.2" transform="rotate(45 16 14.6)"/>
+      <ellipse cx="16" cy="9.75" rx="3.6" ry="5.2" transform="rotate(135 16 14.6)"/>
+    </clipPath>
   </defs>
-  <rect x="1" y="1" width="34" height="34" rx="10" fill="url(#bg)" stroke="url(#rim)" stroke-width="2"/>
-  <rect x="7.5" y="19" width="5" height="9.5" rx="2" fill="url(#bar)"/>
-  <rect x="15.5" y="13.5" width="5" height="15" rx="2" fill="url(#bar)"/>
-  <rect x="23.5" y="8" width="5" height="20.5" rx="2" fill="url(#gold)"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="url(#tile)" stroke="rgb(48 115 81)"/>
+  <path d="M16 15.2 L20.3 26.2" stroke="url(#clover)" stroke-width="1.7" stroke-linecap="round"/>
+  <rect width="32" height="32" fill="url(#clover)" clip-path="url(#petals)"/>
 </svg>
