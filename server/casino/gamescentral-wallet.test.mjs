@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createAccountApp } from '../account/app.js'
 import { createEmulator } from '../account/testing/emulator.js'
-import { asUser, createTestDatabase } from '../account/testing/pg.js'
+import { asUser, createTestDatabase, fundTestWallet } from '../account/testing/pg.js'
 import { handleGamesCentralGameCallback, handleGamesCentralUserBalance } from './gamescentral.js'
 import { gamesCentralPlayerCode } from './gamescentral-wallet.js'
 import { handleAccountCasino } from './http.js'
@@ -38,8 +38,9 @@ test('GamesCentral uses the signed-in wallet and posts each event once across in
     const launch = await handleAccountCasino(launchRequest({ cookie }), 'launch', app, service)
     assert.equal(launch.headers.get('cache-control'), 'no-store')
     assert.deepEqual(await launch.json(), {
-        game: 'pg-soft:gc:fortune-tiger', playerId: userCode, balance: 1000, persistentWallet: true,
+        game: 'pg-soft:gc:fortune-tiger', playerId: userCode, balance: 0, persistentWallet: true,
     })
+    await fundTestWallet(db, user.id)
 
     const callbackRequest = (path, body) => request(`/gold_api/${path}`, {
         method: 'POST', body: JSON.stringify({ agent_secret: env.CASINO_GAMESCENTRAL_SECRET_KEY, user_code: userCode, ...body }),

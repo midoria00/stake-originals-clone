@@ -92,8 +92,10 @@ try {
     const a = await newUser('a')
     users.push(a)
     check('confirmation link signs in (httpOnly session cookies)', a.confirm.status === 200 && a.c.jar.has('__Host-123bet-at') && a.c.jar.has('__Host-123bet-rt'), `status ${a.confirm.status}`)
-    check('new account starts with 1,000 coins', a.confirm.data?.wallet?.balance === 100000)
+    check('new account starts with an empty wallet', a.confirm.data?.wallet?.balance === 0 && a.confirm.data?.wallet?.promoBalance === 0)
     check('profile created from sign-up data', a.confirm.data?.profile?.username === a.username)
+    const funded = await a.c.post('wallet/free-credits', { amount: '1000', idempotencyKey: key('fixture-fund') })
+    if (funded.status !== 200) throw new Error(`fund A ${funded.status}`)
 
     const login = client()
     const loginRes = await login.post('auth/login', { email: a.email, password: a.password })
@@ -230,7 +232,7 @@ try {
     check("user B cannot read user A's sandbox payment", (await b.c.get(`payments/detail?id=${payA.data.attempt.id}`)).status === 404)
     check("user B cannot drive user A's sandbox payment", (await b.c.post('payments/simulate', { id: payA.data.attempt.id, action: 'confirm' })).status === 404)
     check('user B is not staff', (await b.c.get('admin/overview')).status === 403)
-    check('B balance untouched by A activity', (await b.c.get('wallet')).data.wallet.balance === 100000)
+    check('B balance untouched by A activity', (await b.c.get('wallet')).data.wallet.balance === 0)
 
     // Direct database access with B's own token (as a curious user would try)
     const rest = (path, init = {}) => fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { apikey: ANON, authorization: `Bearer ${b.c.accessToken()}`, 'content-type': 'application/json', ...(init.headers ?? {}) } })
@@ -251,6 +253,8 @@ try {
     // Concurrency on the real database -------------------------------------------------------------
     const c = await newUser('c')
     users.push(c)
+    const concurrentFunds = await c.c.post('wallet/free-credits', { amount: '1000', idempotencyKey: key('fixture-fund') })
+    if (concurrentFunds.status !== 200) throw new Error(`fund C ${concurrentFunds.status}`)
     const burst = await Promise.all(Array.from({ length: 20 }, () => c.c.post('games/limbo', { stake: '300', target: 1000000, idempotencyKey: key('burst') })))
     const accepted = burst.filter((r) => r.status === 200).length
     const refused = burst.filter((r) => r.data?.error === 'insufficient_funds').length

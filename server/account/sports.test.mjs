@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { createAccountApp } from './app.js'
 import { payoutFor } from './sports.js'
 import { createEmulator } from './testing/emulator.js'
-import { createTestDatabase } from './testing/pg.js'
+import { createTestDatabase, fundTestWallet } from './testing/pg.js'
 import { selectionId } from '../sports/markets.js'
 
 const ORIGIN = 'https://123bet.test'
@@ -83,6 +83,7 @@ async function register(name) {
     assert.equal(signup.status, 200, JSON.stringify(signup.data))
     const confirm = await c.post('auth/confirm', { tokenHash: emulator.lastLink(email, 'signup') })
     assert.equal(confirm.status, 200, JSON.stringify(confirm.data))
+    await fundTestWallet(db, confirm.data.user.id)
     return c
 }
 

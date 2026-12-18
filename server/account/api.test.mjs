@@ -3,7 +3,7 @@ import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createAccountApp } from './app.js'
 import { createEmulator } from './testing/emulator.js'
-import { createTestDatabase } from './testing/pg.js'
+import { createTestDatabase, fundTestWallet } from './testing/pg.js'
 import { signSandboxEvent } from './payments.js'
 
 const ORIGIN = 'https://123bet.test'
@@ -78,6 +78,7 @@ async function register(email, username) {
     assert.equal(signup.status, 200, JSON.stringify(signup.data))
     const confirm = await c.post('auth/confirm', { tokenHash: emulator.lastLink(email, 'signup') })
     assert.equal(confirm.status, 200, JSON.stringify(confirm.data))
+    await fundTestWallet(db, confirm.data.user.id)
     return { c, id: confirm.data.user.id }
 }
 
@@ -140,11 +141,12 @@ describe('sign-up, confirmation and login', () => {
         assert.equal(c.jar.size, 0)
     })
 
-    test('confirming the e-mail signs in with httpOnly cookies and 1,000 coins', async () => {
+    test('confirming the e-mail signs in with httpOnly cookies and an empty wallet', async () => {
         const c = client()
         const confirm = await c.post('auth/confirm', { tokenHash: emulator.lastLink('nova@example.com', 'signup') })
         assert.equal(confirm.status, 200)
-        assert.equal(confirm.data.wallet.balance, 100000)
+        assert.equal(confirm.data.wallet.balance, 0)
+        assert.equal(confirm.data.wallet.promoBalance, 0)
         assert.equal(confirm.data.profile.username, 'nova')
         assert.ok(c.jar.has('__Host-123bet-at') && c.jar.has('__Host-123bet-rt'))
         const me = await c.get('me')

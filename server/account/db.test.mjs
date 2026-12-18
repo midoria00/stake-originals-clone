@@ -1,7 +1,7 @@
 // Database rules, run against the real migrations in PGlite.
 import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { asUser, callRpc, createAuthUser, createTestDatabase } from './testing/pg.js'
+import { asUser, callRpc, createAuthUser, createTestDatabase, fundTestWallet } from './testing/pg.js'
 
 let db
 let alice
@@ -24,18 +24,21 @@ before(async () => {
     admin = await createAuthUser(db, { email: 'admin@example.com', username: 'chefe' })
     support = await createAuthUser(db, { email: 'support@example.com', username: 'suporte' })
     await db.exec(`update public.profiles set role = 'admin' where id = '${admin}'; update public.profiles set role = 'support' where id = '${support}';`)
+    for (const id of [alice, bob, admin, support]) await fundTestWallet(db, id)
 })
 
 after(() => db.close())
 
 describe('accounts', () => {
-    test('a new auth user gets a profile, settings and 1,000 welcome coins', async () => {
-        const summary = await rpc('account_summary', { p_user: alice })
-        assert.equal(summary.profile.username, 'alice')
-        assert.equal(summary.wallet.balance, 100000)
+    test('a new auth user gets a profile, settings and an empty wallet', async () => {
+        const id = await createAuthUser(db, { email: 'zero@example.com', username: 'saldo_zero' })
+        const summary = await rpc('account_summary', { p_user: id })
+        assert.equal(summary.profile.username, 'saldo_zero')
+        assert.equal(summary.wallet.balance, 0)
+        assert.equal(summary.wallet.promoBalance, 0)
         assert.equal(summary.settings.hideBalance, false)
-        const list = await rpc('list_transactions', { p_user: alice })
-        assert.deepEqual(list.items.map((tx) => tx.type), ['welcome'])
+        const list = await rpc('list_transactions', { p_user: id })
+        assert.deepEqual(list.items, [])
     })
 
     test('a username taken during sign-up gets a suffix instead of failing the sign-up', async () => {
@@ -185,6 +188,7 @@ describe('promotions', () => {
 
     test('cashback is 1% of last week volume, capped, claimable once', async () => {
         const dave = await createAuthUser(db, { email: 'dave@example.com', username: 'dave' })
+        await fundTestWallet(db, dave)
         // Backdated bets (last week), written directly as the ledger would.
         await db.exec(`
             insert into public.wallet_transactions (user_id, type, amount, balance_after, promo_balance_after, origin, created_at)

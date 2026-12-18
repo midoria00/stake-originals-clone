@@ -80,6 +80,10 @@ export async function createAuthUser(db, { email, username, fullName = 'Jogador 
     return result.rows[0].id
 }
 
+export async function fundTestWallet(db, userId) {
+    await callRpc(db, '_post', { p_user: userId, p_type: 'admin_adjustment', p_main: 100_000, p_promo: 0, p_origin: 'admin' })
+}
+
 export async function asUser(db, userId, sql) {
     await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${userId}', false);`)
     try {
