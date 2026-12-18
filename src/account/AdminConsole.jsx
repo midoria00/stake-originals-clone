@@ -3,7 +3,7 @@ import { Lock } from 'lucide-react'
 import Page, { Chips, EmptyState } from '../components/Page'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
-import { formatCoins, formatDateTime, formatNumber } from '../i18n/format'
+import { formatBRL, formatDateTime, formatNumber } from '../i18n/format'
 import { adminApi, centsToCoins, errorMessage } from './api'
 import { useAuth } from './AuthContext'
 import { RequireAuth, useSubmit } from './components'
@@ -33,7 +33,7 @@ function Loaded({ state, children }) {
     return children(state.data)
 }
 
-const money = (cents) => formatCoins(centsToCoins(cents))
+const money = (cents) => formatBRL(centsToCoins(cents))
 
 function Table({ head, rows }) {
     if (!rows.length) return <EmptyState text={t('account.admin.empty')} />
@@ -187,7 +187,7 @@ function Gateway() {
                 {({ items }) => (
                     <Table head={[t('account.history.date'), t('account.admin.user'), 'Evento', t('account.history.status'), t('account.history.details'), 'R$']}
                         rows={items.map((e) => (
-                            <tr key={e.id}><td>{formatDateTime(e.receivedAt)}</td><td>{e.username ? `@${e.username}` : '—'}</td><td><code>{e.type}</code></td><td>{t(`account.addCredits.outcome.${e.outcome}`)}</td><td>{e.detail}</td><td className="num">{e.amountCents ? formatCoins(e.amountCents / 100) : '—'}</td></tr>
+                            <tr key={e.id}><td>{formatDateTime(e.receivedAt)}</td><td>{e.username ? `@${e.username}` : '—'}</td><td><code>{e.type}</code></td><td>{t(`account.addCredits.outcome.${e.outcome}`)}</td><td>{e.detail}</td><td className="num">{e.amountCents ? money(e.amountCents) : '—'}</td></tr>
                         ))} />
                 )}
             </Loaded>
@@ -233,7 +233,7 @@ function Withdrawals() {
                     <Table head={[t('account.history.date'), t('account.admin.user'), 'R$', t('account.history.status'), t('account.admin.transition')]}
                         rows={items.map((w) => (
                             <tr key={w.id}>
-                                <td>{formatDateTime(w.createdAt)}</td><td>@{w.username}</td><td className="num">{formatCoins(w.amountCents / 100)}</td>
+                                <td>{formatDateTime(w.createdAt)}</td><td>@{w.username}</td><td className="num">{money(w.amountCents)}</td>
                                 <td>{t(`account.withdrawals.status.${w.status}`)}</td>
                                 <td>{(NEXT[w.status] ?? []).filter((to) => isAdmin || ['in_review', 'cancelled'].includes(to)).map((to) => (
                                     <button key={to} type="button" className="button button--ghost button--small" onClick={() => move(w.id, to)}>{t(`account.withdrawals.status.${to}`)}</button>

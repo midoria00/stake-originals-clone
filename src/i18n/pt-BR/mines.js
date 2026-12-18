@@ -1,7 +1,7 @@
 export default {
     betControls: 'Controles do Minas',
     betAmount: 'Valor da aposta',
-    betAmountAria: 'Valor da aposta em 123 Coins',
+    betAmountAria: 'Valor da aposta',
     half: 'Metade do valor',
     double: 'Dobrar o valor',
     minesLabel: 'Minas',
@@ -12,7 +12,7 @@ export default {
     cashOut: 'Sacar',
     randomPick: 'Escolha aleatória',
     totalProfit: 'Lucro total ({multiplier})',
-    totalProfitAria: 'Valor do saque atual em 123 Coins',
+    totalProfitAria: 'Valor do saque atual',
     liveStats: 'Estatísticas ao vivo',
     historyTitle: 'Painel e histórico',
     fairness: 'Justiça',

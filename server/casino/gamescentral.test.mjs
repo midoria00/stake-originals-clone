@@ -63,7 +63,7 @@ test('Central iGaming: launch runs in production mode (is_influencer=false) by d
     assert.notEqual(calls[0].user_code, calls[1].user_code)
     for (const call of calls) {
         assert.equal(call.is_influencer, false)
-        assert.equal(call.user_balance, 1000)
+        assert.equal(call.user_balance, 0)
         assert.equal(call.game_code, 'example')
         assert.equal(call.provider, 'PGSOFT')
         assert.equal(call.agentToken, 'fixture-token')

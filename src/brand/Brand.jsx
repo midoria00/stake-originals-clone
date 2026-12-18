@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { t } from '../i18n'
-import { formatCoins } from '../i18n/format'
+import { formatBRL } from '../i18n/format'
 import './brand.css'
 
 export function BrandMark({ size = 30 }) {
@@ -18,7 +18,7 @@ export function Logo({ compact = false, size = 30 }) {
     )
 }
 
-// 123 Coins: fictional credits represented by an amber token.
+// Token icon used in the original game controls.
 export function CoinIcon({ size = 16 }) {
     const gradient = useId()
     return (
@@ -37,13 +37,6 @@ export function CoinIcon({ size = 16 }) {
     )
 }
 
-// Amount in 123 Coins, e.g. <Coins value={1234.5} /> → [coin] 1.234,50 (screen readers: "1.234,50 123 Coins").
-export function Coins({ value, size = 16, className = '' }) {
-    const text = formatCoins(value)
-    return (
-        <span className={`coins ${className}`.trim()} aria-label={`${text} 123 Coins`}>
-            <CoinIcon size={size} />
-            <span aria-hidden="true">{text}</span>
-        </span>
-    )
+export function Coins({ value, className = '' }) {
+    return <span className={`coins ${className}`.trim()}>{formatBRL(value)}</span>
 }

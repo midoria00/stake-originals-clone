@@ -7,11 +7,12 @@ export default {
     openProfileMenu: 'Abrir menu do perfil de {username}',
     loading: 'Carregando…',
     disabledTitle: 'Contas indisponíveis neste ambiente',
-    disabledBody: 'O cadastro e o login ainda não estão ativos aqui: o servidor de contas não foi configurado. Você pode continuar jogando como visitante, com o saldo salvo neste navegador.',
-    visitorNote: 'Modo visitante: o saldo fica salvo só neste navegador. Crie uma conta para guardar saldo e histórico no servidor.',
+    disabledBody: 'Cadastro e login estão indisponíveis. Você pode navegar pelo catálogo como visitante.',
+    visitorNote: 'Entre na sua conta para consultar a carteira e o histórico.',
     sessionExpired: 'Sua sessão terminou. Entre novamente para continuar com a carteira da conta.',
     signInRequired: 'Entre na sua conta para ver esta página.',
-    coinsNote: 'Saldo da conta em 123 Coins sincronizado em tempo real com os jogos e o Sportsbook da Sorte no Play.',
+    coinsNote: 'Saldo de jogo compartilhado entre o cassino e o Sportsbook.',
+    gameBalance: 'Saldo de jogo',
     bonusBalance: 'Saldo bônus',
     mainBalance: 'Saldo',
     totalBalance: 'Saldo total',
@@ -91,7 +92,7 @@ export default {
     menu: {
         account: 'Minha conta',
         wallet: 'Carteira',
-        addCredits: 'Adicionar créditos',
+        addCredits: 'Depositar',
         history: 'Histórico',
         transactions: 'Transações',
         coupons: 'Cupons',
@@ -125,7 +126,7 @@ export default {
 
     wallet: {
         title: 'Carteira',
-        subtitle: 'Saldo de 123 Coins guardado no servidor da Sorte no Play.',
+        subtitle: 'Consulte o saldo de jogo e os bônus da sua conta.',
         bonusTitle: 'Bônus ativos',
         bonusExpires: 'Expira em {date}',
         bonusRemaining: '{remaining} de {amount} restantes',
@@ -144,7 +145,7 @@ export default {
     },
 
     addCredits: {
-        title: 'Adicionar créditos',
+        title: 'Depósitos',
         unavailable: 'Depósitos indisponíveis',
         sandboxTitle: 'Gateway de pagamentos (homologação)',
         sandboxBody: 'Ambiente técnico para validação de webhooks de pagamento antes da conexão de um provedor Pix/Cartão em produção. Nenhuma cobrança bancária real é feita enquanto um PSP não estiver configurado.',
@@ -191,7 +192,7 @@ export default {
         settled: 'Encerrada',
         promo: 'bônus',
         types: {
-            welcome: 'Créditos iniciais', free_credit: 'Créditos gratuitos', bet: 'Aposta', win: 'Retorno', refund: 'Devolução',
+            welcome: 'Crédito inicial de teste', free_credit: 'Crédito gratuito de teste', bet: 'Aposta', win: 'Retorno', refund: 'Devolução',
             bonus: 'Bônus promocional', bonus_expired: 'Bônus expirado', admin_adjustment: 'Ajuste auditado',
         },
         origins: {
@@ -210,7 +211,7 @@ export default {
         redeemed: 'Cupom resgatado: +{amount} em saldo bônus.',
         history: 'Cupons resgatados',
         none: 'Nenhum cupom resgatado.',
-        rules: 'O saldo bônus é utilizado antes do saldo principal nas apostas e expira na data indicada.',
+        rules: 'O saldo bônus expira na data indicada. Consulte a carteira para ver as condições de uso.',
     },
 
     cashback: {
@@ -221,9 +222,9 @@ export default {
         amount: 'Cashback disponível',
         claim: 'Resgatar cashback',
         claimed: 'Cashback desta semana já resgatado.',
-        unavailable: 'Sem cashback para a semana anterior (mínimo de 1 coin).',
+        unavailable: 'Sem cashback para a semana anterior (mínimo de R$ 1,00).',
         done: 'Cashback resgatado: +{amount} em saldo bônus.',
-        conditions: 'Condições: calculado sobre o volume apostado de segunda a domingo no horário de Brasília. Mínimo de 1 coin e máximo de 500 coins por semana. Um resgate por semana, válido por 7 dias.',
+        conditions: 'Calculado sobre o volume apostado de segunda a domingo no horário de Brasília. De R$ 1,00 a R$ 500,00 por semana, com um resgate válido por 7 dias.',
         history: 'Resgates anteriores',
     },
 
@@ -272,7 +273,7 @@ export default {
         signInFirst: 'Entre com uma conta da equipe para acessar a administração.',
         tabs: { overview: 'Visão geral', users: 'Usuários', transactions: 'Transações', gateway: 'Gateway de teste', withdrawals: 'Saques (teste)', coupons: 'Cupons', errors: 'Erros', audit: 'Auditoria', catalog: 'Catálogo' },
         metrics: {
-            users: 'Usuários', usersLast7Days: 'Novos em 7 dias', coinsInWallets: 'Coins nas carteiras', promoInWallets: 'Bônus nas carteiras',
+            users: 'Usuários', usersLast7Days: 'Novos em 7 dias', coinsInWallets: 'Saldo de jogo nas carteiras', promoInWallets: 'Bônus nas carteiras',
             transactions24h: 'Movimentações (24 h)', openSportsBets: 'Apostas esportivas em aberto', errors24h: 'Erros (24 h)', ledgerCheck: 'Carteiras divergentes do ledger',
         },
         search: 'Buscar por usuário ou nome',
@@ -284,7 +285,7 @@ export default {
         back: 'Voltar',
         adjustTitle: 'Ajuste auditado de saldo',
         adjustBody: 'Só administradores. Valor com sinal (ex.: -10 ou 25,50) e motivo de 10 a 200 caracteres. Fica no ledger e na auditoria.',
-        adjustAmount: 'Valor (coins)',
+        adjustAmount: 'Valor (R$)',
         adjustReason: 'Motivo',
         adjustSubmit: 'Registrar ajuste',
         adjusted: 'Ajuste registrado.',
@@ -292,7 +293,7 @@ export default {
         reconciled: '{expired} expirados · {mismatches} divergências',
         couponCode: 'Código',
         couponDescription: 'Descrição',
-        couponAmount: 'Bônus (coins)',
+        couponAmount: 'Bônus (R$)',
         couponMax: 'Limite total',
         couponPerUser: 'Limite por usuário',
         couponDays: 'Validade do bônus (dias)',
@@ -371,10 +372,9 @@ export default {
         password_change_failed: 'Não foi possível alterar a senha.',
         account_unavailable: 'Esta conta não está mais disponível.',
         confirmation_required: 'Digite EXCLUIR para confirmar.',
-        insufficient_funds: 'Saldo de 123 Coins insuficiente.',
+        insufficient_funds: 'Saldo insuficiente.',
         invalid_amount: 'Valor inválido.',
-        invalid_stake: 'Aposta inválida: entre 0,10 e 10.000 coins, com até 2 casas decimais.',
-        ceiling_reached: 'Créditos gratuitos disponíveis enquanto o saldo for de até 100.000 coins.',
+        invalid_stake: 'Informe de R$ 0,10 a R$ 10.000,00, com até duas casas decimais.',
         round_already_open: 'Já existe uma rodada em andamento neste jogo.',
         round_conflict: 'A rodada mudou em outra aba. Atualizamos o estado.',
         round_not_found: 'Rodada não encontrada.',

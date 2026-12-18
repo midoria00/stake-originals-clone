@@ -170,9 +170,9 @@ describe('sign-up, confirmation and login', () => {
 
     test('cross-site and header-less writes are refused', async () => {
         const { c } = await register('csrf@example.com', 'csrf_user')
-        assert.equal((await c.post('wallet/free-credits', { amount: 100, idempotencyKey: key() }, { headers: { origin: 'https://evil.test' } })).status, 403)
-        assert.equal((await c.post('wallet/free-credits', { amount: 100, idempotencyKey: key() }, { headers: { 'x-requested-with': '' } })).status, 403)
-        assert.equal((await c.call('POST', 'wallet/free-credits', undefined, { raw: 'amount=100', headers: { 'content-type': 'application/x-www-form-urlencoded' } })).status, 415)
+        assert.equal((await c.post('auth/logout', {}, { headers: { origin: 'https://evil.test' } })).status, 403)
+        assert.equal((await c.post('auth/logout', {}, { headers: { 'x-requested-with': '' } })).status, 403)
+        assert.equal((await c.call('POST', 'auth/logout', undefined, { raw: 'amount=100', headers: { 'content-type': 'application/x-www-form-urlencoded' } })).status, 415)
     })
 
     test('repeated wrong passwords hit the shared rate limit', async () => {
@@ -475,16 +475,14 @@ describe('wallet and games', () => {
         assert.equal(next.status, 200)
     })
 
-    test('free credits, history filters, paging and stats', async () => {
-        const claim = await player.c.post('wallet/free-credits', { amount: 500, idempotencyKey: key('free') })
-        assert.equal(claim.status, 200)
-        assert.equal((await player.c.post('wallet/free-credits', { amount: 123, idempotencyKey: key('free') })).data.error, 'invalid_amount')
+    test('history filters, paging and stats', async () => {
+        assert.equal((await player.c.post('wallet/free-credits', { amount: 500, idempotencyKey: key('free') })).status, 404)
         const page1 = await player.c.get('wallet/transactions?limit=3')
         assert.equal(page1.data.items.length, 3)
         const page2 = await player.c.get(`wallet/transactions?limit=3&cursor=${page1.data.nextCursor}`)
         assert.ok(page2.data.items.every((tx) => tx.seq < page1.data.items.at(-1).seq))
-        const onlyFree = await player.c.get('wallet/transactions?types=free_credit')
-        assert.ok(onlyFree.data.items.every((tx) => tx.type === 'free_credit'))
+        const onlyBets = await player.c.get('wallet/transactions?types=bet')
+        assert.ok(onlyBets.data.items.length > 0 && onlyBets.data.items.every((tx) => tx.type === 'bet'))
         assert.equal((await player.c.get('wallet/transactions?types=drop_table')).data.error, 'invalid_types')
         const wallet = await player.c.get('wallet')
         assert.ok(wallet.data.stats.games.some((g) => g.game === 'dice'))

@@ -33,7 +33,7 @@ export default {
     stopOnProfit: 'Parar com lucro de',
     stopOnLoss: 'Parar com perda de',
     insufficientTitle: 'Saldo insuficiente',
-    insufficientBody: 'Adicione créditos grátis na carteira para continuar.',
+    insufficientBody: 'Consulte o saldo disponível na carteira.',
     invalidAmount: 'Informe um valor de aposta válido.',
     youWon: 'Você ganhou',
     youLost: 'Você perdeu',

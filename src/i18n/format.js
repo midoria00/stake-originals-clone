@@ -1,4 +1,4 @@
-// pt-BR formatting for numbers, 123 Coins, dates and times. Odds keep the decimal-odds convention (1.85).
+// pt-BR formatting for numbers, money, dates and times. Odds keep the decimal-odds convention (1.85).
 import { getLocale } from './index.js'
 
 const cache = new Map()
@@ -9,6 +9,8 @@ const formatter = (kind, options) => {
 }
 
 export const formatCoins = (value) => formatter('coins', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0)
+
+export const formatBRL = (value) => formatter('brl', { style: 'currency', currency: 'BRL' }).format(Number(value) || 0)
 
 export const formatNumber = (value, digits = 0) => formatter(`number${digits}`, { maximumFractionDigits: digits }).format(Number(value) || 0)
 

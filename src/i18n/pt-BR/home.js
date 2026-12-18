@@ -44,7 +44,7 @@ export default {
     sportsUnavailable: 'Não foi possível carregar o futebol agora.',
     platform: 'Sobre a plataforma',
     infoCoinsTitle: 'Carteira integrada',
-    infoCoinsBody: 'Saldo em 123 Coins com histórico completo de rodadas, bônus e movimentações.',
+    infoCoinsBody: 'Saldo de jogo com histórico de rodadas, bônus e movimentações.',
     infoFairTitle: 'Provedores integrados via API',
     infoFairBody: 'Catálogo ao vivo com 18 estúdios conectados diretamente pela API oficial.',
     infoDataTitle: 'Dados esportivos',

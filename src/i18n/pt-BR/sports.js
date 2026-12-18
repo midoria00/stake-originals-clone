@@ -169,7 +169,7 @@ export default {
         marketClosed: '{label}: mercado indisponível no momento',
         removeToContinue: '{problems}. Remova a seleção para continuar.',
         oddsChanged: 'As odds mudaram. Confira os novos valores e confirme de novo.',
-        insufficient: 'Saldo de 123 Coins insuficiente.',
+        insufficient: 'Saldo insuficiente.',
         confirmFailed: 'Não foi possível confirmar as odds agora. Tente novamente.',
         payoutLimit: 'O retorno possível passa do limite permitido. Reduza o valor ou as seleções.',
         invalidSelections: 'O bilhete tem seleções inválidas. Revise e tente de novo.',

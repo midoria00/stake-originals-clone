@@ -1,6 +1,6 @@
 // Browser client of the account API (/api/app). The session is in httpOnly cookies the page cannot
 // read; every write sends X-Requested-With so the server can reject cross-site requests.
-// Amounts come back as integer cents of 123 Coins; the UI shows coins (cents / 100).
+// Wallet amounts are stored as integer cents. UI amounts are in major units.
 import { t, hasKey } from '../i18n'
 
 export class AccountError extends Error {

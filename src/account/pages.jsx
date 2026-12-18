@@ -2,23 +2,22 @@ import { useCallback, useEffect, useId, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeftRight, BadgePercent, CirclePlus, History, Receipt, ShieldCheck, Ticket, Wallet } from 'lucide-react'
 import Page, { Chips, EmptyState, useConfirm } from '../components/Page'
-import { Coins } from '../brand/Brand'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
-import { formatCoins, formatDate, formatDateTime, formatMultiplier, formatNumber } from '../i18n/format'
+import { formatBRL, formatDate, formatDateTime, formatMultiplier, formatNumber } from '../i18n/format'
 import { accountApi, centsToCoins, errorMessage } from './api'
 import { useAuth } from './AuthContext'
 import { AuthPanel, Avatar, maskEmail, PasswordField, RequireAuth, useSubmit } from './components'
 
-const coins = (cents) => <Coins value={centsToCoins(cents)} />
+const money = (cents) => formatBRL(centsToCoins(cents))
 
 function Signed({ main = 0, promo = 0 }) {
     const total = Number(main) + Number(promo)
     const cls = total > 0 ? 'account-amount--pos' : total < 0 ? 'account-amount--neg' : ''
     return (
         <span className={cls}>
-            {total > 0 ? '+' : total < 0 ? '−' : ''}{formatCoins(Math.abs(centsToCoins(main)))}
-            {Number(promo) !== 0 && <span className="muted"> ({promo > 0 ? '+' : '−'}{formatCoins(Math.abs(centsToCoins(promo)))} {t('account.history.promo')})</span>}
+            {main > 0 ? '+' : main < 0 ? '−' : ''}{money(Math.abs(main))}
+            {Number(promo) !== 0 && <span className="muted"> ({promo > 0 ? '+' : '−'}{money(Math.abs(promo))} {t('account.history.promo')})</span>}
         </span>
     )
 }
@@ -272,8 +271,8 @@ function ServerWallet() {
     return (
         <Page title={t('account.wallet.title')} subtitle={t('account.wallet.subtitle')}>
             <div className="stat-grid">
-                <dl className="stat"><dt>{t('account.mainBalance')}</dt><dd><Coins value={mainBalance} size={20} /></dd></dl>
-                <dl className="stat"><dt>{t('account.bonusBalance')}</dt><dd><Coins value={promoBalance} size={20} /></dd></dl>
+                <dl className="stat"><dt>{t('account.gameBalance')}</dt><dd>{formatBRL(mainBalance)}</dd></dl>
+                <dl className="stat"><dt>{t('account.bonusBalance')}</dt><dd>{formatBRL(promoBalance)}</dd></dl>
             </div>
             <p className="muted">{t('account.coinsNote')}</p>
             <section className="panel">
@@ -282,7 +281,7 @@ function ServerWallet() {
                     <ul className="plain-list">
                         {state.data.bonuses.map((bonus) => (
                             <li key={bonus.id}>
-                                <span><strong>{t('account.wallet.bonusRemaining', { remaining: formatCoins(centsToCoins(bonus.remaining)), amount: formatCoins(centsToCoins(bonus.amount)) })}</strong><br /><span className="muted">{bonus.conditions}</span></span>
+                                <span><strong>{t('account.wallet.bonusRemaining', { remaining: money(bonus.remaining), amount: money(bonus.amount) })}</strong><br /><span className="muted">{bonus.conditions}</span></span>
                                 <span className="muted">{t('account.wallet.bonusExpires', { date: formatDateTime(bonus.expiresAt) })}</span>
                             </li>
                         ))}
@@ -314,10 +313,10 @@ function GameStats({ stats }) {
                         <tr key={row.game}>
                             <td>{row.label}</td>
                             <td className="num">{formatNumber(row.rounds)}</td>
-                            <td className="num">{formatCoins(centsToCoins(row.wagered))}</td>
-                            <td className="num">{formatCoins(centsToCoins(row.returned))}</td>
+                            <td className="num">{money(row.wagered)}</td>
+                            <td className="num">{money(row.returned)}</td>
                             <td className="num"><Signed main={row.net} /></td>
-                            <td className="num">{row.biggestPayout === null ? '—' : formatCoins(centsToCoins(row.biggestPayout))}</td>
+                            <td className="num">{row.biggestPayout === null ? '—' : money(row.biggestPayout)}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -378,7 +377,7 @@ function PaymentSandbox({ list, reload }) {
             </form>
             {detail && (
                 <div className="panel" aria-live="polite">
-                    <p><strong>{t(`account.addCredits.methods.${detail.attempt.method}`)}</strong> · R$ {formatCoins(detail.attempt.amountCents / 100)} · <span className="account-badge">{t(`account.addCredits.status.${detail.attempt.status}`)}</span></p>
+                    <p><strong>{t(`account.addCredits.methods.${detail.attempt.method}`)}</strong> · {money(detail.attempt.amountCents)} · <span className="account-badge">{t(`account.addCredits.status.${detail.attempt.status}`)}</span></p>
                     {detail.instructions && <p className="muted">{t('account.addCredits.reference')}: <code>{detail.instructions.reference}</code> · {detail.instructions.notice}</p>}
                     <p className="muted">{t('account.addCredits.expires', { date: formatDateTime(detail.attempt.expiresAt) })}</p>
                     <div className="chip-row">
@@ -403,7 +402,7 @@ function PaymentSandbox({ list, reload }) {
                 <ul className="plain-list">
                     {list.data.items.map((p) => (
                         <li key={p.id}>
-                            <button type="button" className="link-button" onClick={() => open(p.id)}>{t(`account.addCredits.methods.${p.method}`)} · R$ {formatCoins(p.amountCents / 100)}</button>
+                            <button type="button" className="link-button" onClick={() => open(p.id)}>{t(`account.addCredits.methods.${p.method}`)} · {money(p.amountCents)}</button>
                             <span><span className="account-badge">{t(`account.addCredits.status.${p.status}`)}</span> <span className="muted">{formatDateTime(p.createdAt)}</span></span>
                         </li>
                     ))}
@@ -506,7 +505,7 @@ function TransactionsTab({ fixedTypes }) {
                                     <td>{t(`account.history.types.${tx.type}`)}</td>
                                     <td>{t(`account.history.origins.${tx.origin}`)}</td>
                                     <td className="num"><Signed main={tx.amount} promo={tx.promoAmount} /></td>
-                                    <td className="num">{formatCoins(centsToCoins(tx.balanceAfter))}{tx.promoBalanceAfter > 0 && <span className="muted"> +{formatCoins(centsToCoins(tx.promoBalanceAfter))}</span>}</td>
+                                    <td className="num">{money(tx.balanceAfter)}{tx.promoBalanceAfter > 0 && <span className="muted"> +{money(tx.promoBalanceAfter)} {t('account.history.promo')}</span>}</td>
                                     <td>{t('account.history.posted')}</td>
                                     <td><code title={tx.id}>{tx.id.slice(0, 8)}</code></td>
                                 </tr>
@@ -555,8 +554,8 @@ function RoundsTab() {
                                 <tr key={round.id}>
                                     <td>{formatDateTime(round.createdAt)}</td>
                                     <td>{t(`account.history.origins.${round.game}`)}</td>
-                                    <td className="num">{coins(round.stake)}</td>
-                                    <td className="num">{coins(round.payout)}</td>
+                                    <td className="num">{money(round.stake)}</td>
+                                    <td className="num">{money(round.payout)}</td>
                                     <td className="num">{round.multiplierBp ? formatMultiplier(round.multiplierBp / 10000) : '—'}</td>
                                     <td>{roundDetails(round)}</td>
                                     <td>{round.status === 'open' ? t('account.history.open') : t('account.history.settled')}</td>
@@ -587,7 +586,7 @@ function SportsTab() {
                                 <strong>{bet.selections.map((s) => s.selectionLabel).join(' + ')}</strong><br />
                                 <span className="muted">{bet.selections.map((s) => `${s.matchLabel} (${(s.oddsBp / 10000).toFixed(2)})`).join(' · ')}</span>
                             </span>
-                            <span>{coins(bet.stake)} → {coins(bet.status === 'open' ? bet.potentialPayout : bet.payout)} <span className="account-badge">{t(`account.history.betStatus.${bet.status}`)}</span><br /><span className="muted">{formatDateTime(bet.createdAt)}</span></span>
+                            <span>{money(bet.stake)} → {money(bet.status === 'open' ? bet.potentialPayout : bet.payout)} <span className="account-badge">{t(`account.history.betStatus.${bet.status}`)}</span><br /><span className="muted">{formatDateTime(bet.createdAt)}</span></span>
                         </li>
                     ))}
                 </ul>
@@ -613,7 +612,7 @@ function GatewayTab() {
                             <tr key={p.id}>
                                 <td>{formatDateTime(p.createdAt)}</td>
                                 <td>{t(`account.addCredits.methods.${p.method}`)}</td>
-                                <td className="num">R$ {formatCoins(p.amountCents / 100)}</td>
+                                <td className="num">{money(p.amountCents)}</td>
                                 <td>{t(`account.addCredits.status.${p.status}`)}</td>
                                 <td><code title={p.providerRef}>{p.id.slice(0, 8)}</code></td>
                             </tr>
@@ -658,7 +657,7 @@ function CouponsView() {
         const result = await accountApi.redeemCoupon(code.trim())
         updateWallet(result.wallet)
         setCode('')
-        showToast('win', t('account.coupons.redeemed', { amount: formatCoins(centsToCoins(result.bonus.amount)) }))
+        showToast('win', t('account.coupons.redeemed', { amount: money(result.bonus.amount) }))
         reload()
     })
     return (
@@ -676,7 +675,7 @@ function CouponsView() {
                 {data.loading ? <Busy /> : !data.data?.redemptions?.length ? <p className="muted">{t('account.coupons.none')}</p> : (
                     <ul className="plain-list">
                         {data.data.redemptions.map((r) => (
-                            <li key={r.id}><span><strong>{r.code}</strong> · {r.description}</span><span>{coins(r.amount)} <span className="muted">{formatDateTime(r.createdAt)}</span></span></li>
+                            <li key={r.id}><span><strong>{r.code}</strong> · {r.description}</span><span>{money(r.amount)} <span className="muted">{formatDateTime(r.createdAt)}</span></span></li>
                         ))}
                     </ul>
                 )}
@@ -694,7 +693,7 @@ function CashbackView() {
     const [state, claim] = useSubmit(async () => {
         const result = await accountApi.claimCashback()
         updateWallet(result.wallet)
-        showToast('win', t('account.cashback.done', { amount: formatCoins(centsToCoins(result.history[0]?.amount ?? 0)) }))
+        showToast('win', t('account.cashback.done', { amount: money(result.history[0]?.amount ?? 0) }))
         reload()
     })
     const cashback = data.data?.cashback
@@ -705,8 +704,8 @@ function CashbackView() {
                     <section className="panel">
                         <h2>{t('account.cashback.week', { date: formatDate(`${cashback.weekStart}T12:00:00`) })}</h2>
                         <div className="stat-grid">
-                            <dl className="stat"><dt>{t('account.cashback.wagered')}</dt><dd>{coins(cashback.wagered)}</dd></dl>
-                            <dl className="stat"><dt>{t('account.cashback.amount')}</dt><dd>{coins(cashback.amount)}</dd></dl>
+                            <dl className="stat"><dt>{t('account.cashback.wagered')}</dt><dd>{money(cashback.wagered)}</dd></dl>
+                            <dl className="stat"><dt>{t('account.cashback.amount')}</dt><dd>{money(cashback.amount)}</dd></dl>
                         </div>
                         {cashback.claimed ? <p>{t('account.cashback.claimed')}</p> : cashback.amount > 0 ? (
                             <button type="button" className="button button--primary" onClick={claim} disabled={state.busy}>{t('account.cashback.claim')}</button>
@@ -718,7 +717,7 @@ function CashbackView() {
                         <div className="page-section__head"><h2>{t('account.cashback.history')}</h2></div>
                         {!cashback.history.length ? <p className="muted">{t('account.history.empty')}</p> : (
                             <ul className="plain-list">
-                                {cashback.history.map((h) => <li key={h.weekStart}><span>{t('account.cashback.week', { date: formatDate(`${h.weekStart}T12:00:00`) })}</span><span>{coins(h.amount)}</span></li>)}
+                                {cashback.history.map((h) => <li key={h.weekStart}><span>{t('account.cashback.week', { date: formatDate(`${h.weekStart}T12:00:00`) })}</span><span>{money(h.amount)}</span></li>)}
                             </ul>
                         )}
                     </section>

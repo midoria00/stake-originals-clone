@@ -114,7 +114,7 @@ try {
     await login.post('auth/logout')
     check('logout ends that session', (await login.get('me')).data?.user === null)
     check('other session still valid', (await a.c.get('me')).data?.user?.email === a.email)
-    const csrf = await fetch(`${BASE}/api/app/wallet/free-credits`, { method: 'POST', headers: { origin: 'https://evil.example', 'x-requested-with': '123bet', 'content-type': 'application/json', cookie: [`__Host-123bet-at=${a.c.accessToken()}`, vercelCookie].filter(Boolean).join('; ') }, body: '{}' })
+    const csrf = await fetch(`${BASE}/api/app/auth/logout`, { method: 'POST', headers: { origin: 'https://evil.example', 'x-requested-with': '123bet', 'content-type': 'application/json', cookie: [`__Host-123bet-at=${a.c.accessToken()}`, vercelCookie].filter(Boolean).join('; ') }, body: '{}' })
     check('cross-site write refused', csrf.status === 403)
 
     // Session renewal: without the access cookie, the refresh cookie must restore the session.

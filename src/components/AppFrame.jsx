@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom'
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
-import { formatCoins } from '../i18n/format'
 
-// Shared shell pieces: route error boundary, loading skeleton, global toasts, migration notice.
+// Shared shell pieces: route error boundary, loading skeleton and global toasts.
 
 export class RouteErrorBoundary extends Component {
     constructor(props) {
@@ -36,7 +35,6 @@ export class RouteErrorBoundary extends Component {
         )
     }
 }
-
 export function PageSkeleton() {
     return (
         <div className="page-skeleton" role="status" aria-live="polite">
@@ -48,7 +46,6 @@ export function PageSkeleton() {
         </div>
     )
 }
-
 const TOAST_ICONS = { win: CircleCheck, loss: CircleAlert, error: TriangleAlert, bet: Info }
 
 export function Toasts() {
@@ -67,17 +64,6 @@ export function Toasts() {
                     </div>
                 )
             })}
-        </div>
-    )
-}
-
-export function MigrationNotice() {
-    const { migratedFrom, migrationSeen, dismissMigrationNotice } = useWallet()
-    if (migratedFrom === null || migrationSeen) return null
-    return (
-        <div className="notice-bar" role="note">
-            <p>{t('common.migrationNotice', { amount: formatCoins(migratedFrom) })}</p>
-            <button type="button" className="button button--small" onClick={dismissMigrationNotice}>{t('common.gotIt')}</button>
         </div>
     )
 }

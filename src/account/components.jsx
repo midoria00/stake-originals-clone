@@ -4,10 +4,9 @@ import {
     ArrowLeftRight, BadgePercent, CirclePlus, Eye, EyeOff, History, LayoutDashboard, LifeBuoy, LogOut, Receipt,
     Settings, ShieldCheck, Star, Ticket, UserRound, Wallet,
 } from 'lucide-react'
-import { Coins } from '../brand/Brand'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
-import { formatCoins } from '../i18n/format'
+import { formatBRL } from '../i18n/format'
 import { accountApi, errorMessage } from './api'
 import { useAuth } from './AuthContext'
 import { generatePassword, passwordIssue } from './password.js'
@@ -311,6 +310,7 @@ function ProfileMenu() {
     const menuId = useId()
     useDismiss(open, setOpen, rootRef, triggerRef)
     const username = me.profile.username
+    const hidden = me.settings?.hideBalance
     const close = () => setOpen(false)
     const signOut = async () => {
         close()
@@ -333,8 +333,8 @@ function ProfileMenu() {
                         </div>
                     </div>
                     <dl className="account-menu__balances">
-                        <div><dt>{t('account.mainBalance')}</dt><dd><Coins value={mainBalance} /></dd></div>
-                        <div><dt>{t('account.bonusBalance')}</dt><dd><Coins value={promoBalance} /></dd></div>
+                        <div><dt>{t('account.mainBalance')}</dt><dd>{hidden ? '••••' : formatBRL(mainBalance)}</dd></div>
+                        <div><dt>{t('account.bonusBalance')}</dt><dd>{hidden ? '••••' : formatBRL(promoBalance)}</dd></div>
                     </dl>
                     <ul className="account-menu__list">
                         {MENU.map(({ to, key, Icon }) => (
@@ -356,28 +356,33 @@ function ProfileMenu() {
 }
 
 function BalanceMenu() {
-    const { balance, mainBalance, promoBalance } = useWallet()
+    const { mainBalance, promoBalance } = useWallet()
     const { me } = useAuth()
     const [open, setOpen] = useState(false)
     const rootRef = useRef(null)
     const triggerRef = useRef(null)
     useDismiss(open, setOpen, rootRef, triggerRef)
     const hidden = me?.settings?.hideBalance
+    const amount = hidden ? '••••' : formatBRL(mainBalance)
     const close = () => setOpen(false)
     return (
-        <div className="account-menu" ref={rootRef}>
-            <button ref={triggerRef} type="button" className="wallet-menu__button" aria-haspopup="dialog" aria-expanded={open} aria-label={t('wallet.openWallet', { amount: hidden ? '•••' : formatCoins(balance) })} onClick={() => setOpen((v) => !v)}>
-                {hidden ? <span className="account-hidden-balance">•••• </span> : <Coins value={balance} />}
+        <div className="account-menu account-balance" ref={rootRef}>
+            <button ref={triggerRef} type="button" className="account-balance__trigger" aria-haspopup="dialog" aria-expanded={open} aria-label={t('wallet.openWallet', { amount })} onClick={() => setOpen((v) => !v)}>
+                <span className="account-balance__label">{t('account.gameBalance')}</span>
+                <strong>{amount}</strong>
             </button>
+            <Link className="button button--primary button--small account-balance__deposit" to="/conta/adicionar-creditos" onClick={close}>
+                <Wallet size={16} aria-hidden="true" />
+                {t('account.menu.addCredits')}
+            </Link>
             {open && (
                 <div className="account-menu__panel account-menu__panel--wallet" role="dialog" aria-label={t('account.wallet.title')}>
                     <dl className="account-menu__balances">
-                        <div><dt>{t('account.mainBalance')}</dt><dd><Coins value={mainBalance} size={20} /></dd></div>
-                        <div><dt>{t('account.bonusBalance')}</dt><dd><Coins value={promoBalance} size={20} /></dd></div>
+                        <div><dt>{t('account.gameBalance')}</dt><dd>{amount}</dd></div>
+                        <div><dt>{t('account.bonusBalance')}</dt><dd>{hidden ? '••••' : formatBRL(promoBalance)}</dd></div>
                     </dl>
                     <p className="account-hint">{t('account.coinsNote')}</p>
                     <div className="account-menu__actions">
-                        <Link className="button button--primary button--small" to="/conta/adicionar-creditos" onClick={close}>{t('account.menu.addCredits')}</Link>
                         <Link className="button button--ghost button--small" to="/conta/carteira" onClick={close}>{t('account.menu.wallet')}</Link>
                         <Link className="button button--ghost button--small" to="/conta/historico" onClick={close}>{t('account.menu.history')}</Link>
                     </div>

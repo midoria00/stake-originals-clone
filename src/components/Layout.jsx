@@ -5,8 +5,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
 import { recordRecentGame, useStoredState } from '../lib/storage'
-import { BetSlipProvider } from '../sports/BetSlipContext'
-import { MigrationNotice, PageSkeleton, RouteErrorBoundary, Toasts } from './AppFrame'
+import { PageSkeleton, RouteErrorBoundary, Toasts } from './AppFrame'
 import { AuthModal, SessionExpiredNotice } from '../account/components'
 import Header from './Header'
 import MobileNavigation from './MobileNavigation'
@@ -104,14 +103,13 @@ function Layout() {
     useRouteEffects(pathname)
 
     return (
-        <BetSlipProvider>
+        <>
             <a className="skip-link" href="#main">{t('nav.skipToContent')}</a>
             <div className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}>
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
                 <div className="app-main-wrapper">
                     <PromoTopBar />
                     <Header menuOpen={Boolean(menuOpen)} menuButtonRef={menuButtonRef} onMenuClick={() => setMenuOpen(true)} />
-                    <MigrationNotice />
                     <SessionExpiredNotice />
                     <main id="main" className="main-content" tabIndex={-1}>
                         <RouteErrorBoundary key={pathname}>
@@ -125,7 +123,7 @@ function Layout() {
                 <Toasts />
                 <AuthModal />
             </div>
-        </BetSlipProvider>
+        </>
     )
 }
 

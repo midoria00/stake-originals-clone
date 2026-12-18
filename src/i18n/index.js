@@ -1,5 +1,5 @@
 // Minimal i18n: one dictionary per locale, split by namespace (src/i18n/pt-BR/*.js).
-// t('wallet.balance') or t('pages.casino.count', { count: 3 }). To add English later, create
+// t('account.mainBalance') or t('pages.casino.count', { count: 3 }). To add English later, create
 // src/i18n/en/ with the same namespaces and register it below; missing keys fall back to pt-BR.
 import ptBR from './pt-BR/index.js'
 

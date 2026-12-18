@@ -373,15 +373,6 @@ const accountRoutes = {
             return { wallet: summary.wallet, bonuses: summary.bonuses, stats }
         },
     },
-    'POST wallet/free-credits': {
-        auth: 'user',
-        testOnly: true,
-        run: async (ctx, body) => {
-            await limitUser(ctx, 'free', 30, 3600)
-            const cents = v.coinsToCents(body.amount)
-            return camel(await ctx.rpc('claim_free_credits', { p_user: ctx.userId, p_amount: cents, p_idem: v.idempotencyKey(body.idempotencyKey) }))
-        },
-    },
     'GET wallet/transactions': {
         auth: 'user',
         run: async (ctx) => {

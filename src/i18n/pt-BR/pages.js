@@ -37,7 +37,7 @@ export default {
     },
     myBets: {
         title: 'Minhas apostas',
-        subtitle: 'Apostas esportivas e jogadas do cassino feitas com 123 Coins.',
+        subtitle: 'Acompanhe suas apostas esportivas e jogadas do cassino.',
         sports: 'Futebol',
         casino: 'Cassino',
         open: 'Em aberto',
@@ -54,26 +54,9 @@ export default {
         seeGames: 'Ver jogos',
         columns: { when: 'Quando', game: 'Jogo', type: 'Tipo', amount: 'Valor' },
     },
-    wallet: {
-        subtitle: 'Acompanhe seu saldo, bônus e histórico completo na Sorte no Play.',
-        rulesTitle: 'Sobre a carteira Sorte no Play',
-        rules: [
-            'Saldo sincronizado com os jogos de cassino e o Sportsbook ao vivo.',
-            'Histórico completo de movimentações, rodadas e apostas esportivas.',
-            'Bônus promocionais de cupons e cashback semanal aplicados automaticamente.',
-            'Para visitantes sem conta, o saldo fica salvo apenas neste navegador.',
-            'Crie uma conta para sincronizar saldo e histórico no servidor.',
-        ],
-        freeHint: 'Disponível sempre que o saldo estiver em até {limit} coins.',
-        resetTitle: 'Recomeçar do zero',
-        resetHint: 'O saldo volta para {amount} coins. Histórico e indicadores continuam salvos.',
-        columns: { game: 'Jogo', bets: 'Apostas', wagered: 'Apostado', returned: 'Retornado', net: 'Resultado' },
-        shown: 'Mostrando {shown} de {total}',
-        balanceAfter: 'Saldo: {amount}',
-    },
     help: {
         title: 'Ajuda',
-        subtitle: 'Respostas rápidas sobre a Sorte no Play, os 123 Coins e o futebol.',
+        subtitle: 'Respostas rápidas sobre a Sorte no Play, a carteira e o futebol.',
         faqTitle: 'Perguntas frequentes',
         faq: [
             {
@@ -82,7 +65,7 @@ export default {
             },
             {
                 q: 'Como funciona o saldo da carteira?',
-                a: 'Ao criar sua conta, você começa com 1.000 123 Coins e pode acompanhar todas as movimentações, cupons e cashback em tempo real pela carteira.',
+                a: 'Toda conta começa com R$ 0,00 de saldo de jogo. Você pode acompanhar movimentações, cupons e cashback pela carteira.',
             },
             {
                 q: 'Os jogos de cassino e o Sportsbook são ao vivo?',
@@ -213,10 +196,6 @@ export default {
         storageIntro: 'Usamos o armazenamento local (localStorage) deste navegador. Esses dados não são enviados para nós.',
         columns: { key: 'Chave', purpose: 'Para que serve' },
         keys: {
-            '123bet_coins_v1': 'Saldo de 123 Coins',
-            '123bet_coins_ledger_v1': 'Histórico e indicadores da carteira',
-            sports_betslip_v1: 'Seleções do bilhete de futebol',
-            sports_bets_v1: 'Apostas esportivas feitas',
             '123bet_favorite_games_v1': 'Jogos favoritos',
             '123bet_favorite_leagues_v1': 'Campeonatos favoritos',
             '123bet_recent_games_v1': 'Jogos abertos recentemente',

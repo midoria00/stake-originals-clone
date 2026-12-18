@@ -318,10 +318,6 @@ async function dinoRun(page, { jumpsBeforeCashout, tag, width }) {
             if (process.env.VERCEL_SHARE_URL) await page.goto(process.env.VERCEL_SHARE_URL, { waitUntil: 'domcontentloaded' })
             await login(page)
             check(`[${width}] login`, true)
-            // Keep the balance away from the free-credit ceiling and low enough for free credits if needed.
-            let w = await serverWallet(page)
-            if (w.balance < 100000) await api(page, 'POST', 'wallet/free-credits', { amount: 1000, idempotencyKey: `visual-${width}-${Date.now()}` })
-
             // ---------------------------------------------------------------- Crash
             await page.goto(`${BASE}/crash`, { waitUntil: 'networkidle' })
             await page.waitForSelector('.multiplier-title', { timeout: 20000 })

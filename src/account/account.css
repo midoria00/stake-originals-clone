@@ -6,6 +6,53 @@
     gap: var(--space-2);
 }
 
+.account-balance {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+}
+
+.account-balance__trigger {
+    display: grid;
+    gap: 2px;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.account-balance__trigger:hover {
+    background: var(--surface-hover);
+}
+
+.account-balance__label {
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+@media (max-width: 420px) {
+    .account-balance__trigger {
+        padding-inline: 4px;
+        font-size: 12px;
+    }
+
+    .account-balance__deposit svg {
+        display: none;
+    }
+}
+
 .account-skeleton {
     display: inline-block;
     width: 150px;
@@ -190,11 +237,6 @@
     gap: var(--space-2);
 }
 
-.account-hidden-balance {
-    color: var(--text-secondary);
-    font-weight: 800;
-    letter-spacing: 0.1em;
-}
 
 .account-hint {
     color: var(--text-muted);

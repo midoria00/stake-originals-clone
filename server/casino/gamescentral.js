@@ -71,9 +71,7 @@ export function readGamesCentralConfig(env = process.env) {
     const secretKey = env.CASINO_GAMESCENTRAL_SECRET_KEY?.trim()
     const demo = env.CASINO_GAMESCENTRAL_DEMO === 'true'
     const currency = /^[A-Z]{3}$/.test(env.CASINO_CURRENCY ?? '') ? env.CASINO_CURRENCY : 'BRL'
-    const parsedBalance = Number(env.CASINO_GAMESCENTRAL_DEFAULT_BALANCE)
-    const defaultBalance = Number.isFinite(parsedBalance) && parsedBalance >= 0 ? parsedBalance : 1000
-    return agentToken && secretKey ? { agentToken, secretKey, demo, currency, defaultBalance } : null
+    return agentToken && secretKey ? { agentToken, secretKey, demo, currency } : null
 }
 
 export function verifyGamesCentralSecret(provided, expected) {
@@ -137,7 +135,7 @@ export function normalizeGamesCentralCatalog(payload, addedAt) {
     })
 }
 
-export function createGamesCentralClient({ fetchImpl = globalThis.fetch, agentToken, secretKey, demo = false, currency = 'BRL', defaultBalance = 1000, walletStore = defaultGamesCentralWalletStore } = {}) {
+export function createGamesCentralClient({ fetchImpl = globalThis.fetch, agentToken, secretKey, demo = false, currency = 'BRL', walletStore = defaultGamesCentralWalletStore } = {}) {
     async function request(path, body) {
         const response = await fetchImpl(new URL(path, API_ORIGIN), {
             method: body === undefined ? 'GET' : 'POST',
@@ -164,7 +162,7 @@ export function createGamesCentralClient({ fetchImpl = globalThis.fetch, agentTo
         const safeUserCode = typeof userCode === 'string' && userCode.trim()
             ? userCode.trim().slice(0, 80)
             : `123bet-${isInfluencer ? 'demo' : 'player'}-${randomUUID()}`
-        const balance = Number.isFinite(userBalance) && userBalance >= 0 ? round2(userBalance) : defaultBalance
+        const balance = Number.isFinite(userBalance) && userBalance >= 0 ? round2(userBalance) : 0
         const payload = {
             ...creds,
             user_code: safeUserCode,
