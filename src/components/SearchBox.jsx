@@ -41,7 +41,7 @@ export default function SearchBox({ onDone, autoFocus = false }) {
 
     const options = query ? [
         ...(result?.query === query ? result.items.map((game) => ({ id: game.id, label: game.name, to: gameHref(game), game })) : []),
-        { id: 'catalog', label: t('home.searchCatalog', { query }), to: '/cassino/jogos?q=' + encodeURIComponent(query) },
+        { id: 'catalog', label: t('home.searchCatalog', { query }), to: '/cassino?q=' + encodeURIComponent(query) },
     ] : []
     const activeIndex = Math.min(active, options.length - 1)
 

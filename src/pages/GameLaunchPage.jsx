@@ -116,7 +116,7 @@ export default function GameLaunchPage() {
             <div className="state-panel state-panel--error" role="alert">
                 <TriangleAlert size={28} aria-hidden="true" />
                 <h1>{status === 'missing' ? t('casino.game.notFound') : t('casino.loadError')}</h1>
-                <Link className="button button--primary" to="/cassino/jogos">{t('casino.game.back')}</Link>
+                <Link className="button button--primary" to="/cassino">{t('casino.game.back')}</Link>
             </div>
         )
     }
@@ -132,7 +132,7 @@ export default function GameLaunchPage() {
             <div className="game-player__inner">
                 <header className="game-player__bar">
                     <div className="game-player__left">
-                        <Link className="button button--ghost button--small" to="/cassino/jogos" aria-label={t('casino.game.back')}>
+                        <Link className="button button--ghost button--small" to="/cassino" aria-label={t('casino.game.back')}>
                             <ArrowLeft size={15} aria-hidden="true" />
                             <span>{t('casino.game.back')}</span>
                         </Link>

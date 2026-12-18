@@ -24,7 +24,7 @@ export default function DemoCatalogPage() {
             title={t('casino.demos.title')}
             subtitle={t('casino.demos.subtitle')}
             narrow
-            actions={<Link className="button button--ghost button--small" to="/cassino/jogos?provedor=luelon-play">{t('casino.demos.luelonLink')}</Link>}
+            actions={<Link className="button button--ghost button--small" to="/cassino?provedor=luelon-play">{t('casino.demos.luelonLink')}</Link>}
         >
             {!catalog && <p role="status">{t('common.loading')}</p>}
             {catalog && (

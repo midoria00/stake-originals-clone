@@ -83,6 +83,19 @@ test('index: accent-insensitive search, provider and category filters, sorting a
     assert.deepEqual(queryGames(index, { ids: ['123bet:crash', 'nada'] }).items.map((g) => g.id), ['123bet:crash'])
 })
 
+test('saved games can be searched, filtered and sorted while keeping their saved order by default', () => {
+    const service = createCasinoService({ env: {}, catalog: fixtureCatalog() })
+    const ids = ['pragmatic-play:test-2', 'pg-soft:test-1', '123bet:crash']
+    const saved = (filters = {}) => service.games(new URLSearchParams({ ids: ids.join(','), ...filters })).items.map((game) => game.id)
+    assert.deepEqual(saved(), ids)
+    assert.deepEqual(saved({ q: 'acao', provider: 'pg-soft', category: 'slots' }), ['pg-soft:test-1'])
+    assert.deepEqual(saved({ q: 'acao', provider: 'pragmatic-play' }), [])
+    assert.deepEqual(saved({ sort: 'az' }), ['123bet:crash', 'pg-soft:test-1', 'pragmatic-play:test-2'])
+    assert.deepEqual(saved({ playable: '1' }), ['123bet:crash'])
+    const fullList = [...ids, ...Array.from({ length: 47 }, (_, i) => `missing:${i}`)]
+    assert.equal(service.games(new URLSearchParams({ ids: fullList.join(',') })).total, 3)
+})
+
 test('service with the shipped catalog: imported metadata only, nothing third-party executable', () => {
     const catalog = loadCatalog()
     const service = createCasinoService({ env: {}, catalog })

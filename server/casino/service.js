@@ -53,7 +53,7 @@ const publicGame = ({ demo, internalPath, ...game }) => ({
 function parseIds(value) {
     if (!value) return null
     const ids = [...new Set(value.split(',').map((id) => id.trim()).filter(Boolean))]
-    if (ids.length > 48 || ids.some((id) => id.length > 100)) throw new InputError('Lista de jogos inválida.')
+    if (ids.length > 50 || ids.some((id) => id.length > 100)) throw new InputError('Lista de jogos inválida.')
     return ids
 }
 
@@ -103,14 +103,14 @@ export function createCasinoService({ env = process.env, catalog = loadCatalog()
     function games(params) {
         const provider = params.get('provider') || null
         const category = params.get('category') || null
-        const sort = params.get('sort') || 'featured'
+        const sort = params.get('sort') || undefined
         const playableOnly = params.get('playable') === '1'
         const externalOnly = params.get('external') === '1'
         const cursor = Number(params.get('cursor') ?? 0)
         const limit = Number(params.get('limit') ?? 24)
         if (provider && !isProviderId(provider)) throw new InputError('Provedor inválido.')
         if (category && !isCategory(category)) throw new InputError('Categoria inválida.')
-        if (!SORTS.includes(sort)) throw new InputError('Ordenação inválida.')
+        if (sort && !SORTS.includes(sort)) throw new InputError('Ordenação inválida.')
         if (!Number.isInteger(cursor) || cursor < 0 || !Number.isInteger(limit) || limit < 1) throw new InputError('Paginação inválida.')
         const filter = (playableOnly || externalOnly)
             ? (game) => (!playableOnly || launchable(game)) && (!externalOnly || !isInHouse(game))

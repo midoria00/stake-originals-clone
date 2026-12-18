@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/cassino/jogos", "destination": "/cassino", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/gold_api/:path*",

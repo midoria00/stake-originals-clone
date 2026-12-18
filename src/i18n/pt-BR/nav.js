@@ -7,7 +7,6 @@ export default {
     allGames: 'Todos os jogos',
     providers: 'Provedores',
     demos: 'Jogos rápidos',
-    lobby: 'Lobby do cassino',
     originals: 'Originais da Sorte no Play',
     favorites: 'Favoritos',
     recent: 'Recentes',

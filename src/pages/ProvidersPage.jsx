@@ -35,7 +35,7 @@ export default function ProvidersPage() {
         <Page
             title={t('casino.providersTitle')}
             subtitle={t('casino.providersSubtitle')}
-            actions={<Link className="button button--ghost button--small" to="/cassino/jogos">{t('casino.allGamesTitle')}</Link>}
+            actions={<Link className="button button--ghost button--small" to="/cassino">{t('casino.allGamesTitle')}</Link>}
         >
             <TotalsLine state={statuses} />
             <div className="catalog-filters">

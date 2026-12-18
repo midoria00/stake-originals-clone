@@ -46,7 +46,7 @@ export default function SiteFooter() {
                             <li><Link to="/termos">{t('home.footer.links.terms')}</Link></li>
                             <li><Link to="/privacidade">{t('home.footer.links.privacy')}</Link></li>
                             <li><Link to="/sobre">{t('home.footer.links.about')}</Link></li>
-                            <li><Link to="/cassino/jogos">{t('nav.allGames')}</Link></li>
+                            <li><Link to="/cassino">{t('nav.allGames')}</Link></li>
                         </ul>
                     </div>
 

@@ -72,7 +72,7 @@ const HERO_SLIDES = [
         titleKey: 'home.carousel.slides.crashTitle',
         bodyKey: 'home.carousel.slides.crashBody',
         ctaKey: 'home.carousel.slides.crashCta',
-        to: '/cassino/jogos?categoria=crash',
+        to: '/cassino?categoria=crash',
         tone: 'emerald',
     },
     {
@@ -399,7 +399,7 @@ export default function HomePage() {
                     title={t('home.rows.mostPlayed')}
                     hint={t('home.rows.mostPlayedHint')}
                     list={topList}
-                    seeAllTo="/cassino/jogos"
+                    seeAllTo="/cassino"
                     hot
                 />
 
@@ -420,7 +420,7 @@ export default function HomePage() {
                     title={t('home.rows.crash')}
                     hint={t('home.rows.crashHint')}
                     list={crashGames}
-                    seeAllTo="/cassino/jogos?categoria=crash"
+                    seeAllTo="/cassino?categoria=crash"
                 />
 
                 <GameCarouselRow
@@ -440,7 +440,7 @@ export default function HomePage() {
                     title={t('home.rows.slots')}
                     hint={t('home.rows.slotsHint')}
                     list={slotsGames}
-                    seeAllTo="/cassino/jogos?categoria=slots"
+                    seeAllTo="/cassino?categoria=slots"
                 />
 
                 <TopProviders />

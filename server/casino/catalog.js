@@ -219,19 +219,21 @@ export function buildIndex(externalGames = [], { includeInHouse = true } = {}) {
     return { all, byId: new Map(all.map((game) => [game.id, game])), searchKey, sorted, byProvider, counts }
 }
 
-export function queryGames(index, { q = '', provider = null, category = null, sort = 'featured', cursor = 0, limit = PAGE_SIZE, ids = null, filter = null } = {}) {
-    if (ids) {
-        const items = ids.map((id) => index.byId.get(id)).filter(Boolean)
-        return { items, total: items.length, nextCursor: null }
-    }
+export function queryGames(index, { q = '', provider = null, category = null, sort, cursor = 0, limit = PAGE_SIZE, ids = null, filter = null } = {}) {
     const mode = SORTS.includes(sort) ? sort : 'featured'
-    const base = provider ? index.byProvider[mode].get(provider) ?? [] : index.sorted[mode]
+    const catalog = provider ? index.byProvider[mode].get(provider) ?? [] : index.sorted[mode]
+    const base = ids ? ids.map((id) => index.byId.get(id)).filter(Boolean) : catalog
     const terms = fold(q).split(/\s+/).filter(Boolean)
-    const matches = (category || terms.length || filter)
+    const matches = (category || terms.length || filter || (ids && provider))
         ? base.filter((game) => (!category || game.category === category)
+            && (!provider || game.provider === provider)
             && (!filter || filter(game))
             && terms.every((term) => index.searchKey.get(game.id).includes(term)))
         : base
+    if (ids) {
+        if (sort) matches.sort(SORTERS[mode])
+        return { items: matches, total: matches.length, nextCursor: null }
+    }
     const start = Math.max(0, Math.trunc(cursor) || 0)
     const size = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(limit) || PAGE_SIZE))
     return {

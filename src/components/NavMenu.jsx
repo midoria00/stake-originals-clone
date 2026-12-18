@@ -3,7 +3,6 @@ import {
     Building2,
     CircleHelp,
     Clock,
-    Dices,
     Flame,
     Gift,
     Headphones,
@@ -58,8 +57,7 @@ const SECTIONS = [
         id: 'casino',
         titleKey: 'nav.casino',
         items: [
-            { to: '/cassino', key: 'nav.lobby', Icon: Dices, end: true },
-            { to: '/cassino/jogos', key: 'nav.allGames', Icon: LayoutGrid },
+            { to: '/cassino', key: 'nav.allGames', Icon: LayoutGrid, end: true },
             { to: '/cassino/provedores', key: 'nav.providers', Icon: Building2 },
             { to: '/favoritos', key: 'nav.favorites', Icon: Star },
             { to: '/recentes', key: 'nav.recent', Icon: Clock },

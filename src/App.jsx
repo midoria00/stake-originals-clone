@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import { t } from './i18n'
 
@@ -17,7 +17,6 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const ProvidersPage = lazy(() => import('./pages/ProvidersPage'))
 const ProviderPage = lazy(() => import('./pages/ProviderPage'))
-const AllGamesPage = lazy(() => import('./pages/AllGamesPage'))
 const GameLaunchPage = lazy(() => import('./pages/GameLaunchPage'))
 const AdminPage = lazy(() => import('./account/AdminConsole'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
@@ -34,6 +33,11 @@ const CashbackPage = accountPage('CashbackPage')
 const SecurityPage = accountPage('SecurityPage')
 const WithdrawalsPage = accountPage('WithdrawalsPage')
 
+function CasinoCatalogRedirect() {
+    const { search, hash } = useLocation()
+    return <Navigate to={{ pathname: '/cassino', search, hash }} replace />
+}
+
 function App() {
     return (
         <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">{t('common.loading')}</div>}>
@@ -41,14 +45,14 @@ function App() {
                 <Route path="/" element={<Layout />}>
                     <Route index element={<HomePage />} />
                     <Route path="cassino" element={<CasinoPage />} />
-                    <Route path="cassino/jogos" element={<AllGamesPage />} />
+                    <Route path="cassino/jogos" element={<CasinoCatalogRedirect />} />
                     <Route path="cassino/provedores" element={<ProvidersPage />} />
                     <Route path="cassino/provedores/:slug" element={<ProviderPage />} />
                     <Route path="cassino/jogo/:id" element={<GameLaunchPage />} />
                     <Route path="cassino/demos" element={<Navigate to="/cassino" replace />} />
                     <Route path="cassino/demo/:slug" element={<Navigate to="/cassino" replace />} />
                     <Route path="admin" element={<AdminPage />} />
-                    <Route path="crash" element={<Navigate to="/cassino/jogos?categoria=crash" replace />} />
+                    <Route path="crash" element={<Navigate to="/cassino?categoria=crash" replace />} />
                     <Route path="plinko" element={<Navigate to="/cassino" replace />} />
                     <Route path="dino" element={<Navigate to="/cassino" replace />} />
                     <Route path="mines" element={<Navigate to="/cassino" replace />} />
@@ -65,7 +69,7 @@ function App() {
                     <Route path="configuracoes" element={<SettingsPage />} />
                     <Route path="ajuda" element={<HelpPage />} />
                     <Route path="como-funciona" element={<HowGamesPage />} />
-                    <Route path="verificar" element={<Navigate to="/cassino/jogos" replace />} />
+                    <Route path="verificar" element={<Navigate to="/cassino" replace />} />
                     <Route path="sobre" element={<AboutPage />} />
                     <Route path="privacidade" element={<PrivacyPage />} />
                     <Route path="termos" element={<TermsPage />} />

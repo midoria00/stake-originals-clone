@@ -13,7 +13,6 @@ import Sidebar from './Sidebar'
 import '../styles/layout.css'
 
 const PAGE_TITLES = {
-    '/cassino/jogos': 'nav.allGames',
     '/cassino/provedores': 'nav.providers',
     '/cassino/demos': 'casino.demos.title',
     '/cassino/demo': 'casino.demos.title',
