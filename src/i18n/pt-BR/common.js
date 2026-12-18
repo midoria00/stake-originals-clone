@@ -1,5 +1,5 @@
 export default {
-    brand: '123bet',
+    brand: 'Sorte no Play',
     simulationBadge: 'Ao vivo',
     simulationShort: 'Cassino e esportes ao vivo conectados via API oficial.',
     coins: '123 Coins',
@@ -30,7 +30,7 @@ export default {
     errorTitle: 'Algo deu errado nesta página',
     errorBody: 'Os seus créditos e apostas não foram afetados. Tente carregar de novo.',
     notAvailable: 'Indisponível no momento',
-    migrationNotice: 'Seu saldo de {amount} foi mantido e sincronizado na carteira da 123bet.',
+    migrationNotice: 'Seu saldo de {amount} foi mantido e sincronizado na carteira da Sorte no Play.',
     gotIt: 'Entendi',
     collapseBetControls: 'Recolher controles de aposta',
 }

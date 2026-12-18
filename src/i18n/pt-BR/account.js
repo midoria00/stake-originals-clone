@@ -11,7 +11,7 @@ export default {
     visitorNote: 'Modo visitante: o saldo fica salvo só neste navegador. Crie uma conta para guardar saldo e histórico no servidor.',
     sessionExpired: 'Sua sessão terminou. Entre novamente para continuar com a carteira da conta.',
     signInRequired: 'Entre na sua conta para ver esta página.',
-    coinsNote: 'Saldo da conta em 123 Coins sincronizado em tempo real com os jogos e o Sportsbook da 123bet.',
+    coinsNote: 'Saldo da conta em 123 Coins sincronizado em tempo real com os jogos e o Sportsbook da Sorte no Play.',
     bonusBalance: 'Saldo bônus',
     mainBalance: 'Saldo',
     totalBalance: 'Saldo total',
@@ -43,7 +43,7 @@ export default {
         working: 'Aguarde…',
     },
     login: {
-        title: 'Entrar na 123bet',
+        title: 'Entrar na Sorte no Play',
         subtitle: 'Use o e-mail e a senha da sua conta.',
     },
     signup: {
@@ -81,7 +81,7 @@ export default {
     confirm: {
         title: 'Confirmando seu e-mail',
         working: 'Validando o link…',
-        done: 'E-mail confirmado. Bem-vindo à 123bet!',
+        done: 'E-mail confirmado. Bem-vindo à Sorte no Play!',
         failed: 'Este link é inválido ou expirou. Peça um novo e-mail de confirmação.',
         missingLink: 'Abra esta página pelo link de confirmação enviado ao seu e-mail.',
         emailChangePending: 'Primeiro link confirmado. Agora abra o link enviado ao outro endereço para concluir a troca de e-mail.',
@@ -125,7 +125,7 @@ export default {
 
     wallet: {
         title: 'Carteira',
-        subtitle: 'Saldo de 123 Coins guardado no servidor da 123bet.',
+        subtitle: 'Saldo de 123 Coins guardado no servidor da Sorte no Play.',
         free: 'Créditos gratuitos',
         freeBody: 'Escolha um valor. Disponível enquanto o saldo for de até {limit} coins.',
         bonusTitle: 'Bônus ativos',
@@ -271,7 +271,7 @@ export default {
 
     admin: {
         title: 'Administração',
-        noAccess: 'Esta área é restrita à equipe da 123bet.',
+        noAccess: 'Esta área é restrita à equipe da Sorte no Play.',
         signInFirst: 'Entre com uma conta da equipe para acessar a administração.',
         tabs: { overview: 'Visão geral', users: 'Usuários', transactions: 'Transações', gateway: 'Gateway de teste', withdrawals: 'Saques (teste)', coupons: 'Cupons', errors: 'Erros', audit: 'Auditoria', catalog: 'Catálogo' },
         metrics: {
@@ -322,7 +322,7 @@ export default {
         termsTitle: 'Termos de uso',
         termsUpdated: 'Versão de 04/11/2026.',
         terms: [
-            { title: '1. O que é a 123bet', body: 'A 123bet é uma plataforma de cassino online e esportes ao vivo integrada via API oficial de provedores, com carteira própria sincronizada no servidor.' },
+            { title: '1. O que é a Sorte no Play', body: 'A Sorte no Play é uma plataforma de cassino online e esportes ao vivo integrada via API oficial de provedores, com carteira própria sincronizada no servidor.' },
             { title: '2. Conta', body: 'A conta é pessoal e destinada a maiores de 18 anos. Informe dados verdadeiros, mantenha sua senha em sigilo e use uma conta por pessoa. Você pode excluir a conta a qualquer momento em Segurança.' },
             { title: '3. Carteira, bônus, cupons e cashback', body: 'O saldo em carteira, bônus, cupons e cashback seguem as regras e prazos de validade exibidos em cada promoção. Ajustes operacionais são registrados e auditados no servidor.' },
             { title: '4. Jogos', body: 'Os jogos de cassino do catálogo são executados ao vivo diretamente pelos provedores integrados via API oficial, com saldo sincronizado com a carteira da conta.' },
@@ -334,7 +334,7 @@ export default {
         ],
         privacyTitle: 'Conta, dados pessoais e LGPD',
         privacy: [
-            { title: 'Dados que coletamos', body: 'E-mail, nome de usuário e nome completo informados no cadastro; a senha é guardada apenas como hash pelo serviço de autenticação, nunca pela 123bet. Registros de uso da conta: movimentações da carteira, rodadas, apostas esportivas, cupons, bônus e solicitações do gateway. Registros de segurança: logins e ações sensíveis, com o endereço IP convertido em um código irreversível.' },
+            { title: 'Dados que coletamos', body: 'E-mail, nome de usuário e nome completo informados no cadastro; a senha é guardada apenas como hash pelo serviço de autenticação, nunca pela Sorte no Play. Registros de uso da conta: movimentações da carteira, rodadas, apostas esportivas, cupons, bônus e solicitações do gateway. Registros de segurança: logins e ações sensíveis, com o endereço IP convertido em um código irreversível.' },
             { title: 'O que não coletamos', body: 'CPF, documentos de identidade, endereço, telefone ou dados de pagamento. Não há rastreadores de publicidade.' },
             { title: 'Para que usamos', body: 'Para manter sua conta e seu histórico (execução do contrato) e para proteger a plataforma contra abuso e fraude (legítimo interesse). Não vendemos nem compartilhamos dados para marketing.' },
             { title: 'Quem processa os dados', body: 'Supabase (autenticação e banco de dados), Vercel (hospedagem) e, quando configurado, um serviço de envio de e-mails. Esses serviços podem armazenar dados fora do Brasil, com as salvaguardas previstas na LGPD.' },

@@ -96,7 +96,7 @@ export default {
         title: 'Resultados verificáveis',
         heading: 'Cada pulo pode ser conferido',
         serverHeading: 'Rodada decidida pelo servidor',
-        serverNotice: 'Rodada decidida pelo servidor da 123bet; o resultado fica no seu histórico.',
+        serverNotice: 'Rodada decidida pelo servidor da Sorte no Play; o resultado fica no seu histórico.',
         description: 'Usa HMAC-SHA256 para gerar o resultado de cada pulo a partir da semente do servidor, da semente do cliente e do nonce.',
         loading: 'Carregando…',
         serverHash: 'Semente do servidor (hash)',

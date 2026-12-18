@@ -54,7 +54,8 @@ function useRouteEffects(pathname) {
         if (game) recordRecentGame(game.id)
         const key = Object.keys(PAGE_TITLES).find((path) => pathname.startsWith(path))
         const label = game?.navLabel ?? (key ? t(PAGE_TITLES[key]) : null)
-        document.title = label ? `${label} | 123bet` : '123bet | Cassino & Esportes'
+        const brand = t('common.brand')
+        document.title = label ? `${label} | ${brand}` : `${brand} | Cassino & Esportes`
     }, [pathname])
 }
 

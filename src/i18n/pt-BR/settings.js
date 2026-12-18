@@ -4,7 +4,7 @@ export default {
     theme: 'Tema',
     themeHint: 'Muda só as cores da interface.',
     themeNames: {
-        '123bet': '123bet (padrão)',
+        '123bet': 'Sorte no Play (padrão)',
         'arcade-blue': 'Azul arcade',
         'midnight-purple': 'Roxo noturno',
         'ember-gold': 'Dourado brasa',

@@ -32,7 +32,7 @@ export default {
         empty: 'Os jogos que você abrir aparecem aqui.',
         clear: 'Limpar recentes',
         openedAt: 'Aberto em {date}',
-        originals: '123bet Originals',
+        originals: 'Originais da Sorte no Play',
         providerGames: 'Jogos de provedores',
     },
     myBets: {
@@ -55,8 +55,8 @@ export default {
         columns: { when: 'Quando', game: 'Jogo', type: 'Tipo', amount: 'Valor' },
     },
     wallet: {
-        subtitle: 'Acompanhe seu saldo, bônus e histórico completo na 123bet.',
-        rulesTitle: 'Sobre a carteira 123bet',
+        subtitle: 'Acompanhe seu saldo, bônus e histórico completo na Sorte no Play.',
+        rulesTitle: 'Sobre a carteira Sorte no Play',
         rules: [
             'Saldo sincronizado com os jogos de cassino e o Sportsbook ao vivo.',
             'Histórico completo de movimentações, rodadas e apostas esportivas.',
@@ -73,11 +73,11 @@ export default {
     },
     help: {
         title: 'Ajuda',
-        subtitle: 'Respostas rápidas sobre a 123bet, os 123 Coins e o futebol.',
+        subtitle: 'Respostas rápidas sobre a Sorte no Play, os 123 Coins e o futebol.',
         faqTitle: 'Perguntas frequentes',
         faq: [
             {
-                q: 'O que é a 123bet?',
+                q: 'O que é a Sorte no Play?',
                 a: 'Uma plataforma completa de cassino online com mais de 550 jogos de 18 provedores conectados via API oficial e Sportsbook ao vivo em tempo real.',
             },
             {
@@ -187,8 +187,8 @@ export default {
         disclaimer: 'O cálculo roda no seu navegador com a Web Crypto API. Ele confirma que o resultado segue das sementes; não é uma auditoria independente.',
     },
     about: {
-        title: 'Sobre a 123bet',
-        intro: 'A 123bet reúne mais de 550 jogos de cassino de 18 provedores integrados via API oficial e Sportsbook ao vivo em uma interface rápida, segura e responsiva.',
+        title: 'Sobre a Sorte no Play',
+        intro: 'A Sorte no Play reúne mais de 550 jogos de cassino de 18 provedores integrados via API oficial e Sportsbook ao vivo em uma interface rápida, segura e responsiva.',
         whatTitle: 'O que você encontra aqui',
         what: [
             'Catálogo ao vivo com PG Soft, Pragmatic Play, Spribe, Hacksaw, BGaming, Red Tiger, SmartSoft e outros estúdios.',

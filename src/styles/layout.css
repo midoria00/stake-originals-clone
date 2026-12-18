@@ -1272,7 +1272,13 @@
     }
 
     .app-header .brand-logo {
-        font-size: 19px;
+        gap: 6px;
+        font-size: clamp(14px, 4.1vw, 19px);
+    }
+
+    .app-header .brand-mark {
+        width: 24px;
+        height: 24px;
     }
 
     .wallet-menu__button {

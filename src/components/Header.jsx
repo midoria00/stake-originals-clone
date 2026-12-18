@@ -42,7 +42,7 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
             >
                 <Menu size={20} aria-hidden="true" />
             </button>
-            <Link to="/" className="app-header__logo" aria-label={`123bet, ${t('nav.home')}`}>
+            <Link to="/" className="app-header__logo" aria-label={`${t('common.brand')}, ${t('nav.home')}`}>
                 <Logo />
             </Link>
             <nav className="app-header__tabs" aria-label={t('nav.primary')}>

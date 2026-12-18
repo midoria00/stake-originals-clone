@@ -1,11 +1,11 @@
 export default {
-    heroEyebrow: '123bet · Cassino & Esportes ao Vivo',
+    heroEyebrow: 'Sorte no Play · Cassino & Esportes ao Vivo',
     heroTitle: 'Mais de 550 jogos de cassino e esportes ao vivo no mesmo lugar.',
     heroBody: 'Jogue PG Soft, Pragmatic Play, Spribe, Hacksaw, BGaming, Red Tiger e muito mais via API integrada, além de acompanhar futebol em tempo real.',
     heroCasino: 'Explorar o cassino',
     heroSports: 'Ver partidas',
     banners: {
-        label: 'Destaques da 123bet',
+        label: 'Destaques da Sorte no Play',
         originalsTag: 'Crash & Instantâneos',
         originalsTitle: 'Aviator, JetX e jogos instantâneos',
         originalsBody: 'Spribe, SmartSoft e InOut Games com abertura imediata pela API.',
@@ -63,7 +63,7 @@ export default {
         sub: 'Abertura instantânea',
     },
     carousel: {
-        label: 'Destaques principais da 123bet',
+        label: 'Destaques principais da Sorte no Play',
         previous: 'Banner anterior',
         next: 'Próximo banner',
         choose: 'Escolher banner',
@@ -73,7 +73,7 @@ export default {
         scrollRight: 'Ver próximos jogos',
         gamesCount: '{count} jogos',
         slides: {
-            mainEyebrow: '123BET · CASSINO & ESPORTES AO VIVO',
+            mainEyebrow: 'SORTE NO PLAY · CASSINO & ESPORTES AO VIVO',
             mainTitle: 'Mais de 550 jogos oficiais e esportes ao vivo.',
             mainBody: 'PG Soft, Pragmatic Play, Spribe, Hacksaw, BGaming e Red Tiger com abertura instantânea pela API.',
             mainCta: 'Explorar cassino',
@@ -98,7 +98,7 @@ export default {
     },
     rows: {
         mostPlayed: 'Mais jogados',
-        mostPlayedHint: 'Os títulos mais buscados da 123bet ao vivo.',
+        mostPlayedHint: 'Os títulos mais buscados da Sorte no Play ao vivo.',
         pgSoft: 'Os Melhores da PG Soft',
         pgSoftHint: '145 jogos oficiais da PG Soft conectados via API.',
         crash: 'Crash & Instantâneos',
@@ -126,7 +126,7 @@ export default {
         mobileBody: 'Navegação fluida em qualquer tela',
     },
     footer: {
-        tagline: 'A 123bet reúne mais de 550 jogos de cassino de 18 provedores via API e esportes ao vivo em uma experiência rápida, transparente e segura.',
+        tagline: 'A Sorte no Play reúne mais de 550 jogos de cassino de 18 provedores via API e esportes ao vivo em uma experiência rápida, transparente e segura.',
         colPlatform: 'Plataforma',
         colGames: 'Jogos',
         colAccount: 'Minha área',
@@ -139,11 +139,11 @@ export default {
         ageBadge: '+18',
         responsibleTag: 'Jogue com responsabilidade',
         backToTop: 'Voltar ao topo',
-        copyright: '© 2026 123bet. Todos os direitos reservados.',
+        copyright: '© 2026 Sorte no Play. Todos os direitos reservados.',
         links: {
             terms: 'Termos de uso',
             privacy: 'Política de privacidade',
-            about: 'Sobre a 123bet',
+            about: 'Sobre a Sorte no Play',
             verify: 'Verificar justiça',
             wallet: 'Carteira',
             coupons: 'Cupons',

@@ -3,7 +3,7 @@ export default {
     balance: 'Saldo disponível',
     balanceShort: 'Saldo',
     openWallet: 'Abrir carteira, saldo {amount} 123 Coins',
-    whatAreCoins: 'Saldo integrado para jogar cassino e Sportsbook ao vivo na 123bet.',
+    whatAreCoins: 'Saldo integrado para jogar cassino e Sportsbook ao vivo na Sorte no Play.',
     rules: 'Acompanhe movimentações, bônus, cupons e histórico de rodadas em tempo real pela sua conta.',
     addFree: 'Adicionar créditos grátis',
     addAmount: '+{amount}',

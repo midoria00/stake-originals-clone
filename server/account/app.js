@@ -337,7 +337,7 @@ const accountRoutes = {
             return new Response(JSON.stringify({ ...data, email: ctx.user.email }, null, 2), {
                 headers: {
                     'content-type': 'application/json; charset=utf-8',
-                    'content-disposition': `attachment; filename="123bet-meus-dados-${new Date(ctx.now()).toISOString().slice(0, 10)}.json"`,
+                    'content-disposition': `attachment; filename="sorte-no-play-meus-dados-${new Date(ctx.now()).toISOString().slice(0, 10)}.json"`,
                     'cache-control': 'no-store',
                 },
             })

@@ -21,7 +21,7 @@ test('the eight template files match the generator', () => {
     for (const [name, { html, subject }] of Object.entries(TEMPLATES)) {
         const savedHtml = readFileSync(new URL(`./supabase/templates/${name}.html`, import.meta.url), 'utf8')
         assert.equal(savedHtml.replace(/\r\n/g, '\n'), html, name)
-        assert.ok(subject.length > 10 && subject.includes('123bet'), name)
+        assert.ok(subject.length > 10 && subject.includes('Sorte no Play'), name)
     }
 })
 
@@ -58,8 +58,8 @@ test('the Management API patch sets templates and notices only, never SMTP crede
     assert.equal(patch.mailer_templates_password_changed_notification_content, TEMPLATES.password_changed_notification.html)
     assert.equal(patch.mailer_templates_email_changed_notification_content, TEMPLATES.email_changed_notification.html)
     assert.ok(keys.every((key) => !key.startsWith('smtp_')))
-    const withSender = templatePatch(TEMPLATES, { senderName: '123bet', adminEmail: 'nao-responda@auth.example.com' })
-    assert.equal(withSender.smtp_sender_name, '123bet')
+    const withSender = templatePatch(TEMPLATES, { senderName: 'Sorte no Play', adminEmail: 'nao-responda@auth.example.com' })
+    assert.equal(withSender.smtp_sender_name, 'Sorte no Play')
     assert.equal(withSender.smtp_admin_email, 'nao-responda@auth.example.com')
     assert.ok(!('smtp_pass' in withSender) && !('smtp_user' in withSender) && !('smtp_host' in withSender))
 })

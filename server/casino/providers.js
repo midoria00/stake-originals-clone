@@ -2,7 +2,7 @@
 // Integration status is never declared here: the server derives it from configured sources and the
 // synced catalog (see service.js). Adding a provider is one entry; pages and filters pick it up.
 // Shared by the browser and the server, so keep it free of Node or browser APIs.
-export const IN_HOUSE_PROVIDER = { id: '123bet', name: '123bet Originals', aliases: ['123bet'], inHouse: true, order: 0 }
+export const IN_HOUSE_PROVIDER = { id: '123bet', name: 'Originais da Sorte no Play', aliases: ['123bet', 'sorte no play'], inHouse: true, order: 0 }
 
 // Websites and group links only where docs/casino-providers-research.md confirmed them on the
 // provider's own site (accessed 2026-11-04); null means not verified there.

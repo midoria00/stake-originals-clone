@@ -1,8 +1,9 @@
 import { useId } from 'react'
+import { t } from '../i18n'
 import { formatCoins } from '../i18n/format'
 import './brand.css'
 
-// 123bet mark: emerald-rimmed obsidian crest with three glowing rising bars (1, 2, 3) and gold crown spark.
+// Emerald-rimmed crest with three rising bars.
 export function BrandMark({ size = 30 }) {
     const bgId = useId()
     const rimId = useId()
@@ -40,13 +41,10 @@ export function BrandMark({ size = 30 }) {
 
 export function Logo({ compact = false, size = 30 }) {
     return (
-        <span className="brand-logo" role="img" aria-label="123bet">
+        <span className="brand-logo" role="img" aria-label={t('common.brand')}>
             <BrandMark size={size} />
             {!compact && (
-                <span className="brand-logo__word" aria-hidden="true">
-                    <span className="brand-logo__num">123</span>
-                    <span className="brand-logo__bet">bet</span>
-                </span>
+                <span className="brand-logo__word" aria-hidden="true">{t('common.brand')}</span>
             )}
         </span>
     )

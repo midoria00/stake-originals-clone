@@ -55,7 +55,7 @@ export default function SiteFooter() {
 
                 <div className="site-footer__grid">
                     <div className="site-footer__brand">
-                        <Link to="/" className="site-footer__logo" aria-label={`123bet, ${t('nav.home')}`}>
+                        <Link to="/" className="site-footer__logo" aria-label={`${t('common.brand')}, ${t('nav.home')}`}>
                             <Logo />
                         </Link>
                         <p>{t('home.footer.tagline')}</p>

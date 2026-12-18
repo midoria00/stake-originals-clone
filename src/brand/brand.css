@@ -18,19 +18,6 @@
 }
 
 .brand-logo__word {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 1px;
-}
-
-.brand-logo__num {
-    background: linear-gradient(135deg, #5cff5e 0%, #00e701 58%, #cfa551 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.brand-logo__bet {
     color: var(--text-primary);
 }
 
