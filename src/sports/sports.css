@@ -196,13 +196,6 @@
     padding-inline: 8px;
 }
 
-/* One adjustment for the whole embedded surface. Calibrated against #05221f
-   text on both #172028 odds and #16c3b2 controls in the dark provider theme. */
-[data-sports-view="contrast"] .sp-api-stage iframe {
-    filter: saturate(6.57) hue-rotate(-167.35deg) contrast(1.787)
-        brightness(2.949) hue-rotate(176.54deg) saturate(1.884);
-}
-
 [data-sports-view] .app-header {
     container-type: inline-size;
 }
@@ -263,34 +256,7 @@
     color: var(--text-muted);
 }
 
-.sports-contrast {
-    display: inline-flex;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 12px;
-    width: auto;
-    color: var(--text-secondary);
-    border: 1px solid var(--border-default);
-    font: 650 13px var(--font-family);
-    white-space: nowrap;
-}
-
-.sports-contrast[aria-pressed="true"] {
-    color: var(--primary);
-    background: var(--primary-soft);
-    border-color: var(--primary);
-}
-
 @container (max-width: 1190px) {
-    .sports-contrast {
-        width: 40px;
-        padding: 0;
-    }
-
-    .sports-contrast span {
-        display: none;
-    }
-
     [data-sports-view] .app-header__tabs a {
         padding-inline: 8px;
     }

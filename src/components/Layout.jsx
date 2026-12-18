@@ -90,7 +90,6 @@ function Layout() {
     const { pathname } = useLocation()
     const standardSidebar = useStoredState('123bet_sidebar_collapsed_v1', false, isBoolean)
     const sportsSidebar = useStoredState('snp_sports_sidebar_collapsed_v1', true, isBoolean)
-    const [highContrast, setHighContrast] = useStoredState('snp_sports_high_contrast_v1', true, isBoolean)
     const [menuOpen, setMenuOpen] = useState(null)
     const { isAuthenticated, refresh } = useAuth()
     const isSports = Boolean(matchPath('/sports', pathname))
@@ -111,7 +110,7 @@ function Layout() {
             <a className="skip-link" href="#main">{t('nav.skipToContent')}</a>
             <div
                 className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}
-                data-sports-view={sportsView ? (highContrast ? 'contrast' : 'standard') : undefined}
+                data-sports-view={sportsView ? '' : undefined}
             >
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
                 <div className="app-main-wrapper">
@@ -119,8 +118,7 @@ function Layout() {
                         menuOpen={Boolean(menuOpen)}
                         menuButtonRef={menuButtonRef}
                         onMenuClick={() => setMenuOpen(true)}
-                        sportsContrast={sportsView ? highContrast : undefined}
-                        onContrastChange={setHighContrast}
+                        sportsView={sportsView}
                     />
                     {!isPlayer && <PromoTopBar />}
                     <SessionExpiredNotice />

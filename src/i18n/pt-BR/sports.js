@@ -1,8 +1,6 @@
 // Football section. Team and competition names come from the data provider and are never translated here.
 export default {
     title: 'Esportes ao Vivo',
-    contrast: 'Alto contraste',
-    contrastHint: 'Alternar as cores do painel para ler melhor as odds selecionadas',
     loadingSportsbook: 'Carregando Sportsbook ao vivo…',
     bannerTag: 'Esportes Sorte no Play',
     bannerTitle: 'Aposte nos principais campeonatos ao vivo',
