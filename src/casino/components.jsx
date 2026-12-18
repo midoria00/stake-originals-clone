@@ -20,7 +20,8 @@ export function providerStatusText(row) {
 
 export function ProviderCard({ provider, row }) {
     return (
-        <Link to={`/cassino/provedores/${provider.id}`} className="provider-card">
+        <Link to={`/cassino/provedores/${provider.id}`} className="provider-card" style={{ '--provider-hue': providerHue(provider.id) }}>
+            <span className="provider-card__monogram" aria-hidden="true">{initials(provider.name)}</span>
             <span className="provider-card__name">{provider.name}</span>
             <span className={`provider-card__status${row?.status.executable ? ' is-on' : ''}`}>{providerStatusText(row)}</span>
         </Link>

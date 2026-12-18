@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../account/AuthContext'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Expand, Maximize, Minimize, RefreshCw, Shrink, Star, TriangleAlert } from 'lucide-react'
 import { getProvider } from '../../server/casino/providers.js'
@@ -47,8 +48,11 @@ export default function GameLaunchPage() {
     const [fitScale, setFitScale] = useState(null)
     const stageRef = useRef(null)
     const favorites = useFavoriteGames()
+    const { status: authStatus, me, openAuth } = useAuth()
+    const userId = me?.user?.id
 
     useEffect(() => {
+        if (authStatus === 'loading') return
         const controller = new AbortController()
         setState({ status: 'loading', game: null, launch: null })
         ;(async () => {
@@ -57,6 +61,10 @@ export default function GameLaunchPage() {
                 const game = items[0]
                 if (!game) return setState({ status: 'missing', game: null, launch: null })
                 if (game.internalPath) return setState({ status: 'internal', game, launch: null })
+                if (!userId) {
+                    const reason = authStatus === 'disabled' ? 'account_unavailable' : 'sign_in_required'
+                    return setState({ status: 'ready', game, launch: { available: false, reason } })
+                }
                 setState({ status: 'checking', game, launch: null })
                 const launch = await fetchLaunch(game.id, controller.signal).catch((error) => (error.name === 'AbortError' ? null : { available: false, reason: 'error' }))
                 if (launch) setState({ status: 'ready', game, launch })
@@ -65,7 +73,7 @@ export default function GameLaunchPage() {
             }
         })()
         return () => controller.abort()
-    }, [id, reloadKey])
+    }, [id, reloadKey, authStatus, userId])
 
     useEffect(() => {
         const onChange = () => setFullscreen(document.fullscreenElement === stageRef.current)
@@ -116,7 +124,7 @@ export default function GameLaunchPage() {
 
     const provider = getProvider(game.provider)
     const isFavorite = favorites.has(favoriteId(game))
-    const canPlay = launch?.available && launch.kind === 'iframe'
+    const canPlay = userId && launch?.available && launch.kind === 'iframe'
     const toggleFullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : stageRef.current?.requestFullscreen?.())
 
     return (
@@ -124,7 +132,7 @@ export default function GameLaunchPage() {
             <div className="game-player__inner">
                 <header className="game-player__bar">
                     <div className="game-player__left">
-                        <Link className="button button--ghost button--small" to="/cassino/jogos">
+                        <Link className="button button--ghost button--small" to="/cassino/jogos" aria-label={t('casino.game.back')}>
                             <ArrowLeft size={15} aria-hidden="true" />
                             <span>{t('casino.game.back')}</span>
                         </Link>
@@ -173,7 +181,8 @@ export default function GameLaunchPage() {
                                     {theater ? <Shrink size={15} aria-hidden="true" /> : <Expand size={15} aria-hidden="true" />}
                                     <span>{theater ? t('casino.game.exitTheater') : t('casino.game.theater')}</span>
                                 </button>
-                                <button type="button" className="button button--primary button--small" onClick={toggleFullscreen}>
+                                <button type="button" className="button button--primary button--small" onClick={toggleFullscreen}
+                                    aria-label={t(fullscreen ? 'casino.game.exitFullscreen' : 'casino.game.fullscreen')}>
                                     {fullscreen ? <Minimize size={15} aria-hidden="true" /> : <Maximize size={15} aria-hidden="true" />}
                                     <span>{fullscreen ? t('casino.game.exitFullscreen') : t('casino.game.fullscreen')}</span>
                                 </button>
@@ -210,6 +219,9 @@ export default function GameLaunchPage() {
                                     <TriangleAlert size={28} aria-hidden="true" />
                                     <h2>{t('casino.game.unavailableTitle')}</h2>
                                     <p>{t(`casino.game.reasons.${launch?.reason ?? 'error'}`)}</p>
+                                    {launch?.reason === 'sign_in_required' && (
+                                        <button type="button" className="button button--primary" onClick={() => openAuth('login')}>{t('account.signIn')}</button>
+                                    )}
                                     {!game.image?.src && <p className="muted">{t('casino.game.noCover')}</p>}
                                 </>
                             )}

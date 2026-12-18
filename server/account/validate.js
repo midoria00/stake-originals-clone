@@ -1,6 +1,7 @@
 // Input validation for the account API. Amounts of 123 Coins travel as decimal strings or numbers
 // with at most 2 decimals and are converted to integer cents without floating-point arithmetic.
 import { ApiError } from './http.js'
+import { passwordIssue } from '../../src/account/password.js'
 
 export const TERMS_VERSION = '2026-11-04'
 export const PRIVACY_VERSION = '2026-11-04'
@@ -21,11 +22,8 @@ export function email(value) {
 }
 
 // Supabase stores a bcrypt hash; bcrypt reads at most 72 bytes.
-export function password(value, { email: mail, username: name } = {}) {
-    if (typeof value !== 'string' || value.length < 10 || Buffer.byteLength(value) > 72) fail('weak_password')
-    if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) fail('weak_password')
-    const lower = value.toLowerCase()
-    if ((mail && lower.includes(mail.split('@')[0])) || (name && lower.includes(name))) fail('weak_password')
+export function password(value, identity) {
+    if (passwordIssue(value, identity)) fail('weak_password')
     return value
 }
 

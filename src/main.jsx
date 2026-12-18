@@ -1,8 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { ConfigProvider } from 'antd'
-import { ThemeProvider, useThemeSettings } from './context/ThemeContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { WalletProvider } from './context/WalletContext'
 import { AuthProvider } from './account/AuthContext'
 import App from './App'
@@ -11,11 +10,9 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
 import './styles/index.css'
 
-function ThemedApp() {
-    const { antdTheme } = useThemeSettings()
-
-    return (
-        <ConfigProvider theme={antdTheme}>
+ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+        <ThemeProvider>
             <BrowserRouter>
                 <AuthProvider>
                     <WalletProvider>
@@ -23,14 +20,6 @@ function ThemedApp() {
                     </WalletProvider>
                 </AuthProvider>
             </BrowserRouter>
-        </ConfigProvider>
-    )
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-        <ThemeProvider>
-            <ThemedApp />
         </ThemeProvider>
     </React.StrictMode>
 )

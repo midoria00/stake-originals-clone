@@ -1,5 +1,3 @@
-import { theme } from 'antd'
-
 export const DEFAULT_PALETTE_ID = '123bet'
 export const PALETTE_STORAGE_KEY = '123bet_theme_v1'
 export const LEGACY_PALETTE_STORAGE_KEY = 'stake_palette_preset'
@@ -98,11 +96,11 @@ export function applyPaletteCssVars(palette) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens.bgHeader)
 }
 
-export function getAntdTheme(palette) {
+export function getAntdTheme(palette, darkAlgorithm) {
     const { tokens } = palette
 
     return {
-        algorithm: theme.darkAlgorithm,
+        algorithm: darkAlgorithm,
         token: {
             colorPrimary: tokens.primary,
             colorTextLightSolid: tokens.onPrimary,

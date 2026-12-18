@@ -1,13 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LayoutGrid, Search } from 'lucide-react'
 import { t } from '../i18n'
-import { FootballIcon } from './icons'
+import { getProvider } from '../../server/casino/providers.js'
+import { fetchGames } from '../casino/api'
+import { GameArt, gameHref } from '../casino/components.jsx'
 
-const normalize = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-
-// Combobox: Originals match locally as you type; any text can also open the catalog search (all
-// provider games, searched on the server by that page) or search teams in the football list.
 export default function SearchBox({ onDone, autoFocus = false }) {
     const navigate = useNavigate()
     const [text, setText] = useState('')
@@ -22,23 +20,36 @@ export default function SearchBox({ onDone, autoFocus = false }) {
         return () => document.removeEventListener('pointerdown', close)
     }, [])
 
-    // Built from the text as typed (six local games, no request), so Enter or a click right after
-    // typing never picks an option of an older query.
-    const query = text
-    const options = useMemo(() => {
-        const q = normalize(query)
-        if (!q) return []
-        const term = encodeURIComponent(query.trim())
-        return [
-            { id: 'catalog', label: t('home.searchCatalog', { query: query.trim() }), to: `/cassino/jogos?q=${term}`, kind: 'catalog' },
-            { id: 'teams', label: t('home.searchTeams', { query: query.trim() }), to: `/sports?q=${term}`, kind: 'teams' },
-        ]
-    }, [query])
+    const query = text.trim()
+    const [result, setResult] = useState(null)
+    useEffect(() => {
+        if (!open || query.length < 2) return
+        const controller = new AbortController()
+        const timer = setTimeout(async () => {
+            try {
+                const data = await fetchGames({ q: query, limit: 6 }, controller.signal)
+                if (!controller.signal.aborted) setResult({ query, items: data.items })
+            } catch {
+                if (!controller.signal.aborted) setResult(null)
+            }
+        }, 220)
+        return () => {
+            clearTimeout(timer)
+            controller.abort()
+        }
+    }, [query, open])
+
+    const options = query ? [
+        ...(result?.query === query ? result.items.map((game) => ({ id: game.id, label: game.name, to: gameHref(game), game })) : []),
+        { id: 'catalog', label: t('home.searchCatalog', { query }), to: '/cassino/jogos?q=' + encodeURIComponent(query) },
+    ] : []
+    const activeIndex = Math.min(active, options.length - 1)
 
     const go = (option) => {
         if (!option) return
         navigate(option.to)
         setText('')
+        setResult(null)
         setOpen(false)
         onDone?.()
     }
@@ -47,13 +58,13 @@ export default function SearchBox({ onDone, autoFocus = false }) {
         if (event.key === 'ArrowDown') {
             event.preventDefault()
             setOpen(true)
-            setActive((i) => Math.min(i + 1, options.length - 1))
+            setActive(Math.max(0, Math.min(activeIndex + (open ? 1 : 0), options.length - 1)))
         } else if (event.key === 'ArrowUp') {
             event.preventDefault()
             setActive((i) => Math.max(i - 1, 0))
         } else if (event.key === 'Enter') {
             event.preventDefault()
-            go(options[active] ?? options[0])
+            go(options[open ? activeIndex : options.length - 1])
         } else if (event.key === 'Escape') {
             setOpen(false)
         }
@@ -69,7 +80,7 @@ export default function SearchBox({ onDone, autoFocus = false }) {
                 aria-label={t('common.search')}
                 aria-expanded={expanded}
                 aria-controls={listId}
-                aria-activedescendant={expanded ? `${listId}-${active}` : undefined}
+                aria-activedescendant={expanded ? `${listId}-${activeIndex}` : undefined}
                 aria-autocomplete="list"
                 placeholder={t('common.searchPlaceholder')}
                 value={text}
@@ -90,14 +101,17 @@ export default function SearchBox({ onDone, autoFocus = false }) {
                             key={option.id}
                             id={`${listId}-${index}`}
                             role="option"
-                            aria-selected={index === active}
-                            className={index === active ? 'is-active' : ''}
+                            aria-selected={index === activeIndex}
+                            className={index === activeIndex ? 'is-active' : ''}
                             onPointerDown={(event) => event.preventDefault()}
                             onClick={() => go(option)}
                         >
-                            {option.kind === 'catalog' && <LayoutGrid size={16} aria-hidden="true" />}
-                            {option.kind === 'teams' && <FootballIcon size={16} />}
-                            <span>{option.label}</span>
+                            {option.game ? (
+                                <>
+                                    <span className="search-box__cover"><GameArt key={option.game.id} game={option.game} /></span>
+                                    <span>{option.label}<small>{getProvider(option.game.provider)?.name ?? option.game.provider}</small></span>
+                                </>
+                            ) : <><LayoutGrid size={16} aria-hidden="true" /><span>{option.label}</span></>}
                         </li>
                     ))}
                 </ul>

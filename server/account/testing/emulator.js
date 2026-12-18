@@ -7,7 +7,7 @@ import { callRpc } from './pg.js'
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
 
-export function createEmulator({ db, serviceKey, anonKey, now = Date.now }) {
+export function createEmulator({ db, serviceKey, anonKey, now = Date.now, onMail }) {
     const users = new Map() // email -> { id, email, password, confirmedAt }
     const sessions = new Map() // access token -> { userId, refresh }
     const refreshTokens = new Map() // refresh token -> { userId, sessionId }
@@ -31,7 +31,9 @@ export function createEmulator({ db, serviceKey, anonKey, now = Date.now }) {
     function link(type, user) {
         const tokenHash = randomBytes(20).toString('hex')
         links.set(tokenHash, { type, userId: user.id })
-        outbox.push({ to: user.email, type, tokenHash })
+        const mail = { to: user.email, type, tokenHash }
+        outbox.push(mail)
+        onMail?.(mail)
     }
 
     function bearer(init) {
@@ -125,7 +127,8 @@ export function createEmulator({ db, serviceKey, anonKey, now = Date.now }) {
             case 'POST /auth/v1/recover':
             case 'POST /auth/v1/resend': {
                 const user = users.get(String(body.email).toLowerCase())
-                if (user) link(route.endsWith('recover') ? 'recovery' : 'signup', user)
+                const recovery = route.endsWith('recover')
+                if (user && (recovery || !user.confirmedAt)) link(recovery ? 'recovery' : 'signup', user)
                 return reply(200, {})
             }
             case 'POST /auth/v1/verify': {

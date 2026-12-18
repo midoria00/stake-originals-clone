@@ -3,6 +3,7 @@
 // Supabase Auth issues the sessions; this API keeps them in httpOnly cookies and calls the database
 // functions with the service role after authenticating and authorizing every request.
 import { timingSafeEqual } from 'node:crypto'
+import { PASSWORD_MIN_LENGTH } from '../../src/account/password.js'
 import { ApiError, assertSameOrigin, clientIp, hashValue, json, originOf, readJson, requestId } from './http.js'
 import { clearedCookies, resolveSession, sessionCookies } from './session.js'
 import { createSupabase, SupabaseError } from './supabase.js'
@@ -10,6 +11,7 @@ import { createSandboxProvider, recordEvent } from './payments.js'
 import * as games from './games.js'
 import { placeSportsBet, settleOpenBets } from './sports.js'
 import { createSportsService } from '../sports/service.js'
+import { createGamesCentralAccountWallet } from '../casino/gamescentral-wallet.js'
 import * as v from './validate.js'
 
 const STATUS_BY_CODE = {
@@ -20,7 +22,7 @@ const STATUS_BY_CODE = {
     too_many_pending: 429, wallet_not_found: 403,
 }
 const TX_TYPES = ['welcome', 'free_credit', 'bet', 'win', 'refund', 'bonus', 'bonus_expired', 'admin_adjustment']
-const ORIGINS = ['wallet', 'crash', 'plinko', 'mines', 'dino', 'dice', 'limbo', 'sports', 'coupon', 'cashback', 'admin', 'system']
+const ORIGINS = ['wallet', 'crash', 'plinko', 'mines', 'dino', 'dice', 'limbo', 'sports', 'casino', 'coupon', 'cashback', 'admin', 'system']
 const GAMES = ['crash', 'plinko', 'mines', 'dino', 'dice', 'limbo']
 
 export function readConfig(env = process.env) {
@@ -100,7 +102,7 @@ function authError(error, fallback = 'auth_failed') {
 const authRoutes = {
     'GET auth/config': {
         auth: 'public',
-        run: (ctx) => ({ enabled: ctx.config.enabled, termsVersion: v.TERMS_VERSION, privacyVersion: v.PRIVACY_VERSION, passwordMinLength: 10 }),
+        run: (ctx) => ({ enabled: ctx.config.enabled, termsVersion: v.TERMS_VERSION, privacyVersion: v.PRIVACY_VERSION, passwordMinLength: PASSWORD_MIN_LENGTH }),
     },
     'GET me': {
         auth: 'optional',
@@ -663,7 +665,11 @@ export function createAccountApp({ env = process.env, fetch, rng = games.cryptoR
     const config = readConfig(env)
     const sb = config.enabled ? createSupabase({ url: config.url, anonKey: config.anonKey, serviceKey: config.serviceKey, fetch }) : null
     const wait = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
-    return { config, handle: (request) => dispatch(request, { config, sb, rng, now, sleep: wait, sports }) }
+    return {
+        config,
+        gamesCentralWallet: createGamesCentralAccountWallet(sb),
+        handle: (request) => dispatch(request, { config, sb, rng, now, sleep: wait, sports }),
+    }
 }
 
 async function dispatch(request, deps) {

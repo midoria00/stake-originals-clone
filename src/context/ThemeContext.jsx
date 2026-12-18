@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import {
     applyPaletteCssVars,
     DEFAULT_PALETTE_ID,
-    getAntdTheme,
     getPalette,
     isPaletteId,
     LEGACY_PALETTE_STORAGE_KEY,
@@ -26,7 +25,6 @@ function getStoredPaletteId() {
 export function ThemeProvider({ children }) {
     const [paletteId, setPaletteIdState] = useState(getStoredPaletteId)
     const palette = useMemo(() => getPalette(paletteId), [paletteId])
-    const antdTheme = useMemo(() => getAntdTheme(palette), [palette])
 
     useEffect(() => {
         applyPaletteCssVars(palette)
@@ -42,7 +40,7 @@ export function ThemeProvider({ children }) {
     }
 
     return (
-        <ThemeContext.Provider value={{ paletteId, palettes: PALETTES, setPaletteId, antdTheme }}>
+        <ThemeContext.Provider value={{ paletteId, palettes: PALETTES, setPaletteId, palette }}>
             {children}
         </ThemeContext.Provider>
     )

@@ -4,6 +4,7 @@ import { DEMO_CATALOG_ITEMS, getDemo, playLocalDemoRound } from '../../src/games
 import { createCasinoService } from './service.js'
 import { handleApexBetWebhook } from './apexbet.js'
 import { createGamesCentralClient, loadGamesCentral, readGamesCentralConfig } from './gamescentral.js'
+import { gamesCentralPlayerCode } from './gamescentral-wallet.js'
 
 let cachedGamesCentral
 let cachedConfigKey
@@ -60,6 +61,31 @@ const json = (body, status, headers = {}) => new Response(JSON.stringify(body), 
 const CACHE = { providers: 300, games: 300, demos: 300 }
 const BROWSER_MAX_AGE = 60
 
+export async function handleAccountCasino(request, kind, account, service) {
+    if (kind !== 'launch' && kind !== 'sportsbook') return handle(request, kind, service)
+
+    const session = await account.handle(new Request(new URL('/api/app/me', request.url), { headers: request.headers }))
+    const headers = { 'Cache-Control': 'no-store' }
+    const me = session.ok ? await session.json() : null
+    let response
+    if (!me || me.accountsEnabled === false) {
+        response = json({ available: false, reason: 'account_unavailable' }, 200, headers)
+    } else if (!me.user) {
+        response = json({ available: false, reason: 'sign_in_required' }, 200, headers)
+    } else {
+        const playerId = gamesCentralPlayerCode(me.user.id)
+        try {
+            const balance = await account.gamesCentralWallet.resolveBalance(playerId)
+            if (!Number.isFinite(balance)) throw new Error('Wallet not found')
+            response = await handle(request, kind, service, { playerId, balance, persistentWallet: true })
+        } catch {
+            response = json({ available: false, reason: 'account_unavailable' }, 200, headers)
+        }
+    }
+    for (const cookie of session.headers.getSetCookie()) response.headers.append('Set-Cookie', cookie)
+    return response
+}
+
 export async function handle(request, kind, service, options = {}) {
     if (kind === 'apexbet-webhook') return handleApexBetWebhook(request)
     if (rateLimited(request)) return json({ error: 'Muitas requisições. Aguarde um minuto.' }, 429, { 'Cache-Control': 'no-store', 'Retry-After': '60' })
@@ -83,8 +109,8 @@ export async function handle(request, kind, service, options = {}) {
         const config = readGamesCentralConfig(env)
         if (!config) return json({ available: false, reason: 'integration_not_configured' }, 200, { 'Cache-Control': 'no-store' })
         try {
-            const client = createGamesCentralClient(config)
-            const url = await client.launchSportsbook({ userCode: options.playerId, userBalance: options.balance })
+            const client = createGamesCentralClient({ ...config, ...(options.persistentWallet && { walletStore: null }) })
+            const url = await client.launchSportsbook({ userCode: options.playerId, userBalance: options.balance, ...(options.persistentWallet && { isInfluencer: false }) })
             return json({ available: true, kind: 'iframe', url }, 200, { 'Cache-Control': 'no-store' })
         } catch {
             return json({ available: false, reason: 'demo_not_authorized' }, 200, { 'Cache-Control': 'no-store' })

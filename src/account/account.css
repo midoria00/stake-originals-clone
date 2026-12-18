@@ -213,6 +213,108 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.account-auth-modal .ant-modal-container {
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-lg);
+}
+
+.account-auth-modal .ant-modal-title {
+    padding-inline-end: 28px;
+    font-family: var(--font-display);
+    font-size: clamp(21px, 4vw, 26px);
+    line-height: 1.2;
+}
+
+.account-auth-modal .ant-modal-body {
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    padding: 3px;
+    margin: -3px;
+}
+
+.account-form--signup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 14px;
+}
+
+.account-signup__intro {
+    margin: 0 0 2px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+.account-form--signup .field {
+    color: var(--text-primary);
+}
+
+.account-form--signup .field input {
+    min-height: 46px;
+    background: var(--surface-2);
+    font-size: 16px;
+}
+
+.account-form--signup .account-hint {
+    color: var(--text-secondary);
+}
+
+.account-form--signup .account-hint--invalid {
+    color: var(--danger);
+}
+
+.account-form--signup .field input[aria-invalid='true'] {
+    border-color: var(--danger);
+}
+
+.account-signup__password-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.account-signup__consents {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+}
+
+.account-signup__consents .account-check {
+    cursor: pointer;
+}
+
+.account-signup__consents a {
+    text-underline-offset: 2px;
+    text-decoration: underline;
+}
+
+.account-form--signup .form-error {
+    padding: 10px 12px;
+    border-inline-start: 2px solid currentColor;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+}
+
+.account-signup__actions {
+    display: grid;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+.account-signup__actions .account-form__submit {
+    min-height: 46px;
+}
+
 .account-form--done {
     justify-items: start;
 }
@@ -257,8 +359,7 @@
     display: block;
 }
 
-.account-password input {
-    width: 100%;
+.field .account-password input {
     padding-right: 44px;
 }
 
@@ -291,6 +392,7 @@
 }
 
 .account-check input {
+    flex: 0 0 18px;
     width: 18px;
     height: 18px;
     margin-top: 1px;
@@ -470,5 +572,20 @@
 
     .account-actions .button--small {
         padding-inline: 10px;
+    }
+}
+
+@media (max-width: 560px) {
+    .account-auth-modal .ant-modal-container {
+        padding: 16px 18px;
+    }
+
+    .account-auth-modal .ant-modal-body {
+        max-height: calc(100dvh - 96px);
+    }
+
+    .account-form--signup {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 10px;
     }
 }

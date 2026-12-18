@@ -1,8 +1,9 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from "path"
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { handle as handleSportsApi } from './server/sports/http.js'
-import { handle as handleCasinoApi, defaultCasinoRuntime } from './server/casino/http.js'
+import { handle as handleCasinoApi, handleAccountCasino, defaultCasinoRuntime } from './server/casino/http.js'
 import { handleGamesCentralGameCallback, handleGamesCentralUserBalance } from './server/casino/gamescentral.js'
 import { handleAdmin } from './server/casino/admin.js'
 
@@ -33,31 +34,20 @@ const localApi = {
 function mountApi(middlewares, localDev = false) {
     middlewares.use('/api/sports', route({ '/matches': 'matches', '/match': 'match' }, handleSportsApi))
     const casinoRoutes = { '/providers': 'providers', '/games': 'games', '/launch': 'launch', '/sportsbook': 'sportsbook', '/demos': 'demos', '/round': 'round', '/apexbet-webhook': 'apexbet-webhook' }
-    middlewares.use('/api/casino', route(casinoRoutes, async (request, kind) => {
-        let launchOptions = {}
-        if ((kind === 'launch' || kind === 'sportsbook') && request.headers.get('cookie')) {
-            try {
-                const app = await accountApp(localDev)
-                const meRes = await app.handle(new Request(new URL('/api/app/me', request.url), { method: 'GET', headers: { cookie: request.headers.get('cookie') } }))
-                if (meRes.ok) {
-                    const me = await meRes.json().catch(() => null)
-                    if (me?.user) {
-                        const totalCents = (me.wallet?.balance ?? 0) + (me.wallet?.promoBalance ?? 0)
-                        launchOptions = { playerId: me.profile?.username || me.user.id, balance: totalCents / 100 }
-                    }
-                }
-            } catch { /* fall back to anonymous launch session */ }
-        }
-        return handleCasinoApi(request, kind, undefined, launchOptions)
-    }))
+    middlewares.use('/api/casino', route(casinoRoutes, async (request, kind) => (
+        kind === 'launch' || kind === 'sportsbook'
+            ? handleAccountCasino(request, kind, await accountApp(localDev))
+            : handleCasinoApi(request, kind)
+    )))
     middlewares.use('/gold_api', async (req, res, next) => {
         const pathOnly = req.url.split('?')[0]
         if (pathOnly !== '/game_callback' && pathOnly !== '/user_balance') return next()
         const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req)
         const request = new Request(new URL(req.originalUrl, `http://${req.headers.host || 'localhost'}`), { method: req.method, headers: req.headers, body })
+        const { gamesCentralWallet } = await accountApp(localDev)
         const response = pathOnly === '/game_callback'
-            ? await handleGamesCentralGameCallback(request)
-            : await handleGamesCentralUserBalance(request)
+            ? await handleGamesCentralGameCallback(request, gamesCentralWallet)
+            : await handleGamesCentralUserBalance(request, gamesCentralWallet)
         await send(res, response)
     })
     middlewares.use('/api/admin', route({ '/status': 'status' }, async (request) => {
@@ -67,7 +57,11 @@ function mountApi(middlewares, localDev = false) {
     middlewares.use('/api/app', async (req, res) => {
         const app = await accountApp(localDev)
         const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req)
-        send(res, await app.handle(new Request(new URL(req.originalUrl, `http://${req.headers.host}`), { method: req.method, headers: req.headers, body })))
+        const url = new URL(req.originalUrl, `http://${req.headers.host}`)
+        const localMail = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+            && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+        const request = new Request(url, { method: req.method, headers: req.headers, body })
+        await send(res, await app.handle(request, { localMail }))
     })
 }
 
@@ -86,26 +80,41 @@ function accountApp(localDev = false) {
         const { createTestDatabase } = await import('./server/account/testing/pg.js')
         const { createEmulator } = await import('./server/account/testing/emulator.js')
         const keys = { serviceKey: 'sb_secret_local_emulator_key_0000000', anonKey: 'sb_publishable_local_emulator_0000000' }
-        const emulator = createEmulator({ db: await createTestDatabase(), ...keys })
+        const requestMail = new AsyncLocalStorage()
+        const emulator = createEmulator({
+            db: await createTestDatabase(),
+            ...keys,
+            onMail(mail) {
+                const current = requestMail.getStore()
+                if (current && mail.type === 'signup') current.confirmationPath = `/conta/confirmar?token_hash=${mail.tokenHash}&type=email`
+                else if (mail.type !== 'signup') {
+                    const isRecovery = mail.type === 'recovery'
+                    console.log(`[accounts] e-mail de teste (${mail.type}): /conta/${isRecovery ? 'redefinir-senha' : 'confirmar'}?token_hash=${mail.tokenHash}&type=${isRecovery ? 'recovery' : 'email_change'}`)
+                }
+            },
+        })
         await emulator.seedUser({ email: 'jogador@123bet.local', password: 'Senha-local-123', username: 'jogador_local' })
         await emulator.seedUser({ email: 'admin@123bet.local', password: 'Senha-local-123', username: 'admin_local', role: 'admin' })
-        console.log('[accounts] emulator on: jogador@123bet.local / admin@123bet.local, password Senha-local-123; e-mail links are logged below')
-        const fetch = async (target, init) => {
-            const response = await emulator.fetch(target, init)
-            const mail = emulator.outbox.at(-1)
-            if (mail && !mail.logged) {
-                mail.logged = true
-                console.log(`[accounts] e-mail (${mail.type}) to ${mail.to}: /conta/${mail.type === 'recovery' ? 'redefinir-senha' : 'confirmar'}?token_hash=${mail.tokenHash}&type=${mail.type === 'recovery' ? 'recovery' : 'email'}`)
-            }
-            return response
-        }
-        return createAccountApp({
+        console.log('[accounts] emulator on: jogador@123bet.local / admin@123bet.local, password Senha-local-123')
+        const app = createAccountApp({
             env: {
                 SUPABASE_URL: 'https://emulator.supabase.local', SUPABASE_ANON_KEY: keys.anonKey, SUPABASE_SERVICE_ROLE_KEY: keys.serviceKey,
                 ACCOUNT_HASH_SECRET: 'local-emulator-hash-secret-000000000000', PAYMENT_SANDBOX_WEBHOOK_SECRET: 'local-emulator-sandbox-secret-0000000000',
             },
-            fetch,
+            fetch: emulator.fetch,
         })
+        return {
+            ...app,
+            async handle(request, { localMail = false } = {}) {
+                const pathname = new URL(request.url).pathname
+                if (!localMail || request.method !== 'POST' || !['/api/app/auth/signup', '/api/app/auth/resend'].includes(pathname)) return app.handle(request)
+                const mail = { confirmationPath: null }
+                const response = await requestMail.run(mail, () => app.handle(request))
+                if (!response.ok) return response
+                const result = await response.json()
+                return Response.json({ ...result, previewMail: mail }, { status: response.status, headers: response.headers })
+            },
+        }
     })()
     return accountAppPromise
 }

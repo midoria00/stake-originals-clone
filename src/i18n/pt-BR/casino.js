@@ -147,6 +147,8 @@ export default {
         volatilities: { low: 'Baixa', 'medium-low': 'Média-baixa', medium: 'Média', 'medium-high': 'Média-alta', high: 'Alta', 'very-high': 'Muito alta', extreme: 'Extrema' },
         platformNames: { desktop: 'Computador', mobile: 'Celular' },
         reasons: {
+            sign_in_required: 'Entre para jogar com o saldo da sua carteira.',
+            account_unavailable: 'A carteira está indisponível no momento. Tente novamente em instantes.',
             integration_not_configured: 'A integração com este provedor ainda não foi configurada, então o jogo não pode ser aberto aqui.',
             integration_pending: 'A integração foi configurada, mas a abertura de demonstrações ainda não foi implementada com a documentação oficial.',
             demo_not_authorized: 'Este jogo tem demonstração oficial, mas a incorporação dela nesta plataforma não foi autorizada.',

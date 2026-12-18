@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Modal } from 'antd'
 import {
     ArrowLeftRight, BadgePercent, CirclePlus, Eye, EyeOff, History, LayoutDashboard, LifeBuoy, LogOut, Receipt,
     Settings, ShieldCheck, Star, Ticket, UserRound, Wallet,
@@ -11,6 +10,7 @@ import { t } from '../i18n'
 import { formatCoins } from '../i18n/format'
 import { accountApi, errorMessage } from './api'
 import { useAuth } from './AuthContext'
+import { generatePassword, passwordIssue } from './password.js'
 import './account.css'
 
 export function maskEmail(email) {
@@ -50,12 +50,12 @@ function useDismiss(open, setOpen, rootRef, triggerRef) {
 
 // Forms ------------------------------------------------------------------------------------------
 
-export function PasswordField({ label, value, onChange, autoComplete, hint, id }) {
+export function PasswordField({ label, value, onChange, autoComplete, hint, id, wide = true, invalid = false }) {
     const [visible, setVisible] = useState(false)
     const hintId = `${id}-hint`
     return (
-        <label className="field field--wide" htmlFor={id}>
-            {label}
+        <div className={`field${wide ? ' field--wide' : ''}`}>
+            <label htmlFor={id}>{label}</label>
             <span className="account-password">
                 <input
                     id={id}
@@ -64,6 +64,7 @@ export function PasswordField({ label, value, onChange, autoComplete, hint, id }
                     onChange={(event) => onChange(event.target.value)}
                     autoComplete={autoComplete}
                     aria-describedby={hint ? hintId : undefined}
+                    aria-invalid={invalid || undefined}
                     maxLength={72}
                     required
                 />
@@ -71,8 +72,8 @@ export function PasswordField({ label, value, onChange, autoComplete, hint, id }
                     {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                 </button>
             </span>
-            {hint && <span id={hintId} className="account-hint">{hint}</span>}
-        </label>
+            {hint && <span id={hintId} className={`account-hint${invalid ? ' account-hint--invalid' : ''}`}>{hint}</span>}
+        </div>
     )
 }
 
@@ -121,70 +122,104 @@ export function LoginForm({ onSwitch, onDone }) {
     )
 }
 
-export function SignupForm({ onSwitch, onDone }) {
+export function SignupForm({ onSwitch, onDone, showIntro }) {
     const { refresh } = useAuth()
     const id = useId()
     const [form, setForm] = useState({ username: '', fullName: '', email: '', password: '', passwordConfirm: '', acceptTerms: false, acceptPrivacy: false })
     const [sentTo, setSentTo] = useState('')
     const [resent, setResent] = useState('')
+    const [previewMail, setPreviewMail] = useState(null)
+    const [generated, setGenerated] = useState(false)
+    const [checkedPasswords, setCheckedPasswords] = useState(false)
     const set = (key) => (value) => setForm((previous) => ({ ...previous, [key]: value }))
+    const issue = passwordIssue(form.password, form)
+    const mismatch = form.password !== form.passwordConfirm
+    const showIssue = Boolean(issue && (form.password || checkedPasswords))
+    const showMismatch = mismatch && Boolean(form.passwordConfirm || checkedPasswords)
     const [state, submit] = useSubmit(async () => {
-        if (form.password !== form.passwordConfirm) throw { code: 'password_mismatch' }
         const result = await accountApi.signup(form)
         if (result.status === 'signed_in') {
             await refresh()
             onDone?.()
         } else {
+            setPreviewMail(result.previewMail ?? null)
             setSentTo(form.email)
         }
     })
     const [resendState, resend] = useSubmit(async () => {
-        await accountApi.resend(sentTo)
-        setResent(t('account.recover.sent'))
+        const result = await accountApi.resend(sentTo)
+        setPreviewMail(result.previewMail ?? null)
+        if (!result.previewMail) setResent(t('account.recover.sent'))
     })
+    const submitSignup = (event) => {
+        if (issue || mismatch) {
+            event.preventDefault()
+            setCheckedPasswords(true)
+            document.getElementById(`${id}-${issue ? 'password' : 'confirm'}`)?.focus()
+            return
+        }
+        return submit(event)
+    }
+    const suggestPassword = () => {
+        const password = generatePassword(form)
+        setForm((previous) => ({ ...previous, password, passwordConfirm: password }))
+        setGenerated(true)
+    }
+    const changePassword = (key) => (value) => {
+        setGenerated(false)
+        set(key)(value)
+    }
 
     if (sentTo) {
         return (
             <div className="account-form account-form--done" role="status">
-                <h3>{t('account.signup.checkEmailTitle')}</h3>
-                <p>{t('account.signup.checkEmailBody', { email: sentTo })}</p>
+                <h3>{t(previewMail ? 'account.signup.previewTitle' : 'account.signup.checkEmailTitle')}</h3>
+                <p>{t(previewMail ? 'account.signup.previewBody' : 'account.signup.checkEmailBody', { email: sentTo })}</p>
                 {resent && <p className="muted">{resent}</p>}
                 {resendState.error && <p className="form-error" role="alert">{resendState.error}</p>}
-                <button type="button" className="button button--ghost" onClick={resend} disabled={resendState.busy}>{t('account.form.resend')}</button>
+                {previewMail?.confirmationPath && <a className="button button--primary" href={previewMail.confirmationPath}>{t('account.signup.previewConfirm')}</a>}
+                {!previewMail?.confirmationPath && <button type="button" className="button button--ghost" onClick={resend} disabled={resendState.busy}>{t(previewMail ? 'account.signup.previewResend' : 'account.form.resend')}</button>}
                 <button type="button" className="link-button" onClick={() => onSwitch('login')}>{t('account.form.backToLogin')}</button>
             </div>
         )
     }
     return (
-        <form className="account-form account-form--grid" onSubmit={submit} noValidate>
-            <label className="field" htmlFor={`${id}-username`}>
-                {t('account.form.username')}
-                <input id={`${id}-username`} value={form.username} onChange={(e) => set('username')(e.target.value.toLowerCase())} autoComplete="username" minLength={3} maxLength={20} pattern="[a-z0-9_]{3,20}" aria-describedby={`${id}-username-hint`} required />
-                <span id={`${id}-username-hint`} className="account-hint">{t('account.form.usernameHint')}</span>
-            </label>
+        <form className="account-form account-form--signup" onSubmit={submitSignup} noValidate>
+            {showIntro && <p className="account-signup__intro field--wide">{t('account.signup.subtitle')}</p>}
             <label className="field" htmlFor={`${id}-name`}>
                 {t('account.form.fullName')}
                 <input id={`${id}-name`} value={form.fullName} onChange={(e) => set('fullName')(e.target.value)} autoComplete="name" maxLength={80} required />
             </label>
+            <div className="field">
+                <label htmlFor={`${id}-username`}>{t('account.form.username')}</label>
+                <input id={`${id}-username`} value={form.username} onChange={(e) => set('username')(e.target.value.toLowerCase())} autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={20} pattern="[a-z0-9_]{3,20}" aria-describedby={`${id}-username-hint`} required />
+                <span id={`${id}-username-hint`} className="account-hint">{t('account.form.usernameHint')}</span>
+            </div>
             <label className="field field--wide" htmlFor={`${id}-email`}>
                 {t('account.form.email')}
                 <input id={`${id}-email`} type="email" value={form.email} onChange={(e) => set('email')(e.target.value)} autoComplete="email" maxLength={254} required />
             </label>
-            <PasswordField id={`${id}-password`} label={t('account.form.password')} value={form.password} onChange={set('password')} autoComplete="new-password" hint={t('account.form.passwordHint')} />
-            <PasswordField id={`${id}-confirm`} label={t('account.form.passwordConfirm')} value={form.passwordConfirm} onChange={set('passwordConfirm')} autoComplete="new-password" />
-            <label className="account-check field--wide">
-                <input type="checkbox" checked={form.acceptTerms} onChange={(e) => set('acceptTerms')(e.target.checked)} required />
-                <span>{t('account.form.acceptTerms')} <Link to="/termos" target="_blank">{t('account.form.terms')}</Link>.</span>
-            </label>
-            <label className="account-check field--wide">
-                <input type="checkbox" checked={form.acceptPrivacy} onChange={(e) => set('acceptPrivacy')(e.target.checked)} required />
-                <span>{t('account.form.acceptPrivacy')} <Link to="/privacidade" target="_blank">{t('account.form.privacy')}</Link> {t('account.form.acceptPrivacyAfter')}</span>
-            </label>
-            <p className="account-hint field--wide">{t('account.coinsNote')}</p>
+            <PasswordField id={`${id}-password`} label={t('account.form.password')} value={form.password} onChange={changePassword('password')} autoComplete="new-password" hint={t(showIssue ? `account.signup.passwordIssues.${issue}` : 'account.form.passwordHint')} wide={false} invalid={showIssue} />
+            <PasswordField id={`${id}-confirm`} label={t('account.form.passwordConfirm')} value={form.passwordConfirm} onChange={changePassword('passwordConfirm')} autoComplete="new-password" hint={showMismatch ? t('account.errors.password_mismatch') : undefined} wide={false} invalid={showMismatch} />
+            <div className="account-signup__password-tools field--wide">
+                <button type="button" className="button button--ghost button--small" onClick={suggestPassword} disabled={state.busy}>{t('account.signup.generatePassword')}</button>
+                {generated && !issue && <span className="account-hint" role="status">{t('account.signup.generatedPassword')}</span>}
+            </div>
+            <fieldset className="account-signup__consents field--wide">
+                <legend className="visually-hidden">{t('account.signup.consents')}</legend>
+                <label className="account-check">
+                    <input type="checkbox" checked={form.acceptTerms} onChange={(e) => set('acceptTerms')(e.target.checked)} required />
+                    <span>{t('account.form.acceptTerms')} <Link to="/termos" target="_blank">{t('account.form.terms')}</Link>.</span>
+                </label>
+                <label className="account-check">
+                    <input type="checkbox" checked={form.acceptPrivacy} onChange={(e) => set('acceptPrivacy')(e.target.checked)} required />
+                    <span>{t('account.form.acceptPrivacy')} <Link to="/privacidade" target="_blank">{t('account.form.privacy')}</Link> {t('account.form.acceptPrivacyAfter')}</span>
+                </label>
+            </fieldset>
             {state.error && <p className="form-error" role="alert">{state.error}</p>}
-            <button type="submit" className="button button--primary account-form__submit field--wide" disabled={state.busy}>{state.busy ? t('account.form.working') : t('account.form.submitSignup')}</button>
-            <div className="account-form__links field--wide">
-                <span>{t('account.form.haveAccount')} <button type="button" className="link-button" onClick={() => onSwitch('login')}>{t('account.signIn')}</button></span>
+            <div className="account-signup__actions field--wide">
+                <button type="submit" className="button button--primary account-form__submit" disabled={state.busy}>{state.busy ? t('account.form.working') : t('account.form.submitSignup')}</button>
+                <p>{t('account.form.haveAccount')} <button type="button" className="link-button" onClick={() => onSwitch('login')}>{t('account.signIn')}</button></p>
             </div>
         </form>
     )
@@ -215,7 +250,7 @@ export function RecoverForm({ onSwitch }) {
     )
 }
 
-export function AuthPanel({ mode, onSwitch, onDone }) {
+export function AuthPanel({ mode, onSwitch, onDone, showSignupIntro = false }) {
     const { status } = useAuth()
     if (status === 'disabled') {
         return (
@@ -225,19 +260,27 @@ export function AuthPanel({ mode, onSwitch, onDone }) {
             </div>
         )
     }
-    if (mode === 'signup') return <SignupForm onSwitch={onSwitch} onDone={onDone} />
+    if (mode === 'signup') return <SignupForm onSwitch={onSwitch} onDone={onDone} showIntro={showSignupIntro} />
     if (mode === 'recover') return <RecoverForm onSwitch={onSwitch} />
     return <LoginForm onSwitch={onSwitch} onDone={onDone} />
 }
 
+const Modal = lazy(() => import('../components/Overlays').then(({ ThemedModal }) => ({ default: ThemedModal })))
 const MODAL_TITLES = { login: 'account.login.title', signup: 'account.signup.title', recover: 'account.recover.title' }
 
 export function AuthModal() {
     const { authModal, openAuth, closeAuth } = useAuth()
+    const [hasOpened, setHasOpened] = useState(false)
+    useEffect(() => {
+        if (authModal) setHasOpened(true)
+    }, [authModal])
+    if (!authModal && !hasOpened) return null
     return (
-        <Modal open={Boolean(authModal)} onCancel={closeAuth} footer={null} title={authModal ? t(MODAL_TITLES[authModal]) : ''} destroyOnHidden width={authModal === 'signup' ? 620 : 440} centered>
-            {authModal && <AuthPanel mode={authModal} onSwitch={openAuth} onDone={closeAuth} />}
-        </Modal>
+        <Suspense fallback={null}>
+            <Modal className="account-auth-modal" open={Boolean(authModal)} onCancel={closeAuth} footer={null} title={authModal ? t(MODAL_TITLES[authModal]) : ''} destroyOnHidden width={authModal === 'signup' ? 600 : 440} centered>
+                {authModal && <AuthPanel mode={authModal} onSwitch={openAuth} onDone={closeAuth} showSignupIntro />}
+            </Modal>
+        </Suspense>
     )
 }
 

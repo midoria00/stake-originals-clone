@@ -14,7 +14,7 @@ export default {
     },
     favorites: {
         title: 'Favoritos',
-        subtitle: 'Jogos e campeonatos que você marcou com estrela.',
+        subtitle: 'Jogos que você marcou com estrela.',
         games: 'Jogos',
         leagues: 'Campeonatos',
         providerGames: 'Jogos de provedores',

@@ -1,19 +1,22 @@
-import { App } from 'antd'
+import { useThemeSettings } from '../context/ThemeContext'
 import { t } from '../i18n'
 import SiteFooter from './SiteFooter'
 import '../styles/pages.css'
 
 // Confirmation dialog for destructive actions (antd modal, keyboard and screen-reader friendly).
 export function useConfirm() {
-    const { modal } = App.useApp()
-    return ({ title, content, okText, onOk }) => modal.confirm({
-        title,
-        content,
-        okText: okText ?? t('common.confirm'),
-        cancelText: t('common.cancel'),
-        okButtonProps: { danger: true },
-        onOk,
-    })
+    const { palette } = useThemeSettings()
+    return async ({ title, content, okText, onOk }) => {
+        const { confirmWithTheme } = await import('./Overlays')
+        return confirmWithTheme(palette, {
+            title,
+            content,
+            okText: okText ?? t('common.confirm'),
+            cancelText: t('common.cancel'),
+            okButtonProps: { danger: true },
+            onOk,
+        })
+    }
 }
 
 // Shell for the inner pages: scrollable area, centred column and a title row with optional actions.

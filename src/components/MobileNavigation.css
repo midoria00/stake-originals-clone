@@ -51,8 +51,7 @@
         backdrop-filter: blur(10px);
     }
 
-    .mobile-bottom-nav a,
-    .mobile-bottom-nav button {
+    .mobile-bottom-nav a {
         position: relative;
         display: flex;
         min-width: 44px;
@@ -76,18 +75,5 @@
     .mobile-bottom-nav a.active {
         background: var(--primary-soft);
         color: var(--primary);
-    }
-
-    .mobile-bottom-nav__badge {
-        position: absolute;
-        top: 3px;
-        right: calc(50% - 22px);
-        min-width: 18px;
-        padding: 0 5px;
-        border-radius: var(--radius-full);
-        background: var(--primary);
-        color: var(--on-primary);
-        font-size: 10px;
-        line-height: 18px;
     }
 }

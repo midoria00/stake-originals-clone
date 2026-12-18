@@ -12,6 +12,7 @@ export default {
     openSportsbook: 'Abrir Sportsbook ao Vivo (API)',
     closeSportsbook: 'Fechar Sportsbook ao Vivo',
     sportsbookFrameTitle: 'Sportsbook ao Vivo 123bet',
+    signInRequired: 'Entre para acessar o Sportsbook com o saldo da sua carteira.',
     sportsbookUnavailable: 'Sportsbook da API indisponível no momento.',
     back: 'Futebol',
     loadError: 'Falha ao carregar dados ({status}).',

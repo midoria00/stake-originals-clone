@@ -452,6 +452,7 @@ export const AddCreditsPage = () => (
 
 const TABS = [
     { value: 'movimentacoes', key: 'transactions' },
+    { value: 'apostas', key: 'bets' },
     { value: 'rodadas', key: 'rounds' },
     { value: 'esportes', key: 'sports' },
     { value: 'gratuitas', key: 'free' },
@@ -459,7 +460,7 @@ const TABS = [
     { value: 'gateway', key: 'gateway' },
 ]
 const TX_TYPES = ['welcome', 'free_credit', 'bet', 'win', 'refund', 'bonus', 'bonus_expired', 'admin_adjustment']
-const ORIGINS = ['crash', 'plinko', 'mines', 'dino', 'dice', 'limbo', 'sports', 'wallet', 'coupon', 'cashback', 'admin', 'system']
+const ORIGINS = ['crash', 'plinko', 'mines', 'dino', 'dice', 'limbo', 'sports', 'casino', 'wallet', 'coupon', 'cashback', 'admin', 'system']
 const GAMES = ['crash', 'plinko', 'mines', 'dino', 'dice', 'limbo']
 
 // Cursor-paged list: first page on filter change, "Carregar mais" appends.
@@ -652,6 +653,7 @@ function HistoryView() {
                 options={TABS.map((item) => ({ value: item.value, label: t(`account.history.tabs.${item.key}`) }))} />
             <section className="page-section">
                 {tab === 'movimentacoes' && <TransactionsTab key="all" />}
+                {tab === 'apostas' && <TransactionsTab key="bets" fixedTypes="bet,win,refund" />}
                 {tab === 'rodadas' && <RoundsTab />}
                 {tab === 'esportes' && <SportsTab />}
                 {tab === 'gratuitas' && <TransactionsTab key="free" fixedTypes="free_credit,welcome" />}

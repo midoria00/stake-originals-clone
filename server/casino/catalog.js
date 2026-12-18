@@ -165,11 +165,27 @@ export const inHouseGames = () => [...GAMES, ...DEMOS].map((game) => ({
 }))
 
 const providerOrder = (game) => getProvider(game.provider)?.order ?? 999
+const FEATURED_CENTRAL = new Map([
+    'pg-soft:gc:fortune-tiger',
+    'spribe:gc:aviator',
+    'pg-soft:gc:fortune-rabbit',
+    'pg-soft:gc:fortune-ox',
+    'pg-soft:gc:fortune-dragon',
+    'pragmatic-play:gc:vs20olympgate',
+    'pragmatic-play:gc:vs20fruitsw',
+    'spribe:gc:mines',
+    'smartsoft-gaming:gc:jetx',
+    'pragmatic-play:gc:vs20sugarrush',
+    'pragmatic-play:gc:vs10bbbonanza',
+    'spribe:gc:plinko',
+].map((id, index) => [id, index]))
+const editorialRank = (game) => FEATURED_CENTRAL.get(game.id) ?? FEATURED_CENTRAL.size
+
 const byName = (a, b) => a.name.localeCompare(b.name, 'pt-BR')
 const playableRank = (game) => (game.demo?.available ? 0 : 1)
 const coverRank = (game) => (game.image?.src ? 0 : 1)
 const SORTERS = {
-    featured: (a, b) => providerOrder(a) - providerOrder(b) || playableRank(a) - playableRank(b) || coverRank(a) - coverRank(b) || byName(a, b),
+    featured: (a, b) => editorialRank(a) - editorialRank(b) || providerOrder(a) - providerOrder(b) || playableRank(a) - playableRank(b) || coverRank(a) - coverRank(b) || byName(a, b),
     az: byName,
     // Same import moment: newer releases first.
     recent: (a, b) => b.addedAt.localeCompare(a.addedAt) || (b.releasedAt ?? '').localeCompare(a.releasedAt ?? '') || byName(a, b),

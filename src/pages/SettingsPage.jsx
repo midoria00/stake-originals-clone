@@ -87,8 +87,8 @@ export default function SettingsPage() {
                     </button>
                 </div>
                 <div className="settings-row">
-                    <strong>{t('settings.resetWallet')}</strong>
-                    <Link className="button button--ghost button--small" to="/carteira">{t('nav.wallet')}</Link>
+                    <strong>{t('nav.wallet')}</strong>
+                    <Link className="button button--ghost button--small" to="/conta/carteira">{t('nav.wallet')}</Link>
                 </div>
             </section>
         </Page>

@@ -1,56 +1,61 @@
-import { useEffect } from 'react'
-import { Drawer } from 'antd'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Dices, House, Ticket, UserRound, Wallet } from 'lucide-react'
+import { Dices, House, Star, UserRound, Wallet } from 'lucide-react'
 import { useAuth } from '../account/AuthContext'
 import { Logo } from '../brand/Brand'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
-import { useBetSlip } from '../sports/BetSlipContext'
 import { FootballIcon } from './icons'
 import NavMenu from './NavMenu'
 import SearchBox from './SearchBox'
 import './MobileNavigation.css'
 
-// Bottom bar on phones: Início, Cassino, Esportes, Bilhete (opens the slip), Carteira.
+const Drawer = lazy(() => import('./Overlays').then(({ ThemedDrawer }) => ({ default: ThemedDrawer })))
+
 const primaryRoutes = [
     { path: '/', key: 'nav.home', Icon: House, end: true },
     { path: '/cassino', key: 'nav.casino', Icon: Dices },
     { path: '/sports', key: 'nav.sports', Icon: FootballIcon },
+    { path: '/favoritos', key: 'nav.favorites', Icon: Star },
 ]
 
-function MobileNavigation({ drawerOpen, onClose, returnFocusRef, onOpenSlip }) {
+function MobileNavigation({ drawerOpen, onClose, returnFocusRef }) {
     const location = useLocation()
     const { isAuthenticated } = useAuth()
-    const { selections } = useBetSlip()
-    const inCasino = Boolean(gameFromPath(location.pathname)) || ['/favoritos', '/recentes'].includes(location.pathname) || location.pathname.startsWith('/cassino')
+    const inCasino = Boolean(gameFromPath(location.pathname)) || location.pathname === '/recentes' || location.pathname.startsWith('/cassino')
     const inWallet = location.pathname === '/carteira' || location.pathname === '/conta/carteira'
 
     useEffect(() => onClose(), [location.pathname, location.search, onClose])
 
     return (
         <>
-            <Drawer
-                title={<Logo />}
-                placement="left"
-                size="min(86vw, 340px)"
-                open={drawerOpen}
-                onClose={onClose}
-                afterOpenChange={(open) => {
-                    if (!open) returnFocusRef.current?.focus()
-                }}
-                rootClassName="mobile-navigation-drawer"
-                closeIcon={<span aria-label={t('nav.closeMenu')}>✕</span>}
-            >
-                <SearchBox onDone={onClose} />
-                {!isAuthenticated && (
-                    <p className="mobile-drawer__visitor">
-                        <UserRound size={16} aria-hidden="true" />
-                        {t('common.visitorHint')}
-                    </p>
-                )}
-                <NavMenu onNavigate={onClose} />
-            </Drawer>
+            {drawerOpen !== null && (
+                <Suspense fallback={null}>
+                    <Drawer
+                        title={<Logo />}
+                        placement="left"
+                        size="min(86vw, 340px)"
+                        open={Boolean(drawerOpen)}
+                        onClose={onClose}
+                        focusable={{ focusTriggerAfterClose: false }}
+                        afterOpenChange={(open) => {
+                            if (!open) returnFocusRef.current?.focus({ preventScroll: true })
+                        }}
+                        destroyOnHidden
+                        rootClassName="mobile-navigation-drawer"
+                        closeIcon={<span aria-label={t('nav.closeMenu')}>✕</span>}
+                    >
+                        <SearchBox onDone={onClose} />
+                        {!isAuthenticated && (
+                            <p className="mobile-drawer__visitor">
+                                <UserRound size={16} aria-hidden="true" />
+                                {t('common.visitorHint')}
+                            </p>
+                        )}
+                        <NavMenu onNavigate={onClose} />
+                    </Drawer>
+                </Suspense>
+            )}
 
             <nav className="mobile-bottom-nav" aria-label={t('nav.primary')}>
                 {primaryRoutes.map(({ path, key, Icon, end }) => (
@@ -64,12 +69,7 @@ function MobileNavigation({ drawerOpen, onClose, returnFocusRef, onOpenSlip }) {
                         <span>{t(key)}</span>
                     </NavLink>
                 ))}
-                <button type="button" onClick={onOpenSlip} aria-haspopup="dialog">
-                    <Ticket size={20} aria-hidden="true" />
-                    <span>{t('nav.betSlip')}</span>
-                    {selections.length > 0 && <span className="mobile-bottom-nav__badge">{selections.length}</span>}
-                </button>
-                <Link to="/carteira" className={inWallet ? 'active' : ''}>
+                <Link to="/conta/carteira" className={inWallet ? 'active' : ''}>
                     <Wallet size={20} aria-hidden="true" />
                     <span>{t('nav.wallet')}</span>
                 </Link>

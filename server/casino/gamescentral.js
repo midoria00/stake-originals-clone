@@ -184,6 +184,9 @@ export function createGamesCentralClient({ fetchImpl = globalThis.fetch, agentTo
         if (url.origin !== API_ORIGIN || url.username || url.password) {
             throw new Error('Origem do jogo da Central iGaming não autorizada')
         }
+        if (!walletStore && result.user_code != null && result.user_code !== safeUserCode) {
+            throw new Error('Jogador da Central iGaming não corresponde à sessão')
+        }
         walletStore?.registerPlayer(result.user_code ?? safeUserCode, result.user_balance ?? balance)
         return url.href
     }
@@ -255,7 +258,12 @@ export async function handleGamesCentralUserBalance(request, { env = process.env
     if (!userCode) {
         return Response.json({ msg: 'INVALID_USER' }, { status: 200, headers: callbackHeaders })
     }
-    const balance = resolveBalance ? await resolveBalance(userCode) : store.getBalance(userCode)
+    let balance
+    try {
+        balance = resolveBalance ? await resolveBalance(userCode) : store.getBalance(userCode)
+    } catch {
+        return Response.json({ msg: 'WALLET_UNAVAILABLE' }, { status: 503, headers: callbackHeaders })
+    }
     if (balance === null || balance === undefined || !Number.isFinite(Number(balance))) {
         return Response.json({ msg: 'INVALID_USER' }, { status: 200, headers: callbackHeaders })
     }
@@ -266,7 +274,7 @@ export async function handleGamesCentralUserBalance(request, { env = process.env
     return Response.json({ msg: 'SUCCESS', user_balance: current }, { status: 200, headers: callbackHeaders })
 }
 
-export async function handleGamesCentralGameCallback(request, { env = process.env, store = defaultGamesCentralWalletStore, onRound } = {}) {
+export async function handleGamesCentralGameCallback(request, { env = process.env, store = defaultGamesCentralWalletStore, onRound, applyEvent } = {}) {
     if (request.method !== 'POST') {
         return Response.json({ status: 0, msg: 'METHOD_NOT_ALLOWED' }, { status: 405, headers: { ...callbackHeaders, Allow: 'POST' } })
     }
@@ -284,6 +292,13 @@ export async function handleGamesCentralGameCallback(request, { env = process.en
     const userCode = typeof body.user_code === 'string' ? body.user_code.trim() : ''
     if (!userCode) {
         return Response.json({ status: 0, msg: 'INVALID_USER' }, { status: 400, headers: callbackHeaders })
+    }
+    if (applyEvent) {
+        try {
+            return Response.json(await applyEvent(userCode, body), { status: 200, headers: callbackHeaders })
+        } catch {
+            return Response.json({ status: 0, msg: 'WALLET_UNAVAILABLE' }, { status: 503, headers: callbackHeaders })
+        }
     }
 
     // 1. Sportsbook synchronous callback (provider_code === 'SPORTSBOOK' inside slot, flat envelope).

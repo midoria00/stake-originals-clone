@@ -227,6 +227,47 @@
     height: 100vh;
 }
 
+@media (max-width: 768px), (max-width: 932px) and (orientation: landscape) and (hover: none) {
+    .sp-live-inner {
+        padding: 8px 8px var(--space-6);
+    }
+
+    .sp-live-bar,
+    .sp-live-bar__left {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .sp-live-bar {
+        margin-bottom: 6px;
+        padding: 0 4px 0 10px;
+    }
+
+    .sp-live-bar__left h1 {
+        font-size: 15px;
+    }
+
+    .sp-live-bar__left p,
+    .sp-live-pill,
+    .sp-live-bar__actions .button span {
+        display: none;
+    }
+
+    .sp-live-bar__actions {
+        gap: 2px;
+    }
+
+    .sp-live-bar__actions .button {
+        width: 44px;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    .sp-api-stage--full:not(:fullscreen) iframe {
+        height: calc(var(--mobile-player-height) - 2px);
+    }
+}
+
 .sp-api-stage__state {
     display: grid;
     gap: 12px;

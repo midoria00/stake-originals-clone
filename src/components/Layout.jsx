@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Drawer } from 'antd'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useAuth } from '../account/AuthContext'
 import { Gift, X } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { gameFromPath } from '../games'
@@ -12,9 +12,6 @@ import Header from './Header'
 import MobileNavigation from './MobileNavigation'
 import Sidebar from './Sidebar'
 import '../styles/layout.css'
-
-// The slip UI (and the sports stylesheet) loads only when the mobile slip is opened.
-const BetSlip = lazy(() => import('../sports/BetSlip'))
 
 const PAGE_TITLES = {
     '/cassino/jogos': 'nav.allGames',
@@ -93,45 +90,37 @@ function PromoTopBar() {
 function Layout() {
     const { pathname } = useLocation()
     const [collapsed, setCollapsed] = useStoredState('123bet_sidebar_collapsed_v1', false, isBoolean)
-    const [menuOpen, setMenuOpen] = useState(false)
-    const [slipOpen, setSlipOpen] = useState(false)
+    const [menuOpen, setMenuOpen] = useState(null)
+    const { isAuthenticated, refresh } = useAuth()
+    const isPlayer = pathname === '/sports' || pathname.startsWith('/cassino/jogo/')
+    const previousPlayer = useRef(null)
     const menuButtonRef = useRef(null)
-    const closeMenu = useCallback(() => setMenuOpen(false), [])
-    const outletContext = useMemo(() => ({ openSlip: () => setSlipOpen(true) }), [])
+    const closeMenu = useCallback(() => setMenuOpen((open) => open === null ? null : false), [])
+    useEffect(() => {
+        if (previousPlayer.current && previousPlayer.current !== pathname && isAuthenticated) refresh()
+        previousPlayer.current = isPlayer ? pathname : null
+    }, [isPlayer, isAuthenticated, pathname, refresh])
     useRouteEffects(pathname)
 
     return (
         <BetSlipProvider>
             <a className="skip-link" href="#main">{t('nav.skipToContent')}</a>
-            <div className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}`}>
+            <div className={`app-layout${collapsed ? ' is-sidebar-collapsed' : ''}${isPlayer ? ' is-player-route' : ''}`}>
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
                 <div className="app-main-wrapper">
                     <PromoTopBar />
-                    <Header menuOpen={menuOpen} menuButtonRef={menuButtonRef} onMenuClick={() => setMenuOpen(true)} />
+                    <Header menuOpen={Boolean(menuOpen)} menuButtonRef={menuButtonRef} onMenuClick={() => setMenuOpen(true)} />
                     <MigrationNotice />
                     <SessionExpiredNotice />
                     <main id="main" className="main-content" tabIndex={-1}>
                         <RouteErrorBoundary key={pathname}>
                             <Suspense fallback={<PageSkeleton />}>
-                                <Outlet context={outletContext} />
+                                <Outlet />
                             </Suspense>
                         </RouteErrorBoundary>
                     </main>
                 </div>
-                <MobileNavigation drawerOpen={menuOpen} onClose={closeMenu} returnFocusRef={menuButtonRef} onOpenSlip={() => setSlipOpen(true)} />
-                <Drawer
-                    title={t('nav.betSlip')}
-                    placement="bottom"
-                    size="85dvh"
-                    open={slipOpen}
-                    onClose={() => setSlipOpen(false)}
-                    rootClassName="slip-drawer"
-                    destroyOnHidden
-                >
-                    <Suspense fallback={<p className="route-loading" role="status">{t('common.loading')}</p>}>
-                        <BetSlip />
-                    </Suspense>
-                </Drawer>
+                <MobileNavigation drawerOpen={menuOpen} onClose={closeMenu} returnFocusRef={menuButtonRef} />
                 <Toasts />
                 <AuthModal />
             </div>

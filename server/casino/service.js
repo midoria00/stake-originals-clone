@@ -141,11 +141,12 @@ export function createCasinoService({ env = process.env, catalog = loadCatalog()
             if (result.kind === 'gamescentral') {
                 const config = readGamesCentralConfig(env)
                 if (!config) return { available: false, reason: 'integration_not_configured' }
-                const client = createGamesCentralClient({ ...config, fetchImpl })
+                const client = createGamesCentralClient({ ...config, fetchImpl, ...(options.persistentWallet && { walletStore: null }) })
                 const url = await client.launch({
                     ...result,
                     userCode: options.playerId,
                     userBalance: options.balance,
+                    ...(options.persistentWallet && { isInfluencer: false }),
                 })
                 return { available: true, kind: 'iframe', url }
             }

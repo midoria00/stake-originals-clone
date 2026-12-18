@@ -37,12 +37,11 @@ test('mobile shell exposes drawer, compact header, and five-item bottom navigati
     assert.equal((account.match(/aria-expanded=\{open\}/g) || []).length, 2)
     assert.match(account, /openAuth\('login'\)\}>\{t\('account\.signIn'\)\}/)
     assert.match(account, /openAuth\('signup'\)\}>\{t\('account\.signUp'\)\}/)
-    // Início, Cassino, Esportes, Bilhete (opens the slip) and Carteira.
+    // Início, Cassino, Esportes, Favoritos e Carteira.
     assert.match(navigation, /aria-label=\{t\('nav\.primary'\)\}/)
     assert.match(navigation, /const primaryRoutes = \[/)
-    for (const route of ["path: '/'", "path: '/cassino'", "path: '/sports'"]) assert.ok(navigation.includes(route), route)
-    assert.match(navigation, /onClick=\{onOpenSlip\}/)
-    assert.match(navigation, /to="\/carteira"/)
+    for (const route of ["path: '/'", "path: '/cassino'", "path: '/sports'", "path: '/favoritos'"]) assert.ok(navigation.includes(route), route)
+    assert.match(navigation, /to="\/conta\/carteira"/)
     assert.match(navigationCss, /repeat\(5,/)
     assert.match(navigationCss, /safe-area-inset-bottom/)
     assert.match(layoutCss, /height:\s*100dvh/)
