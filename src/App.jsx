@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 import { t } from './i18n'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
+const LivePage = lazy(() => import('./pages/LivePage'))
 const CasinoPage = lazy(() => import('./pages/CasinoPage'))
 const SportsLayout = lazy(() => import('./sports/SportsLayout'))
 const SportsHome = lazy(() => import('./sports/SportsHome'))
@@ -31,7 +32,6 @@ const CouponsPage = accountPage('CouponsPage')
 const CashbackPage = accountPage('CashbackPage')
 const SecurityPage = accountPage('SecurityPage')
 const WithdrawalsPage = accountPage('WithdrawalsPage')
-const ResponsibleGamingPage = lazy(() => import('./account/ResponsibleGamingPage'))
 
 function CasinoCatalogRedirect() {
     const { search, hash } = useLocation()
@@ -44,6 +44,7 @@ function App() {
             <Routes>
                 <Route path="/" element={<Layout />}>
                     <Route index element={<HomePage />} />
+                    <Route path="ao-vivo" element={<LivePage />} />
                     <Route path="cassino" element={<CasinoPage />} />
                     <Route path="cassino/jogos" element={<CasinoCatalogRedirect />} />
                     <Route path="cassino/provedores" element={<ProvidersPage />} />
@@ -86,7 +87,6 @@ function App() {
                     <Route path="conta/cupons" element={<CouponsPage />} />
                     <Route path="conta/cashback" element={<CashbackPage />} />
                     <Route path="conta/seguranca" element={<SecurityPage />} />
-                    <Route path="conta/jogo-responsavel" element={<ResponsibleGamingPage />} />
                     <Route path="conta/saques" element={<WithdrawalsPage />} />
                     {/* Links from the previous version */}
                     <Route path="favourites" element={<Navigate to="/favoritos" replace />} />

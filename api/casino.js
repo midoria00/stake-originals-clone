@@ -1,8 +1,8 @@
 import { handleAccountCasino } from '../server/casino/http.js'
 import { app } from '../server/account/runtime.js'
 
-const GET_ROUTES = new Set(['providers', 'games', 'launch', 'sportsbook', 'demos'])
-const POST_ROUTES = new Set(['round', 'apexbet-webhook'])
+const GET_ROUTES = new Set(['providers', 'games', 'launch', 'sportsbook'])
+const POST_ROUTES = new Set()
 
 function parseRequest(request) {
     const url = new URL(request.url)
@@ -33,8 +33,6 @@ export function GET(request) {
     return handleAccountCasino(cleanRequest, route, app)
 }
 
-export function POST(request) {
-    const { route, cleanRequest } = parseRequest(request)
-    if (!POST_ROUTES.has(route)) return notFound()
-    return handleAccountCasino(cleanRequest, route, app)
+export function POST() {
+    return notFound()
 }

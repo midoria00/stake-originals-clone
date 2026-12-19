@@ -243,57 +243,14 @@ test('slot.report quirks: day-first dates, title variants, malformed features, g
     assert.equal(normalizeGame({ provider: 'pg-soft', externalId: 'x', name: 'X', releasedAt: '2021-02-30' }, 'slot-report').game.releasedAt, null)
 })
 
-test('free-play catalog entries launch locally and return only symbols', async () => {
-    const service = createCasinoService({ env: {}, catalog: fixtureCatalog() })
-    const { items } = service.games(new URLSearchParams({ provider: '123bet', category: 'slots' }))
-    assert.equal(items.length, 2)
-
-    for (const game of items) {
-        assert.deepEqual(game.demo, { available: true, mode: 'free-play' })
-        assert.deepEqual(service.launch(new URLSearchParams({ game: game.id })), {
-            available: true, kind: 'internal', path: `/cassino/demo/${game.externalId}`,
-        })
-        const url = `https://example.test/api/casino/round?game=${game.externalId}`
-        const response = await handle(new Request(url, { method: 'POST' }), 'round')
-        assert.equal(response.status, 200)
+test('non-GamesCentral HTTP demo, round and webhook routes are disabled', async () => {
+    for (const [kind, method, path] of [
+        ['demos', 'GET', '/api/casino/demos'],
+        ['round', 'POST', '/api/casino/round?game=orbita-de-cristal'],
+        ['apexbet-webhook', 'POST', '/api/casino/apexbet-webhook'],
+    ]) {
+        const response = await handle(new Request(`https://example.test${path}`, { method }), kind)
+        assert.equal(response.status, 410)
         assert.equal(response.headers.get('Cache-Control'), 'no-store')
-        const body = await response.json()
-        assert.deepEqual(Object.keys(body).sort(), ['game', 'symbols'])
-        assert.equal(body.game, game.externalId)
-        assert.equal(body.symbols.length, 3)
-        assert.ok(body.symbols.every((symbol) => typeof symbol.label === 'string' && typeof symbol.glyph === 'string'))
     }
-
-    const endpoint = 'https://example.test/api/casino/round'
-    assert.equal((await handle(new Request(endpoint), 'round')).status, 405)
-    assert.equal((await handle(new Request(`${endpoint}?game=orbita-de-cristal&stake=50`, { method: 'POST' }), 'round')).status, 400)
-    assert.equal((await handle(new Request(`${endpoint}?game=crash`, { method: 'POST' }), 'round')).status, 404)
-})
-
-test('demo endpoint lists internal games and builds a shuffled memory deck', async () => {
-    const endpoint = 'https://example.test/api/casino/demos'
-    const response = await handle(new Request(endpoint), 'demos')
-    assert.equal(response.status, 200)
-    const { items } = await response.json()
-    assert.equal(items.length, 3)
-    assert.ok(items.every(({ id, path }) => path === `/cassino/demo/${id}`))
-    assert.equal(items.filter(({ kind }) => kind === 'symbols').length, 2)
-    assert.equal((await handle(new Request(endpoint, { method: 'POST' }), 'demos')).status, 405)
-
-    const memory = items.find(({ kind }) => kind === 'memory')
-    const catalog = createCasinoService({ env: {}, catalog: fixtureCatalog() })
-    assert.deepEqual(catalog.launch(new URLSearchParams({ game: `123bet:${memory.id}` })), {
-        available: true, kind: 'internal', path: memory.path,
-    })
-    const round = await handle(new Request(`https://example.test/api/casino/round?game=${memory.id}`, { method: 'POST' }), 'round')
-    assert.equal(round.status, 200)
-    assert.equal(round.headers.get('Cache-Control'), 'no-store')
-    const body = await round.json()
-    assert.deepEqual(Object.keys(body).sort(), ['game', 'tiles'])
-    assert.equal(body.game, memory.id)
-    assert.equal(body.tiles.length, 12)
-    const pairs = new Map()
-    for (const tile of body.tiles) pairs.set(tile.label, (pairs.get(tile.label) ?? 0) + 1)
-    assert.equal(pairs.size, 6)
-    assert.ok([...pairs.values()].every((count) => count === 2))
 })

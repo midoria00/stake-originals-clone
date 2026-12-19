@@ -1,206 +1,28 @@
-/* Sorte no Play homepage: editorial hero, visual categories, disjoint catalog rows, sports & trust */
+/* Página inicial do Sorte no Play */
 
-/* ----- hero carousel ----- */
-.hero-carousel {
-    position: relative;
-}
-
-.hero-carousel__controls {
-    position: absolute;
-    top: 50%;
-    right: 12px;
-    left: 12px;
-    z-index: 5;
-    display: flex;
-    justify-content: space-between;
-    transform: translateY(-70%);
-    pointer-events: none;
-}
-
-.hero-carousel__arrow {
-    display: inline-grid;
-    width: 38px;
-    height: 38px;
-    place-items: center;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-full);
-    background: rgba(11, 17, 23, 0.85);
-    color: var(--text-primary);
-    cursor: pointer;
-    pointer-events: auto;
-    touch-action: manipulation;
-    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
-}
-
-.hero-carousel__arrow:hover {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: var(--on-primary);
-}
-
-.hero-carousel__track {
-    display: flex;
-    gap: 16px;
-    overflow-x: auto;
-    border-radius: var(--radius-xl);
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    touch-action: manipulation;
-    scrollbar-width: none;
-}
-
-.hero-carousel__track::-webkit-scrollbar {
-    display: none;
-}
-
-.hero-carousel__slide {
-    flex: 0 0 100%;
-    scroll-snap-align: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .hero-carousel__track {
-        scroll-behavior: smooth;
-    }
-}
-
-.hero-carousel__markers {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    margin-top: 8px;
-}
-
-.hero-carousel__dot {
-    box-sizing: content-box;
-    width: 8px;
-    height: 8px;
-    padding: 8px;
-    border: 0;
-    border-radius: var(--radius-full);
-    background: var(--border-strong);
-    background-clip: content-box;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: width var(--transition-fast), background-color var(--transition-fast);
-}
-
-.hero-carousel__dot:hover {
-    background: var(--text-secondary);
-    background-clip: content-box;
-}
-
-.hero-carousel__dot[aria-current='true'] {
-    width: 24px;
-    background: var(--primary);
-    background-clip: content-box;
-}
-
-/* ----- editorial hero slide ----- */
 .home-hero {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
-    align-items: center;
-    gap: clamp(16px, 3vw, 36px);
-    overflow: hidden;
-    min-height: clamp(220px, 23vw, 290px);
-    padding: clamp(22px, 3.2vw, 36px) clamp(56px, 5vw, 78px);
-    border: 1px solid color-mix(in oklab, var(--primary) 20%, var(--border-subtle));
-    border-radius: var(--radius-xl);
-    background:
-        radial-gradient(65% 130% at 86% 45%, rgba(53, 227, 160, 0.12) 0%, transparent 66%),
-        linear-gradient(140deg, #0e1720 0%, var(--surface-1) 60%, #101e29 100%);
-    box-shadow: var(--shadow-md);
-}
-
-.hero-carousel__slide--gold {
-    border-color: color-mix(in oklab, var(--gold) 26%, var(--border-subtle));
-    background:
-        radial-gradient(65% 130% at 86% 45%, rgba(244, 197, 104, 0.11) 0%, transparent 66%),
-        linear-gradient(140deg, #0e1720 0%, var(--surface-1) 60%, #131f2a 100%);
-}
-
-.home-hero__content {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    gap: 10px;
+    display: block;
     min-inline-size: 0;
-}
-
-.home-hero__eyebrow {
-    margin: 0;
-    color: var(--primary);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.home-hero__eyebrow--gold {
-    color: var(--gold);
 }
 
 .home-hero h1 {
-    max-width: 19ch;
-    margin: 0;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: clamp(24px, 3vw, 38px);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.09;
+    max-inline-size: 14ch;
+    font-family: var(--font-promo);
+    font-size: clamp(38px, 4.9vw, 68px);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
 }
 
-.home-hero__title {
-    max-width: 19ch;
-    margin: 0;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: clamp(24px, 3vw, 38px);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.09;
+.home-section--categories .home-section__head {
+    margin-block-end: var(--space-3);
 }
 
-.home-hero__body {
-    max-width: 48ch;
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: 14px;
-    line-height: 1.55;
-}
-
-.home-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: 4px;
-}
-
-.home-hero__visual {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    min-inline-size: 0;
-    pointer-events: none;
-    user-select: none;
-}
-
-.home-hero__svg {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: 420px;
-    block-size: auto;
-    max-block-size: 215px;
-}
-
-/* ----- visual categories ----- */
 .home-categories-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: 10px;
     margin: 0;
     padding: 0;
@@ -211,52 +33,57 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 54px;
-    padding: 10px 12px;
+    block-size: 100%;
+    min-block-size: 50px;
+    padding: 9px 12px;
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    background: var(--surface-1);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(9, 34, 23, 0.92) 0%, rgba(5, 21, 15, 0.96) 100%);
     color: var(--text-primary);
     text-decoration: none;
-    transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+    transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .home-category-card:hover,
 .home-category-card:focus-visible {
-    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
-    background: var(--surface-2);
-    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    background: linear-gradient(180deg, rgba(13, 49, 32, 0.96) 0%, rgba(7, 29, 20, 0.98) 100%);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.home-category-card:focus-visible {
+    outline: 2px solid var(--promo-lime);
+    outline-offset: 2px;
 }
 
 .home-category-card__icon {
     display: inline-grid;
-    width: 34px;
-    height: 34px;
+    inline-size: 32px;
+    block-size: 32px;
     flex-shrink: 0;
     place-items: center;
-    border-radius: var(--radius-md);
-    background: var(--primary-soft);
-    color: var(--primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    background: rgba(168, 255, 0, 0.1);
+    color: var(--promo-lime);
 }
 
 .home-category-card__label {
-    flex: 1;
     min-inline-size: 0;
-    overflow: clip;
+    font-family: var(--font-display);
     font-size: 13px;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.home-category-card__arrow {
-    color: var(--text-muted);
-    flex-shrink: 0;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
 }
 
 /* ----- home sections & sports highlights ----- */
 .home-section {
     margin-top: var(--space-8);
+}
+
+.home-section.home-section--categories {
+    margin-block-start: clamp(14px, 2vw, 22px);
 }
 
 .home-section__head {
@@ -274,6 +101,7 @@
     font-family: var(--font-display);
     font-size: 20px;
     font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
 .home-section__head p {
@@ -286,7 +114,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--primary);
+    color: var(--promo-lime);
     font-size: var(--font-size-sm);
     font-weight: 700;
     text-decoration: none;
@@ -294,13 +122,6 @@
 
 .home-section__link:hover {
     text-decoration: underline;
-}
-
-.home-sports-head-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
 }
 
 .home-sports-grid {
@@ -315,16 +136,17 @@
     padding: 14px 16px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    background: var(--surface-1);
+    background: linear-gradient(180deg, rgba(10, 32, 24, 0.9) 0%, rgba(7, 20, 16, 0.95) 100%);
     color: var(--text-primary);
     text-decoration: none;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
+    transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .home-match-card:hover,
 .home-match-card:focus-visible {
-    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
-    background: var(--surface-2);
+    border-color: var(--border-strong);
+    background: linear-gradient(180deg, rgba(13, 44, 31, 0.95) 0%, rgba(8, 25, 19, 0.98) 100%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
 }
 
 .home-match-card__meta {
@@ -352,7 +174,7 @@
 }
 
 .home-match-card__status.is-live {
-    color: var(--primary);
+    color: var(--promo-lime);
 }
 
 .home-match-card__teams {
@@ -382,7 +204,7 @@
 /* ----- trust & support strip ----- */
 .home-trust-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
 }
 
@@ -394,16 +216,17 @@
     padding: 18px 20px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
-    background: var(--surface-1);
+    background: linear-gradient(140deg, rgba(10, 32, 23, 0.92) 0%, rgba(6, 19, 15, 0.96) 100%);
     color: var(--text-primary);
     text-decoration: none;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
+    transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .home-trust-card:hover,
 .home-trust-card:focus-visible {
-    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
-    background: var(--surface-2);
+    border-color: var(--border-strong);
+    background: linear-gradient(140deg, rgba(13, 44, 30, 0.95) 0%, rgba(7, 25, 19, 0.98) 100%);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
 }
 
 .home-trust-card__copy {
@@ -430,9 +253,9 @@
     align-items: center;
     gap: 6px;
     margin-top: 2px;
-    color: var(--primary);
+    color: var(--promo-lime);
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 .home-trust-card__art {
@@ -464,58 +287,11 @@
 }
 
 @media (max-width: 768px) {
-    .hero-carousel__controls {
-        display: none;
-    }
-
-    .home-hero {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        padding: 20px 18px;
-    }
-
-    .home-hero__visual {
-        order: -1;
-        justify-content: center;
-    }
-
-    .home-hero__svg {
-        max-inline-size: 240px;
-        max-block-size: 124px;
-    }
-
-    .home-hero__actions {
-        gap: 8px;
-    }
-
-    .home-hero__actions .button {
-        padding-inline: 14px;
-        font-size: 14px;
-    }
-
-    .home-categories-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .home-category-card {
-        padding: 8px 10px;
-        gap: 8px;
-    }
-
-    .home-category-card__icon {
-        width: 30px;
-        height: 30px;
-    }
-
-    .home-category-card__label {
-        font-size: 12.5px;
-        white-space: normal;
-        line-height: 1.2;
-    }
-
-    .home-category-card__arrow {
-        display: none;
+    .home-hero h1 {
+        font-size: clamp(32px, 8.6vw, 46px);
+        letter-spacing: -0.01em;
+        line-height: 0.96;
+        text-wrap: wrap;
     }
 
     .home-sports-grid {
@@ -527,10 +303,16 @@
     }
 }
 
+@media (max-width: 520px) {
+    .home-categories-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .hero-carousel__arrow,
-    .hero-carousel__dot,
-    .home-category-card {
+    .home-category-card,
+    .home-match-card,
+    .home-trust-card {
         transition: none;
     }
 }

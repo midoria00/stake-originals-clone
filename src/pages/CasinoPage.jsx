@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Search } from 'lucide-react'
-import { CATEGORIES } from '../../server/casino/categories.js'
 import { CENTRAL_PROVIDERS, PROVIDERS } from '../../server/casino/providers.js'
+import { CATEGORIES } from '../../server/casino/categories.js'
 import { useGameList, useProviderStatuses } from '../casino/api'
 import { CatalogGrid, ProviderGrid } from '../casino/components'
-import CasinoBannerArt from '../casino/CasinoBannerArt'
 import Page from '../components/Page'
 import { t } from '../i18n'
-import { formatNumber } from '../i18n/format'
 
 const SORTS = ['featured', 'az', 'recent']
 const LEGACY_CATEGORIES = ['slots', 'crash']
@@ -57,47 +54,9 @@ export default function CasinoPage() {
     const topProviders = [...allProviders]
         .sort((a, b) => Number(b.status.executable) - Number(a.status.executable) || (a.order ?? 999) - (b.order ?? 999))
         .slice(0, 6)
-    const totalGames = statuses.data?.totals?.executableGames ?? 0
-    const activeStudios = statuses.data?.totals?.executable ?? 0
-
-    const focusSearch = () => {
-        const field = document.getElementById('buscar-jogo')
-        if (!field) return
-        field.focus({ preventScroll: true })
-        field.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
-    }
 
     return (
         <Page title={t('pages.casino.title')}>
-            <section className="section-banner" aria-label={t('casino.lobbyBannerTag')}>
-                <div className="section-banner__content">
-                    <div className="section-banner__eyebrow">
-                        <span className="section-banner__eyebrow-dot" aria-hidden="true" />
-                        <span>{t('casino.lobbyBannerTag')}</span>
-                        {activeStudios > 0 && (
-                            <>
-                                <span className="section-banner__eyebrow-sep" aria-hidden="true">·</span>
-                                <span className="section-banner__eyebrow-meta">{t('casino.lobbyBannerStudios', { count: activeStudios, total: formatNumber(activeStudios) })}</span>
-                            </>
-                        )}
-                    </div>
-                    <h2>{totalGames > 0 ? t('casino.lobbyBannerTitleCount', { count: totalGames, total: formatNumber(totalGames) }) : t('casino.lobbyBannerTitle')}</h2>
-                    <p>{t('casino.lobbyBannerBody')}</p>
-                    <div className="section-banner__actions">
-                        <button type="button" className="button button--primary button--small" onClick={focusSearch}>
-                            <Search size={15} aria-hidden="true" />
-                            <span>{t('casino.lobbyBannerCta')}</span>
-                        </button>
-                        <Link className="button button--ghost button--small" to="/cassino/provedores">
-                            <span>{t('casino.lobbyBannerProvidersCta')}</span>
-                            <ArrowRight size={15} aria-hidden="true" />
-                        </Link>
-                    </div>
-                </div>
-                <div className="section-banner__visual" aria-hidden="true">
-                    <CasinoBannerArt />
-                </div>
-            </section>
             <div className="catalog-filters" role="search" aria-label={t('casino.allGamesTitle')}>
                 <label className="field field--wide">
                     {t('casino.search')}

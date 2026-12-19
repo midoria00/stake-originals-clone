@@ -69,9 +69,23 @@
     --shadow-lg: 0 18px 40px rgba(3, 8, 13, 0.36);
     --focus-ring: 0 0 0 2px var(--bg-main), 0 0 0 4px var(--primary);
 
+    /* Promo / Behance iGaming Banner Tokens (electric lime over deep obsidian-emerald) */
+    --promo-bg: #03130c;
+    --promo-bg-deep: #020c08;
+    --promo-bg-elevated: #062819;
+    --promo-emerald-glow: #0c9c43;
+    --promo-lime: #a8ff00;
+    --promo-lime-hover: #c0ff3f;
+    --promo-lime-deep: #48c800;
+    --promo-on-lime: #061808;
+    --promo-border: rgba(168, 255, 0, 0.22);
+    --promo-border-strong: rgba(168, 255, 0, 0.56);
+    --promo-glow-shadow: 0 10px 30px rgba(132, 255, 0, 0.22);
+
     /* Typography */
     --font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-display: 'Manrope Variable', 'Manrope', var(--font-family);
+    --font-promo: 'Barlow Condensed', 'Manrope Variable', 'Manrope', sans-serif;
     --font-size-xs: 12px;
     --font-size-sm: 13px;
     --font-size-md: 15px;

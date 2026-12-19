@@ -1,7 +1,8 @@
-import { ArrowUp, Headphones, ShieldPlus } from 'lucide-react'
+import { ArrowUp, Headphones } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../brand/Brand'
 import { t } from '../i18n'
+import { hasCatalogFavorites, useFavoriteGames } from '../lib/storage'
 
 const FOOTER_PROVIDERS = [
     { id: 'pg-soft', name: 'PG Soft' },
@@ -25,6 +26,8 @@ function scrollToTop(event) {
 }
 
 export default function SiteFooter() {
+    const favorites = useFavoriteGames()
+    const showFavorites = hasCatalogFavorites(favorites.ids)
     return (
         <footer className="site-footer">
             <div className="site-footer__inner">
@@ -62,12 +65,6 @@ export default function SiteFooter() {
                             <li><Link to="/conta/carteira">{t('home.footer.links.wallet')}</Link></li>
                             <li><Link to="/conta/historico">{t('nav.history')}</Link></li>
                             <li><Link to="/conta/seguranca">{t('home.footer.links.security')}</Link></li>
-                            <li>
-                                <Link to="/conta/jogo-responsavel">
-                                    <ShieldPlus size={13} aria-hidden="true" style={{ marginRight: 5, verticalAlign: '-2px' }} />
-                                    {t('nav.responsibleGaming')}
-                                </Link>
-                            </li>
                         </ul>
                     </div>
 
@@ -78,7 +75,7 @@ export default function SiteFooter() {
                             {t('home.footer.liveHelp')}
                         </Link>
                         <ul className="site-footer__sublist">
-                            <li><Link to="/favoritos">{t('nav.favorites')}</Link></li>
+                            {showFavorites && <li><Link to="/favoritos">{t('nav.favorites')}</Link></li>}
                             <li><Link to="/recentes">{t('nav.recent')}</Link></li>
                         </ul>
                     </div>

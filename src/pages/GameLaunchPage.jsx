@@ -9,8 +9,6 @@ import SiteFooter from '../components/SiteFooter'
 import { t } from '../i18n'
 import { formatDate, formatNumber } from '../i18n/format'
 import { recordRecentGame, useFavoriteGames } from '../lib/storage'
-import { useResponsibleGaming } from '../lib/responsibleGaming'
-import { ResponsibleGamingIllustration } from '../illustrations/BrandIllustrations'
 
 const percent = (value) => `${formatNumber(value, 2)}%`
 
@@ -50,7 +48,6 @@ export default function GameLaunchPage() {
     const [fitScale, setFitScale] = useState(null)
     const stageRef = useRef(null)
     const favorites = useFavoriteGames()
-    const { paused: rgPaused, controls: rgControls } = useResponsibleGaming()
     const { status: authStatus, me, openAuth } = useAuth()
     const userId = me?.user?.id
 
@@ -113,19 +110,6 @@ export default function GameLaunchPage() {
         return () => observer.disconnect()
     }, [turboFit, theater, fullscreen])
 
-    if (rgPaused) {
-        return (
-            <div className="state-panel" role="status">
-                <ResponsibleGamingIllustration style={{ width: 132, height: 'auto' }} />
-                <h1>{rgControls.selfExcluded ? 'Autoexclusão ativa' : 'Pausa de jogos ativa'}</h1>
-                <p>Você ativou uma restrição de jogo responsável neste navegador. A abertura de jogos está suspensa.</p>
-                <div className="state-panel__actions">
-                    <Link className="button button--primary" to="/conta/jogo-responsavel">Gerenciar limites</Link>
-                    <Link className="button button--ghost" to="/cassino">{t('casino.game.back')}</Link>
-                </div>
-            </div>
-        )
-    }
     if (status === 'internal') return <Navigate to={game.internalPath} replace />
     if (status === 'missing' || status === 'error') {
         return (

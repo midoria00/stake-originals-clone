@@ -71,6 +71,23 @@ test('Central iGaming: launch runs in production mode (is_influencer=false) by d
     }
 })
 
+test('Central iGaming: signed-in wallet launch stays in production mode (is_influencer=false) even when demo env is set', async () => {
+    const options = { persistentWallet: true, playerId: 'fixture-player', balance: 37.5 }
+    const service = createCasinoService({
+        catalog,
+        env: { ...auth, CASINO_GAMESCENTRAL_DEMO: 'true' },
+        fetchImpl: async (_url, request) => {
+            const launch = JSON.parse(request.body)
+            assert.equal(launch.user_code, options.playerId)
+            assert.equal(launch.user_balance, options.balance)
+            assert.equal(launch.is_influencer, false)
+            return Response.json({ status: 1, user_code: options.playerId, launch_url: 'https://api.gamescentral.online/game?token=live' })
+        },
+    })
+    const launch = await service.launchAsync(new URLSearchParams({ game: 'pg-soft:gc:example' }), options)
+    assert.equal(launch.available, true)
+})
+
 test('Central iGaming: rejects launch URLs on another origin and credential-bearing URLs', async () => {
     for (const launch_url of ['https://wrong.example/play', 'https://user:pass@api.gamescentral.online/play']) {
         const client = createGamesCentralClient({

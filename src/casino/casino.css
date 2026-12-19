@@ -3,20 +3,19 @@
 .section-banner {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     align-items: center;
-    gap: clamp(16px, 2.5vw, 32px);
-    overflow: clip;
+    overflow: hidden;
+    min-block-size: clamp(228px, 19.5vw, 266px);
     margin-block-end: var(--space-5);
-    padding-block: clamp(20px, 2.6vw, 30px);
-    padding-inline: clamp(20px, 3vw, 36px);
-    border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border-subtle));
+    padding-block: clamp(22px, 3vw, 34px);
+    padding-inline: clamp(24px, 3.6vw, 42px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-xl);
     background:
-        radial-gradient(70% 120% at 82% 50%, color-mix(in srgb, var(--primary) 13%, transparent) 0%, transparent 68%),
-        radial-gradient(45% 90% at 62% 15%, color-mix(in srgb, var(--gold) 8%, transparent) 0%, transparent 60%),
-        linear-gradient(135deg, #0e1821 0%, var(--surface-1) 58%, #101d28 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-md);
+        radial-gradient(50% 95% at 14% 0%, rgba(53, 227, 160, 0.07) 0%, transparent 72%),
+        linear-gradient(115deg, #0b1117 0%, #0e161f 52%, #0c1218 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-md);
 }
 
 .section-banner__content {
@@ -25,6 +24,7 @@
     display: grid;
     justify-items: start;
     gap: 10px;
+    max-inline-size: 540px;
     min-inline-size: 0;
 }
 
@@ -32,21 +32,19 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     color: var(--primary);
     font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.07em;
+    font-weight: 800;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
 }
 
 .section-banner__eyebrow-dot {
     flex-shrink: 0;
-    inline-size: 6px;
-    block-size: 6px;
-    border-radius: 2px;
+    inline-size: 14px;
+    block-size: 1.5px;
     background: var(--primary);
-    transform: rotate(45deg);
 }
 
 .section-banner__eyebrow-sep {
@@ -61,11 +59,11 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: clamp(24px, 2.6vw, 34px);
+    font-size: clamp(24px, 2.7vw, 35px);
     font-variant-numeric: tabular-nums;
     font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
 }
 
 .section-banner__content p {
@@ -84,39 +82,63 @@
     margin-block-start: 4px;
 }
 
-.section-banner__visual {
-    position: relative;
+.section-banner__media {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
     z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    min-inline-size: 0;
+    inline-size: 62%;
     pointer-events: none;
     user-select: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.45) 18%, #000 38%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.45) 18%, #000 38%, #000 100%);
 }
 
-.section-banner__art {
+.section-banner__picture {
     display: block;
     inline-size: 100%;
-    max-inline-size: 540px;
-    block-size: auto;
-    max-block-size: 196px;
+    block-size: 100%;
 }
 
-@media (max-width: 860px) {
+.section-banner__img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: right 65%;
+}
+
+@media (max-width: 768px) {
     .section-banner {
         grid-template-columns: 1fr;
-        padding-block: 18px;
-        padding-inline: 18px;
+        min-block-size: auto;
+        padding: 0;
+        background: #0d151d;
     }
 
-    .section-banner__visual {
+    .section-banner__media {
+        order: -1;
+        position: relative;
+        inset: auto;
+        inline-size: 100%;
+        block-size: 156px;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .section-banner__media::after {
+        content: '';
         position: absolute;
-        inset-block-start: 6px;
-        inset-inline-end: -28px;
-        inline-size: 230px;
-        opacity: 0.32;
-        mask-image: linear-gradient(225deg, #000 30%, transparent 85%);
+        inset: 0;
+        background: linear-gradient(180deg, rgba(11, 17, 23, 0.08) 0%, rgba(11, 17, 23, 0) 40%, #0d151d 100%);
+    }
+
+    .section-banner__img {
+        object-position: center 54%;
+    }
+
+    .section-banner__content {
+        padding: 4px 18px 18px;
     }
 }
 

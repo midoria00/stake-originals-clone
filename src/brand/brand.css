@@ -12,8 +12,11 @@
 }
 
 .brand-mark {
+    display: block;
     flex-shrink: 0;
-    border-radius: 10px;
+    border: 0;
+    border-radius: 9px;
+    object-fit: cover;
 }
 
 .brand-logo__word {

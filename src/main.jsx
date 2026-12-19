@@ -7,6 +7,10 @@ import App from './App'
 // Self-hosted fonts (OFL): no render-blocking request to Google and no visitor IP sent to a third party.
 import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
+import '@fontsource/barlow-condensed/700.css'
+import '@fontsource/barlow-condensed/800.css'
+import '@fontsource/barlow-condensed/900.css'
+import '@fontsource/barlow-condensed/900-italic.css'
 import './styles/index.css'
 
 if (import.meta.env.PROD) {

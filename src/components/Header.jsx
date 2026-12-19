@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Dices, Menu, Search, Star, X } from 'lucide-react'
+import { Dices, Menu, Radio, Search, Star, X } from 'lucide-react'
 import { Logo } from '../brand/Brand'
 import { HeaderAccount } from '../account/components'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
-import { useFavoriteGames } from '../lib/storage'
+import { hasCatalogFavorites, useFavoriteGames } from '../lib/storage'
 import { FootballIcon } from './icons'
 import SearchBox from './SearchBox'
 
@@ -15,10 +15,11 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
     const { pathname } = useLocation()
     const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
     const game = gameFromPath(pathname)
+    const isPlayerRoute = pathname.startsWith('/cassino/jogo/')
     const favorites = useFavoriteGames()
+    const showFavorites = hasCatalogFavorites(favorites.ids)
     const isFavorite = game ? favorites.has(game.id) : false
     const casinoActive = Boolean(game) || CASINO_PATHS.some((path) => pathname.startsWith(path))
-    const isSports = pathname.startsWith('/sports')
 
     return (
         <>
@@ -38,6 +39,9 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
                     <Logo />
                 </Link>
                 <nav className="app-header__tabs" aria-label={t('nav.primary')}>
+                    <NavLink to="/ao-vivo" className={({ isActive }) => (isActive ? 'is-active' : '')}>
+                        <Radio size={15} aria-hidden="true" /><span>{t('nav.live')}</span>
+                    </NavLink>
                     <Link to="/cassino" className={casinoActive ? 'is-active' : ''} aria-current={casinoActive ? 'page' : undefined}>
                         <Dices size={15} aria-hidden="true" /><span>{t('nav.casino')}</span>
                     </Link>
@@ -46,7 +50,7 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
                     </NavLink>
                 </nav>
                 <div className="app-header__search">
-                    <SearchBox placeholder={isSports ? t('sports.searchTeam') : undefined} />
+                    <SearchBox />
                 </div>
                 <div className="app-header__actions">
                     <button
@@ -69,11 +73,11 @@ function Header({ menuOpen, menuButtonRef, onMenuClick }) {
                         >
                             <Star size={18} aria-hidden="true" fill={isFavorite ? 'currentColor' : 'none'} />
                         </button>
-                    ) : (
+                    ) : !isPlayerRoute && showFavorites ? (
                         <Link to="/favoritos" className="icon-button app-header__desktop" aria-label={t('nav.favorites')} title={t('nav.favorites')}>
                             <Star size={18} aria-hidden="true" />
                         </Link>
-                    )}
+                    ) : null}
                     <HeaderAccount />
                 </div>
             </header>

@@ -1,8 +1,5 @@
 // Web-standard handler shared by the Vercel Functions in /api/casino and the Vite dev/preview server.
-import { randomInt } from 'node:crypto'
-import { DEMO_CATALOG_ITEMS, getDemo, playLocalDemoRound } from '../../src/games/demos.js'
 import { createCasinoService } from './service.js'
-import { handleApexBetWebhook } from './apexbet.js'
 import { createGamesCentralClient, loadGamesCentral, readGamesCentralConfig } from './gamescentral.js'
 import { gamesCentralPlayerCode } from './gamescentral-wallet.js'
 
@@ -87,23 +84,13 @@ export async function handleAccountCasino(request, kind, account, service) {
 }
 
 export async function handle(request, kind, service, options = {}) {
-    if (kind === 'apexbet-webhook') return handleApexBetWebhook(request)
+    if (kind === 'apexbet-webhook' || kind === 'demos' || kind === 'round') {
+        return json({ error: 'Integração desativada. Utilize a Central iGaming.' }, 410, { 'Cache-Control': 'no-store' })
+    }
     if (rateLimited(request)) return json({ error: 'Muitas requisições. Aguarde um minuto.' }, 429, { 'Cache-Control': 'no-store', 'Retry-After': '60' })
     const params = new URL(request.url).searchParams
     const maxAge = CACHE[kind]
     const cache = { 'Cache-Control': maxAge ? `public, max-age=${BROWSER_MAX_AGE}, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}` : 'no-store' }
-    if (kind === 'demos') {
-        if (request.method !== 'GET') return json({ error: 'Método não permitido.' }, 405, { 'Cache-Control': 'no-store', Allow: 'GET' })
-        return json({ items: DEMO_CATALOG_ITEMS }, 200, cache)
-    }
-    if (kind === 'round') {
-        const headers = { 'Cache-Control': 'no-store' }
-        if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405, { ...headers, Allow: 'POST' })
-        if (params.size !== 1 || !params.has('game')) return json({ error: 'Informe o identificador da demonstração.' }, 400, headers)
-        const game = getDemo(params.get('game'))
-        if (!game) return json({ error: 'Demonstração não encontrada.' }, 404, headers)
-        return json(playLocalDemoRound(game, randomInt), 200, headers)
-    }
     if (kind === 'sportsbook') {
         const env = { ...process.env, CASINO_GAMESCENTRAL_ENABLED: process.env.CASINO_GAMESCENTRAL_ENABLED ?? 'true' }
         const config = readGamesCentralConfig(env)
@@ -113,7 +100,7 @@ export async function handle(request, kind, service, options = {}) {
             const url = await client.launchSportsbook({ userCode: options.playerId, userBalance: options.balance, ...(options.persistentWallet && { isInfluencer: false }) })
             return json({ available: true, kind: 'iframe', url }, 200, { 'Cache-Control': 'no-store' })
         } catch {
-            return json({ available: false, reason: 'demo_not_authorized' }, 200, { 'Cache-Control': 'no-store' })
+            return json({ available: false, reason: 'sportsbook_unavailable' }, 200, { 'Cache-Control': 'no-store' })
         }
     }
     try {

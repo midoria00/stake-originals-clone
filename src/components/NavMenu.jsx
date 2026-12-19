@@ -9,13 +9,14 @@ import {
     House,
     Info,
     Lock,
+    Radio,
     ShieldCheck,
-    ShieldPlus,
     Star,
     Wallet,
 } from 'lucide-react'
 import { FootballIcon } from './icons'
 import { t } from '../i18n'
+import { hasCatalogFavorites, useFavoriteGames } from '../lib/storage'
 
 const SIDEBAR_PROVIDERS = [
     { id: 'pg-soft', name: 'PG Soft' },
@@ -34,6 +35,7 @@ const SECTIONS = [
         titleKey: 'nav.explore',
         items: [
             { to: '/', key: 'nav.home', Icon: House, end: true },
+            { to: '/ao-vivo', key: 'nav.live', Icon: Radio },
             { to: '/cassino', key: 'nav.casino', Icon: Dices, end: true },
             { to: '/sports', key: 'nav.sports', Icon: FootballIcon },
         ],
@@ -53,7 +55,6 @@ const SECTIONS = [
         items: [
             { to: '/conta/carteira', key: 'nav.wallet', Icon: Wallet },
             { to: '/conta/historico', key: 'nav.history', Icon: History },
-            { to: '/conta/jogo-responsavel', key: 'nav.responsibleGaming', Icon: ShieldPlus },
             { to: '/conta/seguranca', key: 'account.menu.security', Icon: ShieldCheck },
         ],
     },
@@ -70,29 +71,33 @@ const SECTIONS = [
 
 export default function NavMenu({ collapsed = false, onNavigate }) {
     const { pathname } = useLocation()
+    const favorites = useFavoriteGames()
+    const showFavorites = hasCatalogFavorites(favorites.ids)
 
     return (
         <nav className={`nav-menu${collapsed ? ' is-collapsed' : ''}`} aria-label={t('nav.menu')}>
             {SECTIONS.map((section) => (
                 <div key={section.id} className="nav-menu__section">
                     {section.titleKey && <h3 className="nav-menu__title">{t(section.titleKey)}</h3>}
-                    {section.items.map((item) => {
-                        const label = t(item.key)
-                        return (
-                            <NavLink
-                                key={item.to}
-                                to={item.to}
-                                end={item.end}
-                                className={({ isActive }) => `nav-menu__item${isActive ? ' is-active' : ''}`}
-                                title={collapsed ? label : undefined}
-                                aria-label={label}
-                                onClick={onNavigate}
-                            >
-                                <item.Icon size={18} aria-hidden="true" />
-                                <span>{label}</span>
-                            </NavLink>
-                        )
-                    })}
+                    {section.items
+                        .filter((item) => item.to !== '/favoritos' || showFavorites)
+                        .map((item) => {
+                            const label = t(item.key)
+                            return (
+                                <NavLink
+                                    key={item.to}
+                                    to={item.to}
+                                    end={item.end}
+                                    className={({ isActive }) => `nav-menu__item${isActive ? ' is-active' : ''}`}
+                                    title={collapsed ? label : undefined}
+                                    aria-label={label}
+                                    onClick={onNavigate}
+                                >
+                                    <item.Icon size={18} aria-hidden="true" />
+                                    <span>{label}</span>
+                                </NavLink>
+                            )
+                        })}
                 </div>
             ))}
 

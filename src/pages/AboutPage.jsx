@@ -17,7 +17,7 @@ export default function AboutPage() {
             </section>
             <section className="panel" aria-labelledby="about-data">
                 <h2 id="about-data">{t('pages.about.dataTitle')}</h2>
-                <p>{t('pages.about.dataReal', { source: 'parceiro oficial' })}</p>
+                <p>{t('pages.about.dataReal')}</p>
             </section>
             <section className="panel" aria-labelledby="about-responsible">
                 <h2 id="about-responsible">{t('pages.about.responsibleTitle')}</h2>

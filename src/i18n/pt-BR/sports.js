@@ -42,7 +42,7 @@ export default {
     moreFor: 'Mercados e estatísticas de {home} x {away}',
     demoTitle: 'Esportes ao vivo.',
     demoBody: 'Acompanhe partidas, placares, estatísticas e odds em tempo real diretamente no Sportsbook.',
-    dataSource: 'Dados: {source} · atualizado às {time}.',
+    dataSource: 'Atualizado às {time}.',
     coinsAmount: '{amount} coins',
     draw: 'Empate',
     drawLine: 'Empate ({line})',

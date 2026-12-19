@@ -64,6 +64,7 @@ function useIdList(key) {
 }
 
 export const useFavoriteGames = () => useIdList(FAVORITE_GAMES_KEY)
+export const hasCatalogFavorites = (ids) => ids.some((id) => id.includes(':'))
 
 // Leagues keep their name so the favourites page works without a sports request.
 export function useFavoriteLeagues() {

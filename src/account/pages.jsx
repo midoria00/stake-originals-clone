@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeftRight, History, ShieldCheck, ShieldPlus, Wallet } from 'lucide-react'
+import { ArrowLeftRight, History, ShieldCheck, Wallet } from 'lucide-react'
 import Page, { Chips, EmptyState, useConfirm } from '../components/Page'
 import { Alert, FeatureBanner } from '../components/ui/Primitives'
-import { EmptyStateIllustration, SecurityIllustration, VerificationIllustration, WalletIllustration } from '../illustrations/BrandIllustrations'
+import { EmptyStateIllustration, VerificationIllustration } from '../illustrations/BrandIllustrations'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
 import { formatBRL, formatDate, formatDateTime, formatMultiplier, formatNumber } from '../i18n/format'
@@ -160,7 +160,6 @@ const QUICK = [
     { to: '/conta/carteira', key: 'wallet', Icon: Wallet },
     { to: '/conta/historico', key: 'history', Icon: History },
     { to: '/conta/historico?aba=movimentacoes', key: 'transactions', Icon: ArrowLeftRight },
-    { to: '/conta/jogo-responsavel', key: 'responsibleGaming', Icon: ShieldPlus },
     { to: '/conta/seguranca', key: 'security', Icon: ShieldCheck },
 ]
 
@@ -273,7 +272,7 @@ function ServerWallet() {
                 badge="Ambiente simulado"
                 title="Carteira e extratos"
                 description="Consulte o saldo de demonstração, histórico de movimentações e estatísticas. Depósitos, apostas reais e saques permanecem desativados (MP nº 1.394/2026)."
-                illustration={WalletIllustration}
+                icon={Wallet}
             />
             <div className="stat-grid" style={{ marginTop: 16 }}>
                 <dl className="stat"><dt>{t('account.gameBalance')}</dt><dd>{formatBRL(mainBalance)}</dd></dl>
@@ -775,7 +774,7 @@ function SecurityView() {
                 badge="Proteção e LGPD"
                 title="Segurança da sua conta"
                 description="Altere sua senha, encerre sessões em outros dispositivos, exporte seus dados ou exclua a conta com transparência total."
-                illustration={SecurityIllustration}
+                icon={ShieldCheck}
             />
             <section className="panel" style={{ marginTop: 16 }}>
                 <h2>{t('account.security.changePassword')}</h2>

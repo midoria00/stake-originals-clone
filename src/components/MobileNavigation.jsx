@@ -5,6 +5,7 @@ import { useAuth } from '../account/AuthContext'
 import { Logo } from '../brand/Brand'
 import { gameFromPath } from '../games'
 import { t } from '../i18n'
+import { hasCatalogFavorites, useFavoriteGames } from '../lib/storage'
 import { FootballIcon } from './icons'
 import NavMenu from './NavMenu'
 import SearchBox from './SearchBox'
@@ -22,6 +23,9 @@ const primaryRoutes = [
 function MobileNavigation({ drawerOpen, onClose, returnFocusRef }) {
     const location = useLocation()
     const { isAuthenticated } = useAuth()
+    const favorites = useFavoriteGames()
+    const showFavorites = hasCatalogFavorites(favorites.ids)
+    const visibleRoutes = showFavorites ? primaryRoutes : primaryRoutes.filter((route) => route.path !== '/favoritos')
     const inCasino = Boolean(gameFromPath(location.pathname)) || location.pathname === '/recentes' || location.pathname.startsWith('/cassino')
     const inWallet = location.pathname === '/carteira' || location.pathname.startsWith('/conta')
 
@@ -67,7 +71,7 @@ function MobileNavigation({ drawerOpen, onClose, returnFocusRef }) {
             )}
 
             <nav className="mobile-bottom-nav" aria-label={t('nav.primary')}>
-                {primaryRoutes.map(({ path, key, Icon, end }) => (
+                {visibleRoutes.map(({ path, key, Icon, end }) => (
                     <NavLink
                         key={path}
                         to={path}

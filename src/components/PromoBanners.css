@@ -1,0 +1,903 @@
+/* Behance-inspired iGaming banner & promo card system:
+   - Horizontal banners (!DuoCasino): dark fluted emerald backdrop, two-tone white + lime display headline,
+     paired pill CTA + detached circular arrow button, full-bleed right 3D artwork.
+   - Vertical promo cards (SORTE NA BET): obsidian-to-neon-lime spotlight artwork, condensed uppercase
+     two-tone gradient headline, glowing micro-pill, lime CTA pill, +18 footer bar. */
+
+/* ----- Shared brand & +18 pill inside banners ----- */
+.bbanner-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #f4fff7;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.bbanner-brand__mark {
+    display: block;
+    inline-size: 22px;
+    block-size: 22px;
+    border-radius: 6px;
+}
+
+.bbanner-age {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 7px;
+    border-radius: var(--radius-full);
+    background: var(--promo-lime);
+    color: var(--promo-on-lime);
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    line-height: 1;
+}
+
+.bbanner-pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-full);
+    background: rgba(6, 36, 20, 0.72);
+    color: #d8ff99;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    backdrop-filter: blur(4px);
+}
+
+/* ----- Paired !DuoCasino CTA (pill + detached circular arrow) ----- */
+.bbanner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-block-start: 4px;
+}
+
+.bbanner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--promo-on-lime);
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.bbanner-cta:focus-visible {
+    outline: 2px solid var(--promo-lime);
+    outline-offset: 4px;
+    border-radius: var(--radius-full);
+}
+
+.bbanner-cta__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 46px;
+    padding-inline: 24px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(180deg, #b8ff26 0%, var(--promo-lime) 62%, #8ce600 100%);
+    color: var(--promo-on-lime);
+    box-shadow: 0 8px 24px rgba(132, 255, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+    white-space: nowrap;
+}
+
+.bbanner-cta__circle {
+    display: inline-grid;
+    inline-size: 46px;
+    block-size: 46px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--radius-full);
+    background: linear-gradient(180deg, #b8ff26 0%, var(--promo-lime) 62%, #8ce600 100%);
+    color: var(--promo-on-lime);
+    box-shadow: 0 8px 22px rgba(132, 255, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.bbanner-cta:hover .bbanner-cta__pill,
+.bbanner-cta:focus-visible .bbanner-cta__pill {
+    background: linear-gradient(180deg, #caff5c 0%, var(--promo-lime-hover) 62%, #9bff00 100%);
+    box-shadow: 0 12px 30px rgba(154, 255, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.bbanner-cta:hover .bbanner-cta__circle,
+.bbanner-cta:focus-visible .bbanner-cta__circle {
+    background: linear-gradient(180deg, #caff5c 0%, var(--promo-lime-hover) 62%, #9bff00 100%);
+    box-shadow: 0 12px 28px rgba(154, 255, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bbanner-cta:hover .bbanner-cta__pill {
+        transform: translateY(-1px);
+    }
+
+    .bbanner-cta:hover .bbanner-cta__circle {
+        transform: translate(2px, -2px) scale(1.03);
+    }
+}
+
+.bbanner-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-block-size: 44px;
+    padding-inline: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: var(--radius-full);
+    background: rgba(3, 19, 12, 0.54);
+    color: #f3faf5;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+    white-space: nowrap;
+}
+
+.bbanner-secondary:hover,
+.bbanner-secondary:focus-visible {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: rgba(12, 60, 32, 0.78);
+    color: #ffffff;
+}
+
+/* Compact variant for section headers (Sports / Providers / Inner banners) */
+.bbanner--compact .bbanner-cta__pill {
+    min-block-size: 40px;
+    padding-inline: 18px;
+    font-size: 13.5px;
+}
+
+.bbanner--compact .bbanner-cta__circle {
+    inline-size: 40px;
+    block-size: 40px;
+}
+
+.bbanner--compact .bbanner-secondary {
+    min-block-size: 40px;
+    padding-inline: 15px;
+    font-size: 13px;
+}
+
+/* ----- Horizontal !DuoCasino Banner ----- */
+.bbanner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    overflow: hidden;
+    min-block-size: clamp(296px, 25vw, 376px);
+    padding-block: clamp(24px, 3vw, 40px);
+    padding-inline: clamp(24px, 3.8vw, 48px);
+    border: 0;
+    border-radius: 24px;
+    background:
+        radial-gradient(52% 110% at 78% 52%, rgba(18, 178, 72, 0.26) 0%, rgba(7, 74, 34, 0.14) 50%, transparent 74%),
+        linear-gradient(112deg, #03130c 0%, #052216 55%, #03160d 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 42px rgba(0, 0, 0, 0.42);
+    isolation: isolate;
+}
+
+.bbanner--compact {
+    min-block-size: clamp(210px, 17vw, 258px);
+    padding-block: clamp(20px, 2.5vw, 30px);
+    padding-inline: clamp(22px, 3.2vw, 38px);
+    border-radius: 22px;
+}
+
+.bbanner--spaced {
+    margin-block-end: var(--space-5);
+}
+
+.bbanner__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+.bbanner__picture {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.bbanner__img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: right 22%;
+}
+
+/* Signature Forrando-inspired +18 compliance bar along the bottom edge of hero banners */
+.bbanner--with-bar {
+    padding-block-end: clamp(50px, 4.4vw, 62px);
+}
+
+.bbanner__bar {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px 14px;
+    padding: 7px clamp(20px, 3.5vw, 48px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(2, 9, 5, 0.9);
+    color: #eef8f0;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    backdrop-filter: blur(6px);
+}
+
+.bbanner__bar-age {
+    color: var(--promo-lime);
+    font-weight: 900;
+}
+
+.bbanner__bar-sep {
+    color: rgba(255, 255, 255, 0.28);
+}
+
+/* Dual Forrando-inspired side-by-side promo banners */
+.bdual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.bdual-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    min-block-size: clamp(164px, 13.5vw, 206px);
+    padding: 20px clamp(20px, 2.4vw, 32px);
+    border: 0;
+    border-radius: 20px;
+    background: #03130c;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    isolation: isolate;
+    transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.bdual-card:hover,
+.bdual-card:focus-visible {
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+}
+
+.bdual-card:focus-visible {
+    outline: 2px solid var(--promo-lime);
+    outline-offset: 3px;
+}
+
+.bdual-card__img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: right 24%;
+    transition: transform 0.35s ease;
+}
+
+.bdual-card__copy {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    max-inline-size: 56%;
+}
+
+.bdual-card__eyebrow {
+    color: #d7e9dd;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.bdual-card__title {
+    margin: 0;
+    font-family: var(--font-promo);
+    font-size: clamp(28px, 2.8vw, 42px);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: -0.005em;
+    line-height: 0.92;
+    text-transform: uppercase;
+    text-shadow: 0 5px 18px rgba(0, 0, 0, 0.72);
+}
+
+.bdual-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-block-start: 6px;
+    color: var(--promo-lime);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bdual-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .bdual-card:hover .bdual-card__img {
+        transform: scale(1.04);
+    }
+}
+
+.bbanner__content {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    max-inline-size: 560px;
+    min-inline-size: 0;
+}
+
+.bbanner--compact .bbanner__content {
+    gap: 9px;
+    max-inline-size: 520px;
+}
+
+.bbanner__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+}
+
+.bbanner__title {
+    margin: 0;
+    color: #ffffff;
+    font-family: var(--font-promo);
+    font-size: clamp(38px, 4.9vw, 68px);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+}
+
+.bbanner--compact .bbanner__title {
+    font-size: clamp(30px, 3.2vw, 44px);
+    letter-spacing: -0.005em;
+    line-height: 0.95;
+}
+
+.bbanner__title-white {
+    display: block;
+    color: #ffffff;
+}
+
+.bbanner__title-lime {
+    display: block;
+    color: var(--promo-lime);
+    text-shadow: 0 6px 26px rgba(130, 255, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.72);
+}
+
+.bbanner__title-gold {
+    display: block;
+    background: linear-gradient(180deg, #ffe799 0%, #ffc83d 55%, #e69d00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.72));
+}
+
+.bbanner__body {
+    max-inline-size: 42ch;
+    margin: 0;
+    color: #d7e7dd;
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
+.bbanner__body strong {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.bbanner--compact .bbanner__body {
+    font-size: 13.5px;
+    max-inline-size: 46ch;
+}
+
+/* ----- Accessible Scroll-Snap Hero Carousel ----- */
+.bhero-carousel {
+    position: relative;
+}
+
+.bhero-carousel__track {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: 24px;
+    touch-action: manipulation;
+}
+
+.bhero-carousel__track::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bhero-carousel__track {
+        scroll-behavior: smooth;
+    }
+}
+
+.bhero-carousel__track:focus-visible {
+    outline: 2px solid var(--promo-lime);
+    outline-offset: 4px;
+}
+
+.bhero-carousel__slide {
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    scroll-snap-align: center;
+}
+
+.bhero-carousel .bbanner {
+    min-block-size: clamp(340px, 28vw, 424px);
+    padding-inline: clamp(60px, 5vw, 76px);
+}
+
+.bhero-carousel__controls {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 12px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.bhero-carousel__arrow {
+    display: inline-grid;
+    inline-size: 38px;
+    block-size: 38px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-full);
+    background: rgba(3, 19, 12, 0.68);
+    color: #ffffff;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    backdrop-filter: blur(8px);
+    opacity: 0.72;
+    transition: opacity var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.bhero-carousel:hover .bhero-carousel__arrow,
+.bhero-carousel:focus-within .bhero-carousel__arrow,
+.bhero-carousel__arrow:hover,
+.bhero-carousel__arrow:focus-visible {
+    opacity: 1;
+}
+
+.bhero-carousel__arrow:hover,
+.bhero-carousel__arrow:focus-visible {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: rgba(8, 42, 22, 0.9);
+    color: var(--promo-lime);
+}
+
+.bhero-carousel__markers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-block-start: 10px;
+}
+
+.bhero-carousel__dot {
+    box-sizing: content-box;
+    inline-size: 8px;
+    block-size: 8px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: rgba(157, 177, 194, 0.42);
+    background-clip: content-box;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: inline-size var(--transition-fast), background var(--transition-fast);
+}
+
+.bhero-carousel__dot:hover {
+    background: rgba(215, 255, 140, 0.72);
+    background-clip: content-box;
+}
+
+/* Non-color active indicator: elongated lime pill */
+.bhero-carousel__dot[aria-current="true"] {
+    inline-size: 28px;
+    background: var(--promo-lime);
+    background-clip: content-box;
+}
+
+.bhero-carousel__dot:focus-visible {
+    outline: 2px solid var(--promo-lime);
+    outline-offset: -2px;
+}
+
+/* ----- SORTE NA BET Vertical 3:4 Promo Cards Grid ----- */
+.bpromo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.bpromo-link {
+    display: block;
+    border-radius: 20px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.bpromo-link:focus-visible {
+    outline: 2px solid var(--promo-lime);
+    outline-offset: 3px;
+}
+
+.bpromo-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    border: 0;
+    border-radius: 20px;
+    background: #020b06;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+    isolation: isolate;
+    transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.bpromo-card__img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    transition: transform 0.35s ease;
+}
+
+.bpromo-card__top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 16px 0;
+    text-align: center;
+}
+
+.bpromo-card__eyebrow {
+    margin: 0;
+    color: #e9f6ec;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.bpromo-card__title {
+    margin: 0;
+    font-family: var(--font-promo);
+    font-size: clamp(26px, 2.35vw, 36px);
+    font-weight: 900;
+    letter-spacing: 0.005em;
+    line-height: 0.94;
+    text-transform: uppercase;
+    text-wrap: balance;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+}
+
+.bpromo-card__title-white {
+    display: block;
+    color: #ffffff;
+}
+
+.bpromo-card__title-lime {
+    display: block;
+    background: linear-gradient(180deg, #cbff2e 0%, #99ff00 48%, #28be00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.bpromo-card__body {
+    max-inline-size: 26ch;
+    margin: 0;
+    color: #d2e4d8;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.38;
+}
+
+.bpromo-card__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-block-start: 4px;
+    padding: 7px 14px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(180deg, #c2ff45 0%, var(--promo-lime) 62%, #7cde00 100%);
+    color: var(--promo-on-lime);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px rgba(132, 255, 0, 0.28);
+    transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.bpromo-card__footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px 13px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.bpromo-link:hover .bpromo-card,
+.bpromo-link:focus-visible .bpromo-card {
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bpromo-link:hover .bpromo-card {
+        transform: translateY(-4px);
+    }
+
+    .bpromo-link:hover .bpromo-card__img {
+        transform: scale(1.045);
+    }
+
+    .bpromo-link:hover .bpromo-card__cta {
+        transform: scale(1.03);
+    }
+}
+
+/* ----- Responsive adaptations ----- */
+@media (max-width: 1120px) {
+    .bpromo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bpromo-card__title {
+        font-size: clamp(28px, 4.2vw, 40px);
+    }
+}
+
+@media (max-width: 768px) {
+    .bbanner,
+    .bbanner--compact,
+    .bhero-carousel .bbanner {
+        grid-template-columns: 1fr;
+        min-block-size: auto;
+        padding: 0;
+        border-radius: 20px;
+    }
+
+    .bbanner::after {
+        display: none;
+    }
+
+    .bbanner__media {
+        position: relative;
+        inset: auto;
+        order: -1;
+        inline-size: 100%;
+        block-size: clamp(168px, 48vw, 232px);
+    }
+
+    .bbanner--compact .bbanner__media {
+        block-size: clamp(138px, 38vw, 184px);
+    }
+
+    .bbanner__media::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 62%, #03130c 100%);
+    }
+
+    .bbanner__img {
+        object-position: center center;
+    }
+
+    .bbanner__content {
+        gap: 10px;
+        padding: 2px 18px 20px;
+    }
+
+    .bbanner--with-bar .bbanner__content {
+        padding-block-end: 14px;
+    }
+
+    .bbanner__bar {
+        position: relative;
+        inset: auto;
+        justify-content: center;
+        padding: 7px 14px;
+        font-size: 9.5px;
+        text-align: center;
+    }
+
+    .bdual-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bdual-card {
+        min-block-size: 150px;
+    }
+
+    .bdual-card__copy {
+        max-inline-size: 62%;
+    }
+
+    .bbanner__title {
+        font-size: clamp(32px, 8.6vw, 46px);
+        line-height: 0.96;
+    }
+
+    .bbanner__body {
+        font-size: 13.5px;
+    }
+
+    .bbanner-cta__pill {
+        min-block-size: 42px;
+        padding-inline: 18px;
+        font-size: 13.5px;
+    }
+
+    .bbanner-cta__circle {
+        inline-size: 42px;
+        block-size: 42px;
+    }
+
+    .bhero-carousel__controls {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .bpromo-grid {
+        gap: 10px;
+    }
+
+    .bpromo-card {
+        border-radius: 16px;
+    }
+
+    .bpromo-card__top {
+        gap: 6px;
+        padding: 14px 10px 0;
+    }
+
+    .bpromo-card__eyebrow {
+        font-size: 9.5px;
+        letter-spacing: 0.08em;
+    }
+
+    .bpromo-card__title {
+        font-size: clamp(20px, 5.8vw, 27px);
+    }
+
+    .bpromo-card__body {
+        display: none;
+    }
+
+    .bpromo-card__cta {
+        margin-block-start: 2px;
+        padding: 6px 10px;
+        font-size: 9.5px;
+    }
+
+    .bpromo-card__footer {
+        padding: 8px 10px 10px;
+    }
+
+    .bpromo-card__footer .bbanner-brand {
+        font-size: 11.5px;
+    }
+
+    .bpromo-card__footer .bbanner-brand__mark {
+        inline-size: 17px;
+        block-size: 17px;
+    }
+}
+
+@media (max-width: 360px) {
+    .bpromo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bpromo-card__title {
+        font-size: 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bbanner-cta__pill,
+    .bbanner-cta__circle,
+    .bhero-carousel__arrow,
+    .bhero-carousel__dot,
+    .bpromo-card,
+    .bpromo-card__img,
+    .bpromo-card__cta {
+        transition: none;
+    }
+}

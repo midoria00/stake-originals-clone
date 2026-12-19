@@ -1,5 +1,6 @@
 export default {
     home: 'Início',
+    live: 'Ao Vivo',
     casino: 'Cassino',
     sports: 'Esportes',
     football: 'Futebol ao Vivo',

@@ -2,26 +2,15 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from "path"
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { handle as handleSportsApi } from './server/sports/http.js'
 import { handle as handleCasinoApi, handleAccountCasino, defaultCasinoRuntime } from './server/casino/http.js'
 import { handleGamesCentralGameCallback, handleGamesCentralUserBalance } from './server/casino/gamescentral.js'
 import { handleAdmin } from './server/casino/admin.js'
 
-// Serves /api/* in `vite` and `vite preview` the same way the Vercel Functions in /api do.
+// Serves /api/* in `vite` and `vite preview` the same way the Vercel Functions in /api do (Central iGaming only).
 const localApi = {
     name: 'local-api',
-    config(config, { mode, command }) {
-        if (command !== 'serve' || mode !== 'development') return
-        const { ONEHAZEL_DEMO_EMBED_KEY, ONEHAZEL_DEMO_ORIGIN } = loadEnv(mode, config.root ?? process.cwd(), 'ONEHAZEL_DEMO_')
-        if (!ONEHAZEL_DEMO_EMBED_KEY) return
-        const originMatch = /^http:\/\/localhost:(\d{1,5})$/.exec(ONEHAZEL_DEMO_ORIGIN ?? '')
-        return {
-            cacheDir: 'node_modules/.vite-onehazel-local',
-            ...(originMatch ? { server: { port: Number(originMatch[1]), strictPort: true } } : {}),
-        }
-    },
     configResolved(config) {
-        Object.assign(process.env, loadEnv(config.mode, config.root, ['API_FOOTBALL_', 'SPORTMONKS_', 'SPORTS_', 'CASINO_', 'ADMIN_', 'SUPABASE_', 'ACCOUNT_', 'PAYMENT_', 'CRON_', 'ONEHAZEL_DEMO_', 'APEXBET_']))
+        Object.assign(process.env, loadEnv(config.mode, config.root, ['CASINO_', 'ADMIN_', 'SUPABASE_', 'ACCOUNT_', 'PAYMENT_', 'CRON_']))
     },
     configureServer(server) {
         mountApi(server.middlewares, true)
@@ -32,7 +21,13 @@ const localApi = {
 }
 
 function mountApi(middlewares, localDev = false) {
-    middlewares.use('/api/sports', route({ '/matches': 'matches', '/match': 'match' }, handleSportsApi))
+    const disabledApi = (message) => (_req, res) => {
+        res.statusCode = 410
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        res.setHeader('Cache-Control', 'no-store')
+        res.end(JSON.stringify({ error: message }))
+    }
+    middlewares.use('/api/sports', disabledApi('API esportiva nativa desativada. Utilize o Sportsbook da Central iGaming.'))
     const casinoRoutes = { '/providers': 'providers', '/games': 'games', '/launch': 'launch', '/sportsbook': 'sportsbook', '/demos': 'demos', '/round': 'round', '/apexbet-webhook': 'apexbet-webhook' }
     middlewares.use('/api/casino', route(casinoRoutes, async (request, kind) => (
         kind === 'launch' || kind === 'sportsbook'

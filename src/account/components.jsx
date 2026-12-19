@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
     ArrowLeftRight, Eye, EyeOff, History, LayoutDashboard, LifeBuoy, LogOut,
-    ShieldCheck, ShieldPlus, UserRound, Wallet,
+    ShieldCheck, UserRound, Wallet,
 } from 'lucide-react'
 import { useWallet } from '../context/WalletContext'
 import { t } from '../i18n'
@@ -288,7 +288,6 @@ const MENU = [
     { to: '/conta/carteira', key: 'wallet', Icon: Wallet },
     { to: '/conta/historico', key: 'history', Icon: History },
     { to: '/conta/historico?aba=movimentacoes', key: 'transactions', Icon: ArrowLeftRight },
-    { to: '/conta/jogo-responsavel', key: 'responsibleGaming', Icon: ShieldPlus },
     { to: '/conta/seguranca', key: 'security', Icon: ShieldCheck },
     { to: '/ajuda', key: 'support', Icon: LifeBuoy },
 ]

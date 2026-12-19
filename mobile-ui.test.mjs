@@ -12,9 +12,9 @@ async function sources(relativePaths) {
 
 test('sportsbook keeps artwork, text and controls free from global color filters', async () => {
     const [css, sports] = await sources(['./src/sports/sports.css', './src/sports/SportsHome.jsx'])
-    assert.match(sports, /sp-match-row/)
+    assert.match(sports, /sp-sportsbook-frame|CentralSportsWidget/)
     for (const [, selector, declarations] of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
-        if (/(sp-match-|sp-layout|sports-shell|sports-main)/.test(selector)) {
+        if (/(sp-sportsbook-|sp-widget-|sp-layout|sports-shell|sports-main)/.test(selector)) {
             assert.doesNotMatch(declarations, /\bfilter\s*:\s*(?!\s*none\b)\S/i, selector.trim())
         }
     }
@@ -52,7 +52,8 @@ test('mobile shell exposes drawer, compact header, and five-item bottom navigati
     assert.match(navigation, /const primaryRoutes = \[/)
     for (const route of ["path: '/'", "path: '/cassino'", "path: '/sports'", "path: '/favoritos'"]) assert.ok(navigation.includes(route), route)
     assert.match(navigation, /to="\/conta\/carteira"/)
-    assert.match(navigationCss, /repeat\(5,/)
+    assert.match(navigation, /hasCatalogFavorites\(favorites\.ids\)/)
+    assert.match(navigationCss, /grid-auto-flow:\s*column/)
     assert.match(navigationCss, /safe-area-inset-bottom/)
     assert.match(layoutCss, /height:\s*100dvh/)
     assert.match(layoutCss, /padding-bottom:\s*var\(--mobile-nav-space\)/)

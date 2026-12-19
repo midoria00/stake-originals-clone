@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
+import { BookOpen } from 'lucide-react'
 import { GameIcon } from '../components/icons'
 import Page from '../components/Page'
 import { FeatureBanner } from '../components/ui/Primitives'
 import { GAMES } from '../games'
-import { CatalogIllustration } from '../illustrations/BrandIllustrations'
 import { t } from '../i18n'
 
 export default function HowGamesPage() {
@@ -13,7 +13,7 @@ export default function HowGamesPage() {
                 badge="Transparência"
                 title="Regras e retorno teórico"
                 description="Conheça a mecânica e o retorno teórico de cada categoria de jogo antes de explorar o catálogo."
-                illustration={CatalogIllustration}
+                icon={BookOpen}
             />
             <div className="rules-grid" style={{ marginTop: 20 }}>
                 {GAMES.map((game) => (

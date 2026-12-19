@@ -4,7 +4,7 @@ import { formatBRL } from '../i18n/format'
 import './brand.css'
 
 export function BrandMark({ size = 30 }) {
-    return <img className="brand-mark" src="/favicon.svg?v=clover" width={size} height={size} alt="" />
+    return <img className="brand-mark" src="/icons/logo-bird.avif?v=bird" width={size} height={size} alt="" />
 }
 
 export function Logo({ compact = false, size = 30 }) {

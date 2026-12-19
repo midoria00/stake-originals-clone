@@ -1,23 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
-    ArrowRight, ChevronLeft, ChevronRight, Crown, Dices, Flame, LayoutGrid, Radio,
+    ArrowRight, Crown, Dices, Flame, LayoutGrid,
     ShieldCheck, Sparkles, Spade, Tv, Zap,
 } from 'lucide-react'
 import { useGameList, useProviderStatuses } from '../casino/api'
 import { CatalogGrid, GameCarouselRow, ProviderGrid } from '../casino/components'
+import { BehanceBanner, BehanceDualBanners, BehanceHeroCarousel, BehancePromoGrid } from '../components/PromoBanners'
 import SiteFooter from '../components/SiteFooter'
 import { FootballIcon } from '../components/icons'
 import {
     HelpIllustration,
-    HeroStageIllustration,
-    ResponsibleGamingIllustration,
     SecurityIllustration,
 } from '../illustrations/BrandIllustrations'
 import { t } from '../i18n'
 import { useFavoriteGames, useRecentGames } from '../lib/storage'
-import { fetchMatches } from '../sports/api'
-import { brtDate, clockText, dayLabel, kickoffTime } from '../sports/format'
+import { CentralSportsWidget } from '../sports/CentralSportsWidget'
 import '../styles/home.css'
 
 const TOP_PROVIDERS = 12
@@ -49,178 +47,146 @@ const CATEGORIES_GRID = [
 
 const HERO_SLIDES = [
     {
-        id: 'main',
-        variant: 'emerald',
-        eyebrowKey: 'home.carousel.slides.mainEyebrow',
-        titleKey: 'home.carousel.slides.mainTitle',
-        bodyKey: 'home.carousel.slides.mainBody',
-        ctaKey: 'home.carousel.slides.mainCta',
-        to: '/cassino',
-        secondaryKey: 'home.carousel.slides.mainSecondary',
-        secondaryTo: '/sports',
-        tone: 'emerald',
-        primaryHeading: true,
+        id: 'slots',
+        tag: 'Cassino & Slots',
+        titleWhite: 'Os melhores',
+        titleLime: 'slots aqui!',
+        body: (
+            <>
+                Explore <strong>PG Soft, Pragmatic Play, Hacksaw</strong> e os principais estúdios em um só lugar.
+            </>
+        ),
+        primaryCta: { to: '/cassino?categoria=slots', label: 'Explorar slots' },
+        secondaryCta: { to: '/sports', label: 'Ver esportes', icon: <FootballIcon size={16} aria-hidden="true" /> },
+        desktopImage: '/images/banners/mascot-slots-desktop.avif',
+        mobileImage: '/images/banners/mascot-slots-mobile.avif',
+    },
+    {
+        id: 'roulette',
+        tag: 'Cassino ao Vivo',
+        titleWhite: 'Mesas e roleta',
+        titleLime: 'ao vivo',
+        body: (
+            <>
+                Curta <strong>roleta, blackjack e game shows</strong> com leitura clara e navegação rápida no desktop e celular.
+            </>
+        ),
+        primaryCta: { to: '/cassino?categoria=live', label: 'Abrir ao vivo' },
+        secondaryCta: { to: '/cassino', label: 'Ver catálogo' },
+        desktopImage: '/images/banners/mascot-roulette-desktop.avif',
+        mobileImage: '/images/banners/mascot-roulette-mobile.avif',
     },
     {
         id: 'sports',
-        variant: 'sports',
-        eyebrowKey: 'home.carousel.slides.sportsEyebrow',
-        titleKey: 'home.carousel.slides.sportsTitle',
-        bodyKey: 'home.carousel.slides.sportsBody',
-        ctaKey: 'home.carousel.slides.sportsCta',
-        to: '/sports',
-        tone: 'gold',
+        tag: 'Esportes ao Vivo',
+        titleWhite: 'Esportes',
+        titleLime: 'ao vivo',
+        body: (
+            <>
+                Acompanhe <strong>futebol, basquete, tênis</strong> e os principais campeonatos com placares em tempo real.
+            </>
+        ),
+        primaryCta: { to: '/sports', label: 'Abrir esportes' },
+        secondaryCta: { to: '/cassino/provedores', label: 'Ver provedores' },
+        desktopImage: '/images/banners/mascot-sports-desktop.avif',
+        mobileImage: '/images/banners/mascot-sports-mobile.avif',
+    },
+    {
+        id: 'crash',
+        tag: 'Crash & Instantâneos',
+        titleWhite: 'Jogos rápidos',
+        titleLime: 'no navegador',
+        body: (
+            <>
+                Acesse <strong>Aviator, JetX, Mines e Plinko</strong> com resposta imediata em qualquer tela.
+            </>
+        ),
+        primaryCta: { to: '/cassino?categoria=crash', label: 'Explorar Crash' },
+        secondaryCta: { to: '/cassino', label: 'Ver catálogo' },
+        desktopImage: '/images/banners/mascot-crash-desktop.avif',
+        mobileImage: '/images/banners/mascot-crash-mobile.avif',
     },
 ]
 
-function HeroCarousel() {
-    const trackRef = useRef(null)
-    const [activeIndex, setActiveIndex] = useState(0)
-    const [statusText, setStatusText] = useState('')
-    const pausedRef = useRef(false)
-    const userInteractedRef = useRef(false)
-    const total = HERO_SLIDES.length
+const DUAL_BANNERS = [
+    {
+        id: 'vault',
+        to: '/conta/carteira',
+        eyebrow: 'Minha área',
+        titleWhite: 'Sua conta',
+        titleAccent: 'no controle',
+        accentTone: 'gold',
+        cta: 'Abrir carteira',
+        image: '/images/banners/mascot-vault-desktop.avif',
+    },
+    {
+        id: 'throne',
+        to: '/cassino/provedores',
+        eyebrow: 'Catálogo oficial',
+        titleWhite: 'Estúdios',
+        titleAccent: 'selecionados',
+        accentTone: 'lime',
+        cta: 'Ver provedores',
+        image: '/images/banners/mascot-throne-desktop.avif',
+    },
+]
 
-    const scrollToSlide = useCallback((nextIndex, announce = true) => {
-        const track = trackRef.current
-        if (!track) return
-        const target = ((nextIndex % total) + total) % total
-        const slideEl = track.children[target]
-        if (!slideEl) return
-        const left = slideEl.offsetLeft - (track.clientWidth - slideEl.clientWidth) / 2
-        track.scrollTo({ left: Math.max(0, left) })
-        setActiveIndex(target)
-        if (announce) {
-            userInteractedRef.current = true
-            setStatusText(t('home.carousel.slideOf', { index: target + 1, total }))
-        }
-    }, [total])
+const PROMO_CARDS = [
+    {
+        id: 'slots',
+        to: '/cassino?categoria=slots',
+        badge: 'Estúdios ativos',
+        titleWhite: 'Os melhores slots',
+        titleLime: 'em um só lugar',
+        body: 'PG Soft, Pragmatic Play, Hacksaw e filtros por categoria.',
+        cta: 'Explorar slots',
+        image: '/images/banners/behance-promo-slots.avif',
+    },
+    {
+        id: 'crash',
+        to: '/cassino?categoria=crash',
+        badge: 'Instantâneos',
+        titleWhite: 'Jogos rápidos',
+        titleLime: 'sem complicação',
+        body: 'Spribe, SmartSoft e InOut com abertura direta no lobby.',
+        cta: 'Abrir Crash',
+        image: '/images/banners/behance-promo-crash.avif',
+    },
+    {
+        id: 'sports',
+        to: '/sports',
+        badge: 'Área esportiva',
+        titleWhite: 'Acompanhe jogos',
+        titleLime: 'e campeonatos',
+        body: 'Consulte placares, agendas e ligas em tempo real.',
+        cta: 'Ver partidas',
+        image: '/images/banners/behance-promo-sports.avif',
+    },
+    {
+        id: 'wallet',
+        to: '/conta/carteira',
+        badge: 'Minha área',
+        titleWhite: 'Sua conta com',
+        titleLime: 'total controle',
+        body: 'Histórico, carteira simulada e segurança da conta.',
+        cta: 'Abrir carteira',
+        image: '/images/banners/behance-promo-wallet.avif',
+    },
+]
 
-    useEffect(() => {
-        const track = trackRef.current
-        if (!track) return undefined
-        const nearestSlide = () => {
-            const center = track.scrollLeft + track.clientWidth / 2
-            let bestIdx = 0
-            let bestDist = Infinity
-            for (let i = 0; i < track.children.length; i += 1) {
-                const el = track.children[i]
-                const dist = Math.abs((el.offsetLeft + el.clientWidth / 2) - center)
-                if (dist < bestDist) {
-                    bestDist = dist
-                    bestIdx = i
-                }
-            }
-            return bestIdx
-        }
-
-        let raf = 0
-        const onScroll = () => {
-            if (raf) return
-            raf = requestAnimationFrame(() => {
-                raf = 0
-                setActiveIndex(nearestSlide())
-            })
-        }
-        const onPointerDown = () => { userInteractedRef.current = true }
-        track.addEventListener('scroll', onScroll, { passive: true })
-        track.addEventListener('pointerdown', onPointerDown, { passive: true })
-        return () => {
-            if (raf) cancelAnimationFrame(raf)
-            track.removeEventListener('scroll', onScroll)
-            track.removeEventListener('pointerdown', onPointerDown)
-        }
-    }, [])
-
+function HomeHero() {
     return (
-        <section
-            className="hero-carousel"
-            aria-roledescription="carousel"
-            aria-label={t('home.carousel.label')}
-            onMouseEnter={() => { pausedRef.current = true }}
-            onMouseLeave={() => { pausedRef.current = false }}
-            onFocusCapture={() => { pausedRef.current = true }}
-            onBlurCapture={() => { pausedRef.current = false }}
-        >
-            <div className="hero-carousel__controls">
-                <button
-                    type="button"
-                    className="hero-carousel__arrow"
-                    aria-label={t('home.carousel.previous')}
-                    onClick={() => scrollToSlide(activeIndex - 1)}
-                >
-                    <ChevronLeft size={18} aria-hidden="true" />
-                </button>
-                <button
-                    type="button"
-                    className="hero-carousel__arrow"
-                    aria-label={t('home.carousel.next')}
-                    onClick={() => scrollToSlide(activeIndex + 1)}
-                >
-                    <ChevronRight size={18} aria-hidden="true" />
-                </button>
-            </div>
-
-            <div ref={trackRef} className="hero-carousel__track" tabIndex={0} role="region" aria-label={t('home.carousel.label')}>
-                {HERO_SLIDES.map((slide, index) => (
-                    <article
-                        key={slide.id}
-                        aria-label={t('home.carousel.slideOf', { index: index + 1, total })}
-                        className={`home-hero home-hero--editorial hero-carousel__slide hero-carousel__slide--${slide.tone}`}
-                        data-active={activeIndex === index ? 'true' : 'false'}
-                    >
-                        <div className="home-hero__content">
-                            <p className={`home-hero__eyebrow home-hero__eyebrow--${slide.tone}`}>{t(slide.eyebrowKey)}</p>
-                            {slide.primaryHeading
-                                ? <h1 id="home-title">{t(slide.titleKey)}</h1>
-                                : <h2 className="home-hero__title">{t(slide.titleKey)}</h2>}
-                            <p className="home-hero__body">{t(slide.bodyKey)}</p>
-                            <div className="home-hero__actions">
-                                <Link className="button button--primary" to={slide.to}>
-                                    {t(slide.ctaKey)}
-                                    <ArrowRight size={15} aria-hidden="true" />
-                                </Link>
-                                {slide.secondaryTo && (
-                                    <Link className="button button--ghost" to={slide.secondaryTo}>
-                                        <FootballIcon size={16} />
-                                        {t(slide.secondaryKey)}
-                                    </Link>
-                                )}
-                            </div>
-                        </div>
-                        <div className="home-hero__visual" aria-hidden="true">
-                            <HeroStageIllustration variant={slide.variant} className="home-hero__svg" />
-                        </div>
-                    </article>
-                ))}
-            </div>
-
-            <p className="visually-hidden" role="status" aria-live="polite">{statusText}</p>
-
-            <nav className="hero-carousel__markers" aria-label={t('home.carousel.choose')}>
-                {HERO_SLIDES.map((slide, index) => (
-                    <button
-                        key={slide.id}
-                        type="button"
-                        className="hero-carousel__dot"
-                        aria-label={t('home.carousel.goToSlide', { index: index + 1 })}
-                        aria-current={activeIndex === index ? 'true' : undefined}
-                        onClick={() => scrollToSlide(index)}
-                    />
-                ))}
-            </nav>
-        </section>
+        <div className="home-hero">
+            <BehanceHeroCarousel slides={HERO_SLIDES} label={t('home.carousel.label')} />
+        </div>
     )
 }
 
 function CategoryStrip() {
     return (
-        <section className="home-section" aria-labelledby="home-categories">
+        <section className="home-section home-section--categories" aria-labelledby="home-categories">
             <div className="home-section__head">
-                <div>
-                    <h2 id="home-categories">{t('home.categoriesTitle')}</h2>
-                    <p>{t('home.categoriesHint')}</p>
-                </div>
+                <h2 id="home-categories">{t('home.categoriesTitle')}</h2>
             </div>
             <ul className="home-categories-grid">
                 {CATEGORIES_GRID.map(({ id, labelKey, to, Icon }) => (
@@ -230,7 +196,6 @@ function CategoryStrip() {
                                 <Icon size={18} />
                             </span>
                             <span className="home-category-card__label">{t(labelKey)}</span>
-                            <ArrowRight size={14} className="home-category-card__arrow" aria-hidden="true" />
                         </Link>
                     </li>
                 ))}
@@ -239,87 +204,37 @@ function CategoryStrip() {
     )
 }
 
-function SportsHighlightsSection() {
-    const [state, setState] = useState({ loading: true, matches: [], simulated: true })
-
-    useEffect(() => {
-        const controller = new AbortController()
-        ;(async () => {
-            try {
-                const live = await fetchMatches({ view: 'live' }, controller.signal)
-                let list = live.matches ?? []
-                let simulated = Boolean(live.meta?.simulated)
-                if (list.length < 4) {
-                    const today = await fetchMatches({ view: 'date', date: brtDate() }, controller.signal)
-                    const seen = new Set(list.map((m) => m.id))
-                    for (const match of today.matches ?? []) {
-                        if (!seen.has(match.id)) list.push(match)
-                    }
-                    simulated = simulated || Boolean(today.meta?.simulated)
-                }
-                if (!controller.signal.aborted) {
-                    setState({ loading: false, matches: list.slice(0, 4), simulated })
-                }
-            } catch {
-                if (!controller.signal.aborted) setState({ loading: false, matches: [], simulated: true })
-            }
-        })()
-        return () => controller.abort()
-    }, [])
-
+function PromoHighlightsSection() {
     return (
-        <section className="home-section" aria-labelledby="home-sports-events">
+        <section className="home-section" aria-labelledby="home-promos">
             <div className="home-section__head">
                 <div>
-                    <div className="home-sports-head-title">
-                        <h2 id="home-sports-events">{t('home.liveFootball')}</h2>
-                        {state.simulated && <span className="ds-badge ds-badge--gold">Modo demonstrativo</span>}
-                    </div>
-                    <p>{t('home.liveFootballHint')}</p>
+                    <h2 id="home-promos">Destaques Sorte no Play</h2>
+                    <p>Acesso direto às principais áreas do cassino, esportes e controle da sua conta.</p>
                 </div>
-                <Link className="home-section__link" to="/sports">
-                    {t('home.sportsShowcase.cta')}
-                    <ArrowRight size={14} aria-hidden="true" />
-                </Link>
             </div>
+            <BehancePromoGrid items={PROMO_CARDS} />
+        </section>
+    )
+}
 
-            {state.loading ? (
-                <div className="home-sports-grid">
-                    {Array.from({ length: 4 }, (_, idx) => (
-                        <div key={idx} className="home-match-card skeleton" style={{ minHeight: 112 }} aria-hidden="true" />
-                    ))}
-                </div>
-            ) : state.matches.length === 0 ? (
-                <p className="home-empty">{t('home.liveEmpty')}</p>
-            ) : (
-                <div className="home-sports-grid">
-                    {state.matches.map((match) => {
-                        const isLive = match.status?.phase === 'live'
-                        const hasScore = match.score?.home !== null && match.score?.away !== null
-                        return (
-                            <Link key={match.id} to={`/sports?partida=${encodeURIComponent(match.id)}`} className="home-match-card">
-                                <div className="home-match-card__meta">
-                                    <span className="home-match-card__league">{match.league?.name}</span>
-                                    <span className={`home-match-card__status${isLive ? ' is-live' : ''}`}>
-                                        {isLive && <Radio size={11} aria-hidden="true" />}
-                                        {isLive ? clockText(match.status) : `${dayLabel(match.kickoff.slice(0, 10))} · ${kickoffTime(match.kickoff)}`}
-                                    </span>
-                                </div>
-                                <div className="home-match-card__teams">
-                                    <div className="home-match-card__team">
-                                        <span>{match.home?.name}</span>
-                                        <strong className="tabular-nums">{hasScore ? match.score.home : '—'}</strong>
-                                    </div>
-                                    <div className="home-match-card__team">
-                                        <span>{match.away?.name}</span>
-                                        <strong className="tabular-nums">{hasScore ? match.score.away : '—'}</strong>
-                                    </div>
-                                </div>
-                            </Link>
-                        )
-                    })}
-                </div>
-            )}
+function SportsHighlightsSection() {
+    return (
+        <section className="home-section home-section--sports" aria-labelledby="home-sports-events">
+            <BehanceBanner
+                compact
+                showBrand={false}
+                headingId="home-sports-events"
+                tag="Esportes ao Vivo"
+                titleWhite="Eventos esportivos"
+                titleLime="em destaque"
+                body={t('home.liveFootballHint')}
+                primaryCta={{ to: '/sports', label: t('home.sportsShowcase.cta') }}
+                desktopImage="/images/banners/mascot-sports-desktop.avif"
+                mobileImage="/images/banners/mascot-sports-mobile.avif"
+                className="bbanner--spaced"
+            />
+            <CentralSportsWidget height={186} />
         </section>
     )
 }
@@ -330,25 +245,31 @@ function TopProviders() {
     const rows = statuses.data ? new Map(statuses.data.providers.map((row) => [row.id, row])) : null
     const ordered = [...all].sort((a, b) => Number(Boolean(rows?.get(b.id)?.status.executable)) - Number(Boolean(rows?.get(a.id)?.status.executable)) || (a.order ?? 999) - (b.order ?? 999))
     return (
-        <Section id="home-providers" title={t('casino.topProviders')} hint={t('casino.topProvidersHint')} link={{ to: '/cassino/provedores', label: t('casino.seeAllProviders') }}>
+        <section className="home-section" aria-labelledby="home-providers">
+            <BehanceBanner
+                compact
+                showBrand={false}
+                headingId="home-providers"
+                tag="Estúdios & Catálogo"
+                titleWhite="Provedores"
+                titleLime="selecionados"
+                body={t('casino.topProvidersHint')}
+                primaryCta={{ to: '/cassino/provedores', label: t('home.providersCta') }}
+                desktopImage="/images/banners/mascot-roulette-desktop.avif"
+                mobileImage="/images/banners/mascot-roulette-mobile.avif"
+                className="bbanner--spaced"
+            />
             <ProviderGrid providers={ordered.slice(0, TOP_PROVIDERS)} rows={rows} />
-        </Section>
+        </section>
     )
 }
 
 function TrustAndSupportStrip() {
     const cards = [
         {
-            to: '/conta/jogo-responsavel',
-            title: 'Jogo responsável',
-            body: 'Defina lembretes de sessão, períodos de pausa ou autoexclusão a qualquer momento.',
-            cta: 'Gerenciar limites',
-            Illustration: ResponsibleGamingIllustration,
-        },
-        {
             to: '/conta/seguranca',
             title: 'Segurança e privacidade',
-            body: 'Sessões protegidas no servidor, zero rastreadores e controle completo dos seus dados (LGPD).',
+            body: 'Consulte os controles de sessão e privacidade da sua conta.',
             cta: 'Central de segurança',
             Illustration: SecurityIllustration,
         },
@@ -449,7 +370,7 @@ export default function HomePage() {
     return (
         <div className="page home">
             <div className="page__inner">
-                <HeroCarousel />
+                <HomeHero />
 
                 <CategoryStrip />
 
@@ -458,10 +379,17 @@ export default function HomePage() {
                     icon={Crown}
                     iconTone="gold"
                     title={t('home.rows.mostPlayed')}
-                    hint={t('home.rows.mostPlayedHint')}
                     list={featuredList}
                     seeAllTo="/cassino"
                 />
+
+                <section className="home-section" aria-label="Atalhos em destaque">
+                    <BehanceDualBanners items={DUAL_BANNERS} />
+                </section>
+
+                <PromoHighlightsSection />
+
+                <SportsHighlightsSection />
 
                 <GameCarouselRow
                     id="home-crash-games"
@@ -482,8 +410,6 @@ export default function HomePage() {
                     list={studiosList}
                     seeAllTo="/cassino/provedores/pragmatic-play"
                 />
-
-                <SportsHighlightsSection />
 
                 <TopProviders />
 
