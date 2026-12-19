@@ -14,22 +14,30 @@
     min-width: 0;
 }
 
-.sp-page {
+.page.sp-page {
     display: flex;
     flex-direction: column;
 }
 
-.sp-page--live {
+.page.sp-page--live {
     overflow: hidden;
 }
 
-.sp-page__inner {
+.page.sp-page > .page__inner.sp-page__inner {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-6) var(--space-8);
+}
+
+.page.sp-page--live > .page__inner.sp-page__inner {
     max-width: none;
-    padding: 10px 14px 12px;
+    margin: 0;
+    padding: 0;
 }
 
 .sp-central-section {
@@ -41,6 +49,7 @@
 .sp-page--live .sp-central-section {
     flex: 1;
     min-height: 0;
+    gap: 0;
 }
 
 .sp-central-bar {
@@ -50,6 +59,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+}
+
+.sp-page--live .sp-central-bar {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-main);
 }
 
 .sp-central-bar__meta {
@@ -81,10 +96,10 @@
     min-height: 0;
     overflow: hidden;
     inline-size: 100%;
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    background: #06120c;
-    box-shadow: var(--shadow-md);
+    border: 0;
+    border-radius: 0;
+    background: var(--bg-main);
+    box-shadow: none;
 }
 
 .sp-sportsbook-frame {

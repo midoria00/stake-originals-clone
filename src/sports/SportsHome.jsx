@@ -68,7 +68,7 @@ export default function SportsHome() {
                 <section className="sp-central-section" aria-label={t('sports.title')}>
                     <div className="sp-central-bar">
                         <div className="sp-central-bar__meta">
-                            <h1>Sportsbook ao Vivo</h1>
+                            <h1 className="visually-hidden">{t('sports.title')}</h1>
                             {canPlay && (
                                 <span className="sp-live-pill">
                                     <span className="sp-live-dot" aria-hidden="true" />

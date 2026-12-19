@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../account/AuthContext'
 import './sports.css'
 
 const WIDGET_ORIGIN = 'https://api.gamescentral.online'
@@ -37,6 +38,8 @@ function WidgetSkeleton() {
 
 export function CentralSportsWidgetProvider({ children }) {
     const navigate = useNavigate()
+    const { pathname } = useLocation()
+    const { isAuthenticated, openAuth } = useAuth()
     const slotsRef = useRef({ all: null, live: null })
     const frameRefs = useRef({ all: null, live: null })
     const timersRef = useRef({ all: 0, live: 0 })
@@ -120,10 +123,18 @@ export function CentralSportsWidgetProvider({ children }) {
         syncFrame(key)
     }, [syncFrame])
 
+    const authStateRef = useRef({ pathname, isAuthenticated, openAuth })
+    authStateRef.current = { pathname, isAuthenticated, openAuth }
+
     useEffect(() => {
         const onMessage = (event) => {
             if (event.origin !== WIDGET_ORIGIN) return
             if (event.data?.type !== 'knbet:open-sportsbook') return
+            const current = authStateRef.current
+            if (current.pathname === '/sports') {
+                if (!current.isAuthenticated) current.openAuth('login')
+                return
+            }
             navigate('/sports')
         }
         window.addEventListener('message', onMessage)
